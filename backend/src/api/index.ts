@@ -36,10 +36,11 @@ router.use('/products', productsRouter);
 router.use('/reviews', reviewsRouter);
 
 /* -------------------------------
-   USER-ONLY ROUTES
+   PUBLIC REPAIR ROUTES
 -------------------------------- */
-// User repair requests
-router.use('/repairs', authMiddleware, repairsRouter);
+// Public access for viewing/submitting repair requests.
+// Admin-only actions are still protected inside the repairs router.
+router.use('/repairs', repairsRouter);
 
 /* -------------------------------
    ADMIN-ONLY ROUTES

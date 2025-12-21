@@ -63,8 +63,8 @@ export const fetchJobOpenings = async () =>
 export const fetchCommentsForPost = async (postId) =>
   (await api.get(`/blog/posts/${postId}/comments`, bust())).data;
 
-export const submitComment = async (postId, data) =>
-  (await api.post(`/blog/posts/${postId}/comments`, data)).data;
+export const submitComment = async (commentData) =>
+  (await api.post(`/blog/posts/${commentData.postId}/comments`, commentData)).data;
 
 export const subscribeToNewsletter = async (email) =>
   (await api.post(`/newsletter`, { email })).data;

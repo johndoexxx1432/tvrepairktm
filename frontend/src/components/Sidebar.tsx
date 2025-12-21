@@ -1,14 +1,13 @@
-import React, { useEffect, useState, useCallback, useContext, createContext, useMemo } from "react";
-
-
+import React, { useMemo, useState, FormEvent } from "react";
 import { Link } from "react-router-dom";
+
 import Widget from "./Widget";
 import { useToast } from "@/contexts/ToastContext";
 import { useData } from "@/contexts/DataContext";
 
 const Sidebar: React.FC = () => {
     const { addToast } = useToast();
-    const { blogPosts } = useData();
+    const { blogPosts, subscribeNewsletter } = useData();
 
     // --- Recent Posts Logic ---
     const recentPosts = useMemo(() => 
