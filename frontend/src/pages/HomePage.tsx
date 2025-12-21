@@ -1,16 +1,26 @@
-import React, { useEffect, useState, useCallback, useContext, createContext, useMemo } from "react";
+import React from "react";
 
-import { CheckCircleIcon, DocumentTextIcon, WrenchScrewdriverIcon, SparklesIcon, EnvelopeIcon, BriefcaseIcon, MagnifyingGlassIcon, BookOpenIcon, StarIcon, QuestionMarkCircleIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
-import { Link } from 'react-router-dom';
-import HeroSlider from '../components/HeroSlider';
-import LoadingSpinner from '../components/LoadingSpinner';
-import TestimonialsSection from '../components/TestimonialsSection';
-import StorySlider from '../components/StorySlider';
-import { RepairStatus, RepairRequest, BlogPost, PostStatus } from '../types';
-import { HISTORICAL_REPAIR_COUNT } from '../constants';
+import {
+  CheckCircleIcon,
+  DocumentTextIcon,
+  WrenchScrewdriverIcon,
+  SparklesIcon,
+  EnvelopeIcon,
+  BriefcaseIcon,
+  MagnifyingGlassIcon,
+  BookOpenIcon,
+  StarIcon,
+  QuestionMarkCircleIcon,
+  InformationCircleIcon,
+} from "@heroicons/react/24/outline";
+import { Link } from "react-router-dom";
 import { useData } from "@/contexts/DataContext";
-
-const { blogPosts, heroSlides, reviews } = useData();
+import HeroSlider from "../components/HeroSlider";
+import LoadingSpinner from "../components/LoadingSpinner";
+import TestimonialsSection from "../components/TestimonialsSection";
+import StorySlider from "../components/StorySlider";
+import { PostStatus } from "../types";
+import { HISTORICAL_REPAIR_COUNT } from "../constants";
 
 const StatCard: React.FC<{ icon: JSX.Element; value: number; label: string }> = ({ icon, value, label }) => (
   <div className="bg-white p-3 rounded-lg shadow-md flex items-center space-x-3 transition-transform duration-300 hover:scale-105">
@@ -26,22 +36,36 @@ const StatCard: React.FC<{ icon: JSX.Element; value: number; label: string }> = 
 
 const getStatusColor = (status: string): string => {
   switch (status) {
-    case 'REQUESTED': return 'text-blue-500';
-    case 'REPAIRING':
-    case 'QUOTE_APPROVED': return 'text-purple-500';
-    case 'REPAIRED': return 'text-green-500';
-    case 'DELIVERED': return 'text-teal-500';
-    default: return 'text-gray-500';
+    case "REQUESTED":
+      return "text-blue-500";
+    case "REPAIRING":
+    case "QUOTE_APPROVED":
+      return "text-purple-500";
+    case "REPAIRED":
+      return "text-green-500";
+    case "DELIVERED":
+      return "text-teal-500";
+    default:
+      return "text-gray-500";
   }
 };
 
 const HomePage: React.FC = () => {
+  const { blogPosts, heroSlides, repairRequests, isLoading } = useData();
 
-  const completedRepairs = HISTORICAL_REPAIR_COUNT + repairRequests.filter(r => ['REPAIRED', 'DELIVERED'].includes(r.status)).length;
+  const completedRepairs =
+    HISTORICAL_REPAIR_COUNT +
+    repairRequests.filter((r) => ["REPAIRED", "DELIVERED"].includes(r.status)).length;
   const totalRequests = HISTORICAL_REPAIR_COUNT + repairRequests.length;
-  const activeRepairs = repairRequests.filter(r => ['PICKED_UP', 'DIAGNOSING', 'DIAGNOSED', 'QUOTE_APPROVED', 'REPAIRING'].includes(r.status)).length;
-  const latestBlogPosts = blogPosts.filter(p => p.status === PostStatus.Published).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  const latestRepairs = [...repairRequests].sort((a, b) => new Date(b.lastUpdateDate).getTime() - new Date(a.lastUpdateDate).getTime()).slice(0, 3);
+  const activeRepairs = repairRequests.filter((r) =>
+    ["PICKED_UP", "DIAGNOSING", "DIAGNOSED", "QUOTE_APPROVED", "REPAIRING"].includes(r.status)
+  ).length;
+  const latestBlogPosts = blogPosts
+    .filter((p) => p.status === PostStatus.Published)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const latestRepairs = [...repairRequests]
+    .sort((a, b) => new Date(b.lastUpdateDate).getTime() - new Date(a.lastUpdateDate).getTime())
+    .slice(0, 3);
 
   if (isLoading && !heroSlides.length) {
     return <div className="min-h-screen flex justify-center items-center"><LoadingSpinner /></div>;
