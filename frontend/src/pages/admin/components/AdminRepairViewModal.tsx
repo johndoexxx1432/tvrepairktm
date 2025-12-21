@@ -12,7 +12,7 @@ interface AdminRepairViewModalProps {
 const DetailRow: React.FC<{ label: string; value?: string | number | null }> = ({ label, value }) => (
     <div>
         <dt className="text-xs font-medium text-gray-500">{label}</dt>
-        <dd className="mt-1 text-sm text-gray-900">{value || 'N/A'}</dd>
+        <dd className="mt-1 text-sm text-gray-900">{value || "N/A"}</dd>
     </div>
 );
 
@@ -28,7 +28,7 @@ const AdminRepairViewModal: React.FC<AdminRepairViewModalProps> = ({ viewingRequ
                         <DetailRow label="Status" value={viewingRequest.status} />
                         <DetailRow label="Submitted" value={new Date(viewingRequest.submissionDate).toLocaleString()} />
                         <DetailRow label="Last Updated" value={new Date(viewingRequest.lastUpdateDate).toLocaleString()} />
-                        <DetailRow label="Visibility" value={viewingRequest.isPublic ? 'Public' : 'Private'} />
+                        <DetailRow label="Visibility" value={viewingRequest.isPublic ? 'Public' : "Private"} />
                     </dl>
                 </section>
                 <section>
@@ -67,8 +67,8 @@ const AdminRepairViewModal: React.FC<AdminRepairViewModalProps> = ({ viewingRequ
                 <section>
                     <h3 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-2">Financials & Logistics</h3>
                      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
-                        <DetailRow label="Estimated Cost" value={viewingRequest.estimatedCost ? `Rs. ${viewingRequest.estimatedCost}`: 'Not set'} />
-                        <DetailRow label="Actual Cost" value={viewingRequest.actualCost ? `Rs. ${viewingRequest.actualCost}`: 'Not set'} />
+                        <DetailRow label="Estimated Cost" value={viewingRequest.estimatedCost ? `Rs. ${viewingRequest.estimatedCost}`: "Not set"} />
+                        <DetailRow label="Actual Cost" value={viewingRequest.actualCost ? `Rs. ${viewingRequest.actualCost}`: "Not set"} />
                         <DetailRow label="Delivery Option" value={viewingRequest.deliveryOption} />
                     </dl>
                 </section>

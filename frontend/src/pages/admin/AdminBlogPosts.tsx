@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
-import { useAdmin } from '../../contexts/AdminContext';
-import { BlogPost, PostStatus } from '../../types';
-import AdminBlogPostFormModal from './components/AdminBlogPostFormModal';
+import { useAdmin } from "@/contexts/AdminContext";
+import { BlogPost, PostStatus } from "../../types";
+import AdminBlogPostFormModal from "./components/AdminBlogPostFormModal";
 
 // Common Styles
 const buttonStyle = "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm disabled:opacity-50 transition-colors";
@@ -52,7 +52,7 @@ const AdminBlogPosts: React.FC = () => {
                     {post.status}
                   </span>
                 </h3>
-                <p className="text-sm text-gray-600">By {post.author} on {new Date(post.createdAt).toLocaleDateString()} - Category: {post.category || 'N/A'}</p>
+                <p className="text-sm text-gray-600">By {post.author} on {new Date(post.createdAt).toLocaleDateString()} - Category: {post.category || "N/A"}</p>
                 <p className="text-xs mt-1">Snippet: {post.snippet.substring(0,100)}...</p>
               </div>
               <div className="space-x-2 flex-shrink-0">

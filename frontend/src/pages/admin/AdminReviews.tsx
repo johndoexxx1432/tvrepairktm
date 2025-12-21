@@ -1,7 +1,7 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
+import React, { useEffect, useState, useCallback, useContext, createContext, useMemo } from "react";
 
-import { useAdmin } from '../../contexts/AdminContext';
-import StarRating from '../../components/StarRating';
+import { useAdmin } from "@/contexts/AdminContext";
+import StarRating from "../../components/StarRating";
 
 const AdminReviews: React.FC = () => {
   const { reviews, deleteReviewAsAdmin } = useAdmin();
@@ -28,7 +28,7 @@ const AdminReviews: React.FC = () => {
                 <p className="text-xs text-gray-500">
                   By {review.authorName} on {new Date(review.timestamp).toLocaleDateString()} for {review.targetType}
                   {review.targetType === 'general' && ` (${review.subject})`}
-                  {review.targetType !== 'general' && <span className="font-mono text-blue-600"> {review.targetId}</span>}
+                  {review.targetType !== "general" && <span className="font-mono text-blue-600"> {review.targetId}</span>}
                 </p>
                 {review.authorEmail && <p className="text-xs text-gray-500">Contact: {review.authorEmail}</p>}
                 <StarRating rating={review.rating} readOnly />

@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
-import { useAmin } from '../../contexts/AdminContext';
-import { HeroSlide } from '../../types';
-import AdminHeroSlideFormModal from './components/AdminHeroSlideFormModal';
+import { useAdmin } from "@/contexts/AdminContext";
+import { HeroSlide } from "../../types";
+import AdminHeroSlideFormModal from "./components/AdminHeroSlideFormModal";
 
 // Common Styles
 const buttonStyle = "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm disabled:opacity-50 transition-colors";

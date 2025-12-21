@@ -2,13 +2,13 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { useAdmin } from '../../contexts/AdminContext';
-import { useToast } from '../../contexts/ToastContext';
-import { FAQItem, PageHeader } from '../../types';
-import Modal from '../../components/Modal';
-import { uploadToCloudinary } from '../../utils/cloudinaryUploader';
-import LoadingSpinner from '../../components/LoadingSpinner';
-import { adminCreateFaqItem } from '../../services/apiService';
+import { useAdmin } from "@/contexts/AdminContext";
+import { useToast } from "@/contexts/ToastContext";
+import { FAQItem, PageHeader } from "../../types";
+import Modal from "../../components/Modal";
+import { uploadToCloudinary } from "../../utils/cloudinaryUploader";
+import LoadingSpinner from "../../components/LoadingSpinner";
+import { adminCreateFaqItem } from "../../services/apiService";
 
 interface FAQPageContent {
   title: string;
@@ -43,29 +43,29 @@ const AdminPageContentFAQ: React.FC = () => {
 
   const [editableFAQPageContent, setEditableFAQPageContent] = useState<FAQPageContent | null>(null);
   const [editableFAQItems, setEditableFAQItems] = useState<FAQItem[]>([]);
-  const [newFaqItem, setNewFaqItem] = useState<FAQItem>({ id: '', question: '', answer: '', category: '', order: 0 });
+  const [newFaqItem, setNewFaqItem] = useState<FAQItem>({ id: "", question: "", answer: "", category: "", order: 0 });
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingSection, setEditingSection] = useState<'faqListSection' | 'geminiSection' | null>(null);
-  const [sectionForm, setSectionForm] = useState<SectionEditState>({ title: '' });
+  const [editingSection, setEditingSection] = useState<"faqListSection" | "geminiSection" | null>(null);
+  const [sectionForm, setSectionForm] = useState<SectionEditState>({ title: "" });
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (faqPageContent) {
       setEditableFAQPageContent({
-        title: faqPageContent.title || 'FAQ',
-        body: faqPageContent.body || 'Frequently Asked Questions',
+        title: faqPageContent.title || "FAQ",
+        body: faqPageContent.body || "Frequently Asked Questions",
         header: {
-          title: faqPageContent.header?.title || 'FAQ',
-          subtitle: faqPageContent.header?.subtitle || 'Answers to common questions about our services',
-          backgroundImageUrl: faqPageContent.header?.backgroundImageUrl || '',
-          backgroundVideoUrl: faqPageContent.header?.backgroundVideoUrl || ''
+          title: faqPageContent.header?.title || "FAQ",
+          subtitle: faqPageContent.header?.subtitle || "Answers to common questions about our services",
+          backgroundImageUrl: faqPageContent.header?.backgroundImageUrl || "",
+          backgroundVideoUrl: faqPageContent.header?.backgroundVideoUrl || ""
         },
         faqListSection: {
-          title: faqPageContent.faqListSection?.title || 'Frequently Asked Questions',
-          backgroundImageUrl: faqPageContent.faqListSection?.backgroundImageUrl || ''
+          title: faqPageContent.faqListSection?.title || "Frequently Asked Questions",
+          backgroundImageUrl: faqPageContent.faqListSection?.backgroundImageUrl || ""
         },
-        geminiSection: faqPageContent.geminiSection || { title: 'AI Assistant', backgroundImageUrl: '' }
+        geminiSection: faqPageContent.geminiSection || { title: "AI Assistant", backgroundImageUrl: "" }
       });
     }
     setEditableFAQItems(faqItems || []);
@@ -73,8 +73,8 @@ const AdminPageContentFAQ: React.FC = () => {
 
   const handlePageContentChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    if (name.includes('header.')) {
-      const headerField = name.split('.')[1];
+    if (name.includes("header.")) {
+      const headerField = name.split(".")[1];
       setEditableFAQPageContent(prev => prev ? ({
         ...prev,
         header: { ...prev.header, [headerField]: value }
@@ -94,54 +94,54 @@ const AdminPageContentFAQ: React.FC = () => {
     const { name, value } = e.target;
     setNewFaqItem(prev => ({
       ...prev,
-      [name]: name === 'order' ? parseInt(value) || 0 : value
+      [name]: name === "order" ? parseInt(value) || 0 : value
     }));
   };
 
   const addFaqItem = async () => {
     if (!newFaqItem.question || !newFaqItem.answer) {
-      setError('Question and answer are required');
+      setError("Question and answer are required");
       return;
     }
     try {
-      console.log('📤 Sending POST /api/content/faq-items with payload:', {
+      console.log("📤 Sending POST /api/content/faq-items with payload:", {
         question: newFaqItem.question,
         answer: newFaqItem.answer,
-        category: newFaqItem.category || 'General',
+        category: newFaqItem.category || "General",
         order: newFaqItem.order || editableFAQItems.length
       });
       const response = await adminCreateFaqItem({
         question: newFaqItem.question,
         answer: newFaqItem.answer,
-        category: newFaqItem.category || 'General',
+        category: newFaqItem.category || "General",
         order: newFaqItem.order || editableFAQItems.length
       });
-      console.log('📥 Response from POST /api/content/faq-items:', response);
+      console.log("📥 Response from POST /api/content/faq-items:", response);
       setEditableFAQItems([...editableFAQItems, response]);
-      setNewFaqItem({ id: '', question: '', answer: '', category: '', order: 0 });
+      setNewFaqItem({ id: "", question: "", answer: "", category: "", order: 0 });
       setError(null);
-      addToast('FAQ item added successfully', 'success');
+      addToast("FAQ item added successfully", "success");
     } catch (err: any) {
-      const errorMessage = err.message || 'Unknown error';
+      const errorMessage = err.message || "Unknown error";
       setError(`Failed to add FAQ item: ${errorMessage}`);
-      console.error('❌ Error in addFaqItem:', err);
+      console.error("❌ Error in addFaqItem:", err);
     }
   };
 
   const deleteFaqItem = async (faqId: string) => {
-    if (window.confirm('Are you sure you want to delete this FAQ item?')) {
+    if (window.confirm("Are you sure you want to delete this FAQ item?")) {
       try {
         await deleteFAQItemAsAdmin(faqId);
         setEditableFAQItems(editableFAQItems.filter(item => item.id !== faqId));
-        addToast('FAQ item deleted successfully', 'success');
+        addToast("FAQ item deleted successfully", "success");
       } catch (err) {
-        setError('Failed to delete FAQ item');
+        setError("Failed to delete FAQ item");
         console.error(err);
       }
     }
   };
 
-  const handleSectionEdit = (sectionName: 'faqListSection' | 'geminiSection') => {
+  const handleSectionEdit = (sectionName: "faqListSection" | "geminiSection") => {
     if (!editableFAQPageContent) return;
     const sectionData = editableFAQPageContent[sectionName];
     setEditingSection(sectionName);
@@ -163,13 +163,13 @@ const AdminPageContentFAQ: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > MAX_IMAGE_SIZE_BYTES) {
-      addToast(`Image too large (max ${MAX_IMAGE_SIZE_MB}MB)`, 'error');
-      e.target.value = '';
+      addToast(`Image too large (max ${MAX_IMAGE_SIZE_MB}MB)`, "error");
+      e.target.value = "";
       return;
     }
     const reader = new FileReader();
     reader.onloadend = () => {
-      setSectionForm(prev => ({ ...prev, bgImageFile: file, bgImagePreview: reader.result as string, backgroundImageUrl: '' }));
+      setSectionForm(prev => ({ ...prev, bgImageFile: file, bgImagePreview: reader.result as string, backgroundImageUrl: "" }));
     };
     reader.readAsDataURL(file);
   };
@@ -182,7 +182,7 @@ const AdminPageContentFAQ: React.FC = () => {
     try {
       if (sectionForm.bgImageFile) {
         console.log(`📤 FAQ Section: Uploading background image for ${editingSection}`);
-        finalImageUrl = await uploadToCloudinary(sectionForm.bgImageFile, 'image');
+        finalImageUrl = await uploadToCloudinary(sectionForm.bgImageFile, "image");
         console.log(`📥 FAQ Section: Uploaded image URL for ${editingSection}: ${finalImageUrl}`);
       }
       const updatedContent = {
@@ -196,9 +196,9 @@ const AdminPageContentFAQ: React.FC = () => {
       console.log(`📝 FAQ Section: Updating ${editingSection} with:`, { title: sectionForm.title, backgroundImageUrl: finalImageUrl });
       setEditableFAQPageContent(updatedContent);
       setIsModalOpen(false);
-      addToast('Section updated locally. Save the page to persist changes.', 'info');
+      addToast("Section updated locally. Save the page to persist changes.", "info");
     } catch (error: any) {
-      addToast(`Background upload failed: ${error.message}`, 'error');
+      addToast(`Background upload failed: ${error.message}`, "error");
       console.error(`❌ FAQ Section: Error updating ${editingSection}:`, error);
     } finally {
       setIsUploading(false);
@@ -209,16 +209,16 @@ const AdminPageContentFAQ: React.FC = () => {
     if (!editableFAQPageContent) return;
     setIsUploading(true);
     try {
-      console.log('📤 Sending PUT /api/content/faq with payload:', { content: editableFAQPageContent });
+      console.log("📤 Sending PUT /api/content/faq with payload:", { content: editableFAQPageContent });
       const response = await updateFAQPageContentAsAdmin(editableFAQPageContent);
-      console.log('📥 Response from PUT /api/content/faq:', response);
+      console.log("📥 Response from PUT /api/content/faq:", response);
       await refetchContent(); // Refresh ContentContext to fetch updated FAQ content
-      console.log('📝 FAQ Content: refetchContent called after PUT /api/content/faq');
-      addToast('FAQ page content updated successfully', 'success');
+      console.log("📝 FAQ Content: refetchContent called after PUT /api/content/faq");
+      addToast("FAQ page content updated successfully", "success");
     } catch (err: any) {
-      const errorMessage = err.message || 'Unknown error';
+      const errorMessage = err.message || "Unknown error";
       setError(`Failed to update FAQ page content: ${errorMessage}`);
-      console.error('❌ Error in saveFAQPageContent:', err);
+      console.error("❌ Error in saveFAQPageContent:", err);
     } finally {
       setIsUploading(false);
     }
@@ -305,7 +305,7 @@ const AdminPageContentFAQ: React.FC = () => {
         <div className="p-3 border rounded">
           <div className="flex justify-between items-center">
             <h3 className="font-medium">FAQ List Section</h3>
-            <button onClick={() => handleSectionEdit('faqListSection')} className={editButtonStyle}>
+            <button onClick={() => handleSectionEdit("faqListSection")} className={editButtonStyle}>
               Edit
             </button>
           </div>
@@ -315,11 +315,11 @@ const AdminPageContentFAQ: React.FC = () => {
         <div className="p-3 border rounded">
           <div className="flex justify-between items-center">
             <h3 className="font-medium">AI Assistant Section</h3>
-            <button onClick={() => handleSectionEdit('geminiSection')} className={editButtonStyle}>
+            <button onClick={() => handleSectionEdit("geminiSection")} className={editButtonStyle}>
               Edit
             </button>
           </div>
-          <p className="text-xs">Title: {editableFAQPageContent.geminiSection?.title || 'AI Assistant'}</p>
+          <p className="text-xs">Title: {editableFAQPageContent.geminiSection?.title || "AI Assistant"}</p>
         </div>
 
         <div className="p-3 border rounded">
@@ -332,13 +332,13 @@ const AdminPageContentFAQ: React.FC = () => {
                     <input
                       type="text"
                       value={faq.question}
-                      onChange={(e) => handleFaqItemChange(index, 'question', e.target.value)}
+                      onChange={(e) => handleFaqItemChange(index, "question", e.target.value)}
                       className={inputStyle}
                       placeholder="Question"
                     />
                     <textarea
                       value={faq.answer}
-                      onChange={(e) => handleFaqItemChange(index, 'answer', e.target.value)}
+                      onChange={(e) => handleFaqItemChange(index, "answer", e.target.value)}
                       className={inputStyle}
                       rows={3}
                       placeholder="Answer"
@@ -346,14 +346,14 @@ const AdminPageContentFAQ: React.FC = () => {
                     <input
                       type="text"
                       value={faq.category}
-                      onChange={(e) => handleFaqItemChange(index, 'category', e.target.value)}
+                      onChange={(e) => handleFaqItemChange(index, "category", e.target.value)}
                       className={inputStyle}
                       placeholder="Category"
                     />
                     <input
                       type="number"
                       value={faq.order}
-                      onChange={(e) => handleFaqItemChange(index, 'order', parseInt(e.target.value))}
+                      onChange={(e) => handleFaqItemChange(index, "order", parseInt(e.target.value))}
                       className={inputStyle}
                       placeholder="Order"
                     />
@@ -402,12 +402,12 @@ const AdminPageContentFAQ: React.FC = () => {
         </div>
 
         <button onClick={saveFAQPageContent} className={smallSaveButton} disabled={isUploading}>
-          {isUploading ? 'Saving...' : 'Save FAQ Page Content'}
+          {isUploading ? "Saving..." : "Save FAQ Page Content"}
         </button>
       </div>
 
       {isModalOpen && (
-        <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={`Edit ${editingSection === 'faqListSection' ? 'FAQ List' : 'AI Assistant'} Section`} maxWidthClass="max-w-lg">
+        <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={`Edit ${editingSection === "faqListSection" ? "FAQ List" : "AI Assistant"} Section`} maxWidthClass="max-w-lg">
           <form onSubmit={handleSectionSubmit} className={`${scrollableFormContainerStyle} space-y-3`}>
             <div>
               <label htmlFor="section-title" className={labelStyle}>Section Title</label>
@@ -419,7 +419,7 @@ const AdminPageContentFAQ: React.FC = () => {
               {sectionForm.bgImagePreview && <img src={sectionForm.bgImagePreview} alt="preview" className="h-20 w-auto my-1 rounded" />}
             </div>
             <button type="submit" className={`${buttonStyle} w-full`} disabled={isUploading}>
-              {isUploading ? 'Uploading...' : 'Save Section'}
+              {isUploading ? "Uploading..." : "Save Section"}
             </button>
           </form>
         </Modal>

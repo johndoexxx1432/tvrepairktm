@@ -1,10 +1,18 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
+import React, {
+ useEffect,
+ useState,
+ useCallback,
+ useContext,
+ createContext,
+ useMemo,
+  useRef
+ } from "react";
 
 
 
 
-import { Link } from 'react-router-dom';
-import { HeroSlide } from '../types';
+import { Link } from "react-router-dom";
+import { HeroSlide } from "../types";
 
 interface HeroSliderProps {
   slides: HeroSlide[];
@@ -119,7 +127,7 @@ const HeroSlider: React.FC<HeroSliderProps> = ({ slides }) => {
         <div
           style={{ 
               backgroundImage: `url(${currentSlide.imageUrl})`,
-              backgroundColor: currentSlide.backgroundColor || '#333'
+              backgroundColor: currentSlide.backgroundColor || "#333"
           }}
           className="w-full h-full bg-center bg-cover transition-all duration-1000 ease-in-out"
           aria-label={currentSlide.title}
@@ -131,7 +139,7 @@ const HeroSlider: React.FC<HeroSliderProps> = ({ slides }) => {
       <div className="absolute inset-0 bg-black bg-opacity-50"></div>
 
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4 z-10"
-        style={{ color: currentSlide.textColor || '#FFFFFF' }}
+        style={{ color: currentSlide.textColor || "#FFFFFF" }}
       >
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 md:mb-4 drop-shadow-lg animate-fadeInUp">
           {currentSlide.title}
@@ -177,7 +185,7 @@ const HeroSlider: React.FC<HeroSliderProps> = ({ slides }) => {
               key={slideIndex}
               onClick={() => goToSlide(slideIndex)}
               className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full transition-colors duration-300 ${
-                currentIndex === slideIndex ? 'bg-yellow-400' : 'bg-gray-300 hover:bg-gray-400'
+                currentIndex === slideIndex ? "bg-yellow-400" : "bg-gray-300 hover:bg-gray-400"
               }`}
               aria-label={`Go to slide ${slideIndex + 1}`}
             ></button>

@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
-import { useAuth } from '../../contexts/AuthContext';
-import { useToast } from '../../contexts/ToastContext';
-import { uploadToCloudinary } from '../../utils/cloudinaryUploader';
+import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/contexts/ToastContext";
+import { uploadToCloudinary } from "../../utils/cloudinaryUploader";
 
 const EyeIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none"
@@ -42,12 +42,12 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({ onRegisterSuccess }
   const { addToast } = useToast();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [username, setUsername] = useState('');
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [contact, setContact] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [username, setUsername] = useState("");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [contact, setContact] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [profilePicFile, setProfilePicFile] = useState<File | null>(null);
   const [profilePicPreview, setProfilePicPreview] = useState<string | null>(null);
@@ -56,7 +56,7 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({ onRegisterSuccess }
     e.preventDefault();
 
     if (password !== confirmPassword) {
-      addToast('Passwords do not match.', 'error');
+      addToast("Passwords do not match.", "error");
       return;
     }
 
@@ -66,9 +66,9 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({ onRegisterSuccess }
 
     if (profilePicFile) {
       try {
-        profilePicUrl = await uploadToCloudinary(profilePicFile, 'image');
+        profilePicUrl = await uploadToCloudinary(profilePicFile, "image");
       } catch (err: any) {
-        addToast(`Profile picture upload failed: ${err.message || 'Cloudinary error.'}`, 'error');
+        addToast(`Profile picture upload failed: ${err.message || "Cloudinary error."}`, "error");
         setIsSubmitting(false);
         return;
       }
@@ -154,7 +154,7 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({ onRegisterSuccess }
         {/* PASSWORD */}
         <div className="relative">
           <input
-            type={showPassword ? 'text' : 'password'}
+            type={showPassword ? "text" : "password"}
             name="password"
             required
             placeholder="Password"
@@ -173,7 +173,7 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({ onRegisterSuccess }
 
         {/* CONFIRM PASSWORD */}
         <input
-          type={showPassword ? 'text' : 'password'}
+          type={showPassword ? "text" : "password"}
           name="confirmPassword"
           required
           placeholder="Confirm Password"

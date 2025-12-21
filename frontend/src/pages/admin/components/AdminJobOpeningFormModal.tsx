@@ -2,10 +2,10 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { JobOpening, JobType } from '../../../types';
-import Modal from '../../../components/Modal';
-import { useAdmin } from '../../../contexts/AdminContext';
-import { JOB_TYPE_OPTIONS } from '../../../constants';
+import { JobOpening, JobType } from "../../../types";
+import Modal from "../../../components/Modal";
+import { useAdmin } from "@/contexts/AdminContext";
+import { JOB_TYPE_OPTIONS } from "../../../constants";
 
 interface AdminJobOpeningFormModalProps {
     isOpen: boolean;
@@ -14,11 +14,11 @@ interface AdminJobOpeningFormModalProps {
     onSubmitSuccess: () => void;
 }
 
-const initialJobOpeningForm: Omit<JobOpening, 'id' | 'postedDate'> = {
-  title: '',
-  location: 'Kathmandu, Nepal',
+const initialJobOpeningForm: Omit<JobOpening, "id" | "postedDate"> = {
+  title: "",
+  location: "Kathmandu, Nepal",
   type: JobType.FullTime,
-  summary: '',
+  summary: "",
   responsibilities: [],
   qualifications: [],
   isActive: true,
@@ -31,7 +31,7 @@ const scrollableFormContainerStyle = "max-h-[70vh] md:max-h-[80vh] overflow-y-au
 
 const AdminJobOpeningFormModal: React.FC<AdminJobOpeningFormModalProps> = ({ isOpen, onClose, editingJob, onSubmitSuccess }) => {
     const { addJobOpeningAsAdmin, updateJobOpeningAsAdmin } = useAdmin();
-    const [jobForm, setJobForm] = useState<Omit<JobOpening, 'id' | 'postedDate'>>(initialJobOpeningForm);
+    const [jobForm, setJobForm] = useState<Omit<JobOpening, "id" | "postedDate">>(initialJobOpeningForm);
     const [isSaving, setIsSaving] = useState(false);
 
     useEffect(() => {
@@ -48,9 +48,9 @@ const AdminJobOpeningFormModal: React.FC<AdminJobOpeningFormModalProps> = ({ isO
 
     const handleJobFormChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value, type } = e.target;
-        if (name === 'responsibilities' || name === 'qualifications') {
-            setJobForm({ ...jobForm, [name]: value.split('\n').map(s => s.trim()).filter(s => s) });
-        } else if (type === 'checkbox') {
+        if (name === "responsibilities" || name === "qualifications") {
+            setJobForm({ ...jobForm, [name]: value.split("\n").map(s => s.trim()).filter(s => s) });
+        } else if (type === "checkbox") {
             setJobForm({ ...jobForm, [name]: (e.target as HTMLInputElement).checked });
         } else {
             setJobForm({ ...jobForm, [name]: value });
@@ -86,11 +86,11 @@ const AdminJobOpeningFormModal: React.FC<AdminJobOpeningFormModalProps> = ({ isO
                     </select>
                 </div>
                 <div><label htmlFor="jobSummary" className={labelStyle}>Summary</label><textarea id="jobSummary" name="summary" value={jobForm.summary} onChange={handleJobFormChange} rows={3} required className={inputStyle}></textarea></div>
-                <div><label htmlFor="jobResponsibilities" className={labelStyle}>Responsibilities (one per line)</label><textarea id="jobResponsibilities" name="responsibilities" value={jobForm.responsibilities.join('\n')} onChange={handleJobFormChange} rows={4} className={inputStyle}></textarea></div>
-                <div><label htmlFor="jobQualifications" className={labelStyle}>Qualifications (one per line)</label><textarea id="jobQualifications" name="qualifications" value={jobForm.qualifications.join('\n')} onChange={handleJobFormChange} rows={4} className={inputStyle}></textarea></div>
+                <div><label htmlFor="jobResponsibilities" className={labelStyle}>Responsibilities (one per line)</label><textarea id="jobResponsibilities" name="responsibilities" value={jobForm.responsibilities.join("\n")} onChange={handleJobFormChange} rows={4} className={inputStyle}></textarea></div>
+                <div><label htmlFor="jobQualifications" className={labelStyle}>Qualifications (one per line)</label><textarea id="jobQualifications" name="qualifications" value={jobForm.qualifications.join("\n")} onChange={handleJobFormChange} rows={4} className={inputStyle}></textarea></div>
                 <div className="flex items-center"><input type="checkbox" id="jobIsActive" name="isActive" checked={jobForm.isActive} onChange={handleJobFormChange} className="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"/><label htmlFor="jobIsActive" className="ml-2 text-sm text-gray-700">Is Active?</label></div>
                 <button type="submit" className={`${buttonStyle} w-full mt-2`} disabled={isSaving}>
-                    {isSaving ? 'Saving...' : (editingJob ? 'Save Changes' : 'Add Job Opening')}
+                    {isSaving ? "Saving..." : (editingJob ? "Save Changes" : "Add Job Opening")}
                 </button>
             </form>
         </Modal>

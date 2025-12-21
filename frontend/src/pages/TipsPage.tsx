@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
-import { useData } from '../contexts/DataContext';
-import LoadingSpinner from '../components/LoadingSpinner';
-import { BlogPost } from '../types';
+import { useData } from "@/contexts/DataContext";
+import LoadingSpinner from "../components/LoadingSpinner";
+import { BlogPost } from "../types";
 
 const getYouTubeEmbedUrl = (url: string): string | null => {
   const youtubeRegex = /^(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
@@ -61,7 +61,7 @@ const AccordionItem: React.FC<{ post: BlogPost; isOpen: boolean; onClick: () => 
         aria-expanded={isOpen}
       >
         <span className="text-lg">{post.title}</span>
-        <svg className={`w-6 h-6 transform transition-transform text-blue-600 ${isOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg className={`w-6 h-6 transform transition-transform text-blue-600 ${isOpen ? 'rotate-180' : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
         </svg>
       </button>
@@ -81,7 +81,7 @@ const TipsPage: React.FC = () => {
   const { blogPosts, isLoading } = useData();
   const [openTipId, setOpenTipId] = useState<string | null>(null);
 
-  const tipPosts = blogPosts
+  const tipPosts = (blogPosts ?? [])
     .filter(post => post.status === 'Published' && post.category === 'TV Care Tip')
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 

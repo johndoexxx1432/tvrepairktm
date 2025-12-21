@@ -2,9 +2,9 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { Link } from 'react-router-dom';
-import { useAdmin } from '../../contexts/AdminContext';
-import { useToast } from '../../contexts/ToastContext';
+import { Link } from "react-router-dom";
+import { useAdmin } from "@/contexts/AdminContext";
+import { useToast } from "@/contexts/ToastContext";
 
 const inputStyle = "mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-gray-800 disabled:bg-gray-100";
 const smallSaveButton = "bg-green-600 hover:bg-green-700 text-white font-semibold py-1 px-3 rounded text-sm";
@@ -69,7 +69,7 @@ const AdminBlogComments: React.FC = () => {
             )}
 
             <div className="mt-2 space-x-2">
-              <button onClick={() => { setReplyingToCommentId(comment.id); setCommentReplyText(comment.adminReply || ''); }} className="text-xs bg-blue-500 hover:bg-blue-600 text-white py-1 px-2 rounded">
+              <button onClick={() => { setReplyingToCommentId(comment.id); setCommentReplyText(comment.adminReply || ""); }} className="text-xs bg-blue-500 hover:bg-blue-600 text-white py-1 px-2 rounded">
                 {comment.adminReply ? 'Edit Reply' : 'Reply'}
               </button>
               <button onClick={() => handleDeleteComment(comment.id)} className={deleteButtonStyle}>Delete</button>

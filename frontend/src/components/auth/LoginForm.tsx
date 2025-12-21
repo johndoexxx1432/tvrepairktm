@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
-import { Link } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
+import { Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 
 // Icons
 const EyeIcon = () => ( <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5"> <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /> <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /> </svg> );
@@ -18,8 +18,8 @@ interface LoginFormProps {
 const LoginForm: React.FC<LoginFormProps> = ({ onLoginSuccess }) => {
   const { login, loginWithGoogle, loginWithFacebook, loginWithX, loginWithGitHub } = useAuth();
   const [isSubmitting, setIsLoading] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,16 +27,16 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLoginSuccess }) => {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
-    console.log('Sending login request:', { email, password });
+    console.log("Sending login request:", { email, password });
     try {
       const success = await login(email, password);
       if (success) {
         onLoginSuccess();
       } else {
-        setError('Login failed. Please check your credentials.');
+        setError("Login failed. Please check your credentials.");
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || 'An error occurred during login.');
+      setError(err.response?.data?.message || "An error occurred during login.");
     }
     setIsLoading(false);
   };
@@ -49,10 +49,10 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLoginSuccess }) => {
       if (success) {
         onLoginSuccess();
       } else {
-        setError('Social login failed.');
+        setError("Social login failed.");
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || 'An error occurred during social login.');
+      setError(err.response?.data?.message || "An error occurred during social login.");
     }
     setIsLoading(false);
   };
@@ -75,7 +75,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLoginSuccess }) => {
         </div>
         <div className={passwordInputWrapperClasses}>
           <label htmlFor="login-password" className="sr-only">Password</label>
-          <input id="login-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required className={inputClasses} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <input id="login-password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required className={inputClasses} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
           <button type="button" onClick={() => setShowPassword(!showPassword)} className={passwordToggleClasses} aria-label={showPassword ? "Hide password" : "Show password"}> {showPassword ? <EyeSlashIcon /> : <EyeIcon />} </button>
         </div>
         <div className="flex items-center justify-between">
@@ -87,7 +87,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLoginSuccess }) => {
         </div>
         <div>
           <button type="submit" disabled={isSubmitting} className={buttonClasses}>
-            {isSubmitting ? 'Signing in...' : 'Sign in'}
+            {isSubmitting ? "Signing in..." : "Sign in"}
           </button>
         </div>
       </form>

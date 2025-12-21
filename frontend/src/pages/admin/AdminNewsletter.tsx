@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
-import { useAdmin } from '../../contexts/AdminContext';
+import { useAdmin } from "@/contexts/AdminContext";
 
 const AdminNewsletter: React.FC = () => {
   const { newsletterSubscriptions, adminDeleteNewsletterSubscriptionInContext } = useAdmin();

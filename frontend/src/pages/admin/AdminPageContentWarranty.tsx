@@ -2,10 +2,10 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { useAdmin } from '../../contexts/AdminContext';
-import { SimplePolicyContent } from '../../types';
-import { useToast } from '../../contexts/ToastContext';
-import LoadingSpinner from '../../components/LoadingSpinner';
+import { useAdmin } from "@/contexts/AdminContext";
+import { SimplePolicyContent } from "../../types";
+import { useToast } from "@/contexts/ToastContext";
+import LoadingSpinner from "../../components/LoadingSpinner";
 
 // Common Styles
 const inputStyle = "mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-gray-800";

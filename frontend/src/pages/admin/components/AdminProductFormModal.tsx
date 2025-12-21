@@ -2,13 +2,13 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { Product, ProductCategory } from '../../../types';
-import Modal from '../../../components/Modal';
-import { uploadToCloudinary } from '../../../utils/cloudinaryUploader';
-import { useToast } from '../../../contexts/ToastContext';
-import { useAdmin } from '../../../contexts/AdminContext';
-import ImageHistoryButton from '../../../components/ImageHistoryButton';
-import { PRODUCT_CONDITION_OPTIONS } from '../../../constants';
+import { Product, ProductCategory } from "../../../types";
+import Modal from "../../../components/Modal";
+import { uploadToCloudinary } from "../../../utils/cloudinaryUploader";
+import { useToast } from "@/contexts/ToastContext";
+import { useAdmin } from "@/contexts/AdminContext";
+import ImageHistoryButton from "../../../components/ImageHistoryButton";
+import { PRODUCT_CONDITION_OPTIONS } from "../../../constants";
 
 interface AdminProductFormModalProps {
     isOpen: boolean;
@@ -17,12 +17,12 @@ interface AdminProductFormModalProps {
     onSubmitSuccess: () => void;
 }
 
-const initialFormData: Omit<Product, 'id' | 'createdAt' | 'updatedAt'> = {
-  name: '',
-  description: '',
+const initialFormData: Omit<Product, "id" | "createdAt" | "updatedAt"> = {
+  name: "",
+  description: "",
   price: 0,
   category: ProductCategory.TV,
-  condition: PRODUCT_CONDITION_OPTIONS[0].value as Product['condition'],
+  condition: PRODUCT_CONDITION_OPTIONS[0].value as Product["condition"],
   imageUrls: [],
   isPublished: true,
 };
@@ -81,7 +81,7 @@ const AdminProductFormModal: React.FC<AdminProductFormModalProps> = ({ isOpen, o
     const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value, type } = e.target;
         const checked = (e.target as HTMLInputElement).checked;
-        setFormData(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : type === 'number' ? parseFloat(value) || 0 : value }));
+        setFormData(prev => ({ ...prev, [name]: type === "checkbox" ? checked : type === "number" ? parseFloat(value) || 0 : value }));
     };
 
     const handleSubmit = async (e: FormEvent) => {
@@ -90,10 +90,10 @@ const AdminProductFormModal: React.FC<AdminProductFormModalProps> = ({ isOpen, o
         let uploadedUrls = [...formData.imageUrls];
         try {
             for (const file of imageFiles) {
-                uploadedUrls.push(await uploadToCloudinary(file, 'image'));
+                uploadedUrls.push(await uploadToCloudinary(file, "image"));
             }
         } catch (error: any) {
-            addToast(`Image upload failed: ${error.message}`, 'error');
+            addToast(`Image upload failed: ${error.message}`, "error");
             setIsUploading(false);
             return;
         }
@@ -110,7 +110,7 @@ const AdminProductFormModal: React.FC<AdminProductFormModalProps> = ({ isOpen, o
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title={editingProduct ? 'Edit Product' : 'Add Product'} maxWidthClass="max-w-2xl">
+        <Modal isOpen={isOpen} onClose={onClose} title={editingProduct ? "Edit Product" : "Add Product"} maxWidthClass="max-w-2xl">
             <form onSubmit={handleSubmit} className="space-y-4 max-h-[80vh] overflow-y-auto p-1">
                 <input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="Product Name" required className={inputStyle} />
                 <textarea name="description" value={formData.description} onChange={handleChange} placeholder="Description" rows={3} required className={inputStyle} />
@@ -127,7 +127,7 @@ const AdminProductFormModal: React.FC<AdminProductFormModalProps> = ({ isOpen, o
                     <div className="mt-2 flex flex-wrap gap-2">{imagePreviews.map((preview, index) => (<div key={index} className="relative"><img src={preview} alt="preview" className="h-20 w-20 object-cover rounded"/><button type="button" onClick={() => handleRemoveImage(index)} className="absolute top-0 right-0 bg-red-500 text-white rounded-full h-4 w-4 text-xs flex items-center justify-center">&times;</button></div>))}</div>
                 </div>
                 <label className="flex items-center"><input type="checkbox" name="isPublished" checked={formData.isPublished} onChange={handleChange} className="h-4 w-4"/> <span className="ml-2 text-sm">Published</span></label>
-                <button type="submit" disabled={isUploading} className={`${buttonStyle} w-full`}>{isUploading ? 'Saving...' : 'Save Product'}</button>
+                <button type="submit" disabled={isUploading} className={`${buttonStyle} w-full`}>{isUploading ? "Saving..." : "Save Product"}</button>
             </form>
         </Modal>
     );

@@ -42,7 +42,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       addToast("Preferences saved.", "success");
       return updatedPrefs;
     } catch(error: any) {
-      addToast(error.message || "Failed to save preferences.", 'error');
+      addToast(error.message || "Failed to save preferences.", "error");
       return undefined;
     }
   };

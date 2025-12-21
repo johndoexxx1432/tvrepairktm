@@ -2,10 +2,10 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { User, UserRole } from '../../../types';
-import Modal from '../../../components/Modal';
-import { useToast } from '../../../contexts/ToastContext';
-import { useAdmin } from '../../../contexts/AdminContext';
+import { User, UserRole } from "../../../types";
+import Modal from "../../../components/Modal";
+import { useToast } from "@/contexts/ToastContext";
+import { useAdmin } from "@/contexts/AdminContext";
 
 interface AdminUserFormModalProps {
     isOpen: boolean;
@@ -14,14 +14,14 @@ interface AdminUserFormModalProps {
     onSubmitSuccess: () => void;
 }
 
-const initialUserFormData: Omit<User, 'id' | 'password'> & { password?: string } = {
-    username: '',
-    email: '',
+const initialUserFormData: Omit<User, "id" | "password"> & { password?: string } = {
+    username: "",
+    email: "",
     role: UserRole.USER,
-    name: '',
-    contactNumber: '',
-    profilePictureUrl: '',
-    password: '',
+    name: "",
+    contactNumber: "",
+    profilePictureUrl: "",
+    password: "",
 };
   
 // Common Styles
@@ -42,10 +42,10 @@ const AdminUserFormModal: React.FC<AdminUserFormModalProps> = ({ isOpen, onClose
                 username: editingUser.username,
                 email: editingUser.email,
                 role: editingUser.role,
-                name: editingUser.name || '',
-                contactNumber: editingUser.contactNumber || '',
-                profilePictureUrl: editingUser.profilePictureUrl || '',
-                password: '', 
+                name: editingUser.name || "",
+                contactNumber: editingUser.contactNumber || "",
+                profilePictureUrl: editingUser.profilePictureUrl || "",
+                password: "", 
             });
         } else {
             setFormData(initialUserFormData);
@@ -54,7 +54,7 @@ const AdminUserFormModal: React.FC<AdminUserFormModalProps> = ({ isOpen, onClose
 
     const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value, type } = e.target;
-        setFormData(prev => ({ ...prev, [name]: type === 'number' ? parseInt(value) || 0 : value }));
+        setFormData(prev => ({ ...prev, [name]: type === "number" ? parseInt(value) || 0 : value }));
     };
 
     const handleSubmit = async (e: FormEvent) => {
@@ -63,7 +63,7 @@ const AdminUserFormModal: React.FC<AdminUserFormModalProps> = ({ isOpen, onClose
         const { password, ...dataToSubmit } = formData;
     
         if (!dataToSubmit.username || dataToSubmit.username.trim().length < 3) {
-          addToast('Username must be at least 3 characters long.', "error");
+          addToast("Username must be at least 3 characters long.", "error");
           setIsLoading(false);
           return;
         }
@@ -78,7 +78,7 @@ const AdminUserFormModal: React.FC<AdminUserFormModalProps> = ({ isOpen, onClose
           success = await adminUpdateUserInContext(editingUser.id, dataToSubmit);
         } else {
           if (!password || password.length < 6) {
-            addToast('Password must be at least 6 characters.', "error");
+            addToast("Password must be at least 6 characters.", "error");
             setIsLoading(false);
             return;
           }
@@ -92,7 +92,7 @@ const AdminUserFormModal: React.FC<AdminUserFormModalProps> = ({ isOpen, onClose
     };
     
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title={editingUser ? 'Edit User' : 'Add New User'} maxWidthClass="max-w-lg">
+        <Modal isOpen={isOpen} onClose={onClose} title={editingUser ? "Edit User" : "Add New User"} maxWidthClass="max-w-lg">
             <form onSubmit={handleSubmit} className={`${scrollableFormContainerStyle} space-y-3`}>
                 <div>
                     <label htmlFor="user-username" className={labelStyle}>Username</label>
@@ -105,20 +105,20 @@ const AdminUserFormModal: React.FC<AdminUserFormModalProps> = ({ isOpen, onClose
                 {!editingUser && (
                 <div>
                     <label htmlFor="user-password" className={labelStyle}>Password (leave blank to keep unchanged for edit)</label>
-                    <input type="password" id="user-password" name="password" value={formData.password || ''} onChange={handleChange} required={!editingUser} className={inputStyle}/>
+                    <input type="password" id="user-password" name="password" value={formData.password || ""} onChange={handleChange} required={!editingUser} className={inputStyle}/>
                 </div>
                 )}
                 <div>
                     <label htmlFor="user-name" className={labelStyle}>Full Name (Optional)</label>
-                    <input type="text" id="user-name" name="name" value={formData.name || ''} onChange={handleChange} className={inputStyle}/>
+                    <input type="text" id="user-name" name="name" value={formData.name || ""} onChange={handleChange} className={inputStyle}/>
                 </div>
                 <div>
                     <label htmlFor="user-contactNumber" className={labelStyle}>Contact Number (Optional)</label>
-                    <input type="text" id="user-contactNumber" name="contactNumber" value={formData.contactNumber || ''} onChange={handleChange} className={inputStyle}/>
+                    <input type="text" id="user-contactNumber" name="contactNumber" value={formData.contactNumber || ""} onChange={handleChange} className={inputStyle}/>
                 </div>
                 <div>
                     <label htmlFor="user-profilePictureUrl" className={labelStyle}>Profile Picture URL (Optional)</label>
-                    <input type="url" id="user-profilePictureUrl" name="profilePictureUrl" value={formData.profilePictureUrl || ''} onChange={handleChange} className={inputStyle}/>
+                    <input type="url" id="user-profilePictureUrl" name="profilePictureUrl" value={formData.profilePictureUrl || ""} onChange={handleChange} className={inputStyle}/>
                 </div>
                 <div>
                     <label htmlFor="user-role" className={labelStyle}>Role</label>
@@ -128,7 +128,7 @@ const AdminUserFormModal: React.FC<AdminUserFormModalProps> = ({ isOpen, onClose
                     </select>
                 </div>
                 <button type="submit" className={`${buttonStyle} w-full mt-2`} disabled={isLoading}>
-                    {isLoading ? 'Saving...' : (editingUser ? 'Save Changes' : 'Create User')}
+                    {isLoading ? "Saving..." : (editingUser ? "Save Changes" : "Create User")}
                 </button>
             </form>
         </Modal>

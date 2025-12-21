@@ -1,14 +1,14 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
 
-import { useParams, Link } from 'react-router-dom';
-import { useData } from '../contexts/DataContext';
-import { useContent } from '../contexts/ContentContext';
-import { useAuth } from '../contexts/AuthContext';
-import LoadingSpinner from '../components/LoadingSpinner';
-import StarRating from '../components/StarRating';
-import ReviewList from '../components/ReviewList';
-import ReviewForm from '../components/ReviewForm';
+import { useParams, Link } from "react-router-dom";
+import { useData } from "@/contexts/DataContext";
+import { useContent } from "@/contexts/ContentContext";
+import { useAuth } from "@/contexts/AuthContext";
+import LoadingSpinner from "../components/LoadingSpinner";
+import StarRating from "../components/StarRating";
+import ReviewList from "../components/ReviewList";
+import ReviewForm from "../components/ReviewForm";
 
 const ProductDetailPage: React.FC = () => {
   const { productId } = useParams<{ productId: string }>();
@@ -24,8 +24,8 @@ const ProductDetailPage: React.FC = () => {
 
   const phoneNumber = contactContent?.contactInfo?.phones?.[0];
   const cleanPhoneNumber = (phone: string) => phone.replace(/[^+\d]/g, ''); // Keep '+' for international numbers
-  const whatsappNumber = phoneNumber ? cleanPhoneNumber(phoneNumber) : '';
-  const messengerUsername = 'tvrepairkathmandu'; // Hardcoded as no data available
+  const whatsappNumber = phoneNumber ? cleanPhoneNumber(phoneNumber) : "";
+  const messengerUsername = "tvrepairkathmandu"; // Hardcoded as no data available
 
   if (isLoading && !product) {
     return <div className="min-h-screen flex items-center justify-center"><LoadingSpinner /></div>;
@@ -51,7 +51,7 @@ const ProductDetailPage: React.FC = () => {
       <div className="container mx-auto">
         <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
           <div>
-            <img src={product.imageUrls[0] || 'https://picsum.photos/seed/product/600/400'} alt={product.name} className="w-full h-auto object-cover rounded-lg shadow-lg" />
+            <img src={product.imageUrls[0] || "https://picsum.photos/seed/product/600/400"} alt={product.name} className="w-full h-auto object-cover rounded-lg shadow-lg" />
           </div>
           <div>
             <h1 className="text-3xl lg:text-4xl font-bold text-gray-800">{product.name}</h1>
@@ -72,7 +72,7 @@ const ProductDetailPage: React.FC = () => {
                   aria-controls="contact-options"
                 >
                   Contact to Purchase
-                  <svg xmlns="http://www.w3.org/2000/svg" className={`h-5 w-5 transition-transform ${showContactOptions ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor">
+                  <svg xmlns="http://www.w3.org/2000/svg" className={`h-5 w-5 transition-transform ${showContactOptions ? 'rotate-180' : ""}`} viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
                   </svg>
                 </button>

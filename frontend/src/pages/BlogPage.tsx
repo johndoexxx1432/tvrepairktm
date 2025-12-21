@@ -1,16 +1,16 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
 
-import { Link } from 'react-router-dom';
-import BlogPostCard from '../components/BlogPostCard';
-import { useData } from '../contexts/DataContext';
-import LoadingSpinner from '../components/LoadingSpinner';
-import { PostStatus } from '../types';
+import { Link } from "react-router-dom";
+import BlogPostCard from "../components/BlogPostCard";
+import { useData } from "@/contexts/DataContext";
+import LoadingSpinner from "../components/LoadingSpinner";
+import { PostStatus } from "../types";
 
 const BlogPage: React.FC = () => {
   const { blogPosts, isLoading } = useData();
   
-  const publishedPosts = blogPosts.filter(post => post.status === PostStatus.Published).sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const publishedPosts = (blogPosts ?? []).filter(post => post.status === PostStatus.Published).sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   return (
     <div className="bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">

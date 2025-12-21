@@ -1,6 +1,6 @@
 import React from "react";
 import { useParams, Navigate, Link } from "react-router-dom";
-import { useData } from "../contexts/DataContext";
+import { useData } from "@/contexts/DataContext";
 import LoadingSpinner from "../components/LoadingSpinner";
 import { TextContentBlock, ImageContentBlock } from "../types";
 import BlogPostComments from "../components/BlogPostComments";

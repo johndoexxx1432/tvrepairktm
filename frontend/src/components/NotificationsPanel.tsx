@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
 
-import { Link } from 'react-router-dom';
-import { AppNotification } from '../types';
+import { Link } from "react-router-dom";
+import { AppNotification } from "../types";
 
 interface NotificationsPanelProps {
   onClose: () => void;
@@ -29,7 +29,7 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ onClose }) => {
     const diffInSeconds = Math.floor((now.getTime() - past.getTime()) / 1000);
 
     const minutes = Math.floor(diffInSeconds / 60);
-    if (minutes < 1) return 'Just now';
+    if (minutes < 1) return "Just now";
     if (minutes < 60) return `${minutes}m ago`;
 
     const hours = Math.floor(minutes / 60);
@@ -61,21 +61,21 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ onClose }) => {
             {displayedNotifications.map((notification) => (
               <li
                 key={notification.id}
-                className={`border-b border-gray-100 last:border-b-0 ${!notification.isRead ? 'bg-blue-50' : 'bg-white'}`}
+                className={`border-b border-gray-100 last:border-b-0 ${!notification.isRead ? "bg-blue-50" : "bg-white"}`}
                 role="option"
                 aria-selected={false} 
               >
                 <Link
-                  to={notification.link || '#'}
+                  to={notification.link || "#"}
                   onClick={() => handleNotificationClick(notification)}
-                  className={`block px-4 py-3 hover:bg-gray-100 transition-colors duration-150 ${notification.link ? '' : 'pointer-events-none'}`}
+                  className={`block px-4 py-3 hover:bg-gray-100 transition-colors duration-150 ${notification.link ? "" : "pointer-events-none"}`}
                 >
                   <div className="flex items-start space-x-3">
                     {!notification.isRead && (
                       <span className="mt-1 flex-shrink-0 h-2 w-2 rounded-full bg-blue-500" aria-hidden="true"></span>
                     )}
-                    <div className={`flex-1 ${notification.isRead ? 'pl-5' : ''}`}>
-                      <p className={`text-sm font-semibold ${!notification.isRead ? 'text-blue-700' : 'text-gray-800'}`}>{notification.title}</p>
+                    <div className={`flex-1 ${notification.isRead ? "pl-5" : ""}`}>
+                      <p className={`text-sm font-semibold ${!notification.isRead ? "text-blue-700" : "text-gray-800"}`}>{notification.title}</p>
                       <p className="text-xs text-gray-600 mt-0.5">{notification.message}</p>
                       <p className="text-xs text-gray-400 mt-1.5">{formatTimeAgo(notification.timestamp)}</p>
                     </div>

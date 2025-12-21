@@ -2,12 +2,12 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { useAdmin } from '../../contexts/AdminContext';
-import { CareersPageInfo, JobOpening } from '../../types';
-import { useToast } from '../../contexts/ToastContext';
-import AdminJobOpeningFormModal from './components/AdminJobOpeningFormModal';
-import LoadingSpinner from '../../components/LoadingSpinner';
-import JobApplicationModal from '../../components/JobApplicationModal';
+import { useAdmin } from "@/contexts/AdminContext";
+import { CareersPageInfo, JobOpening } from "../../types";
+import { useToast } from "@/contexts/ToastContext";
+import AdminJobOpeningFormModal from "./components/AdminJobOpeningFormModal";
+import LoadingSpinner from "../../components/LoadingSpinner";
+import JobApplicationModal from "../../components/JobApplicationModal";
 
 // Common Styles
 const inputStyle = "mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-gray-800";
@@ -99,15 +99,15 @@ const AdminPageContentCareers: React.FC = () => {
         <form onSubmit={handlePageInfoSubmit} className="space-y-4 p-4 border rounded-md bg-gray-50">
           <div>
             <label htmlFor="introductionText" className={labelStyle}>Introduction Text (Markdown/HTML supported)</label>
-            <textarea id="introductionText" name="introductionText" value={pageInfoForm.introductionText || ''} onChange={handlePageInfoChange} rows={4} className={inputStyle} />
+            <textarea id="introductionText" name="introductionText" value={pageInfoForm.introductionText || ""} onChange={handlePageInfoChange} rows={4} className={inputStyle} />
           </div>
           <div>
             <label htmlFor="whyWorkWithUsSectionTitle" className={labelStyle}>"Why Work With Us" Section Title</label>
-            <input type="text" id="whyWorkWithUsSectionTitle" name="whyWorkWithUsSectionTitle" value={pageInfoForm.whyWorkWithUsSectionTitle || ''} onChange={handlePageInfoChange} className={inputStyle} />
+            <input type="text" id="whyWorkWithUsSectionTitle" name="whyWorkWithUsSectionTitle" value={pageInfoForm.whyWorkWithUsSectionTitle || ""} onChange={handlePageInfoChange} className={inputStyle} />
           </div>
           <div>
             <label htmlFor="whyWorkWithUsContent" className={labelStyle}>"Why Work With Us" Content (Markdown/HTML supported; use newlines for list items)</label>
-            <textarea id="whyWorkWithUsContent" name="whyWorkWithUsContent" value={pageInfoForm.whyWorkWithUsContent || ''} onChange={handlePageInfoChange} rows={6} className={inputStyle} />
+            <textarea id="whyWorkWithUsContent" name="whyWorkWithUsContent" value={pageInfoForm.whyWorkWithUsContent || ""} onChange={handlePageInfoChange} rows={6} className={inputStyle} />
           </div>
           <p className="text-xs text-gray-500">Page Info Last Updated: {new Date(careersPageInfo.lastUpdated).toLocaleString()}</p>
           <button type="submit" disabled={isSavingPageInfo} className={buttonStyle}>
@@ -126,7 +126,7 @@ const AdminPageContentCareers: React.FC = () => {
             <div key={job.id} className="p-3 border rounded-md bg-white shadow-sm">
               <div className="flex justify-between items-start">
                 <div>
-                  <h3 className="font-semibold text-gray-700">{job.title} <span className={`text-xs ml-2 px-1.5 py-0.5 rounded-full ${job.isActive ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'}`}>{job.isActive ? 'Active' : 'Inactive'}</span></h3>
+                  <h3 className="font-semibold text-gray-700">{job.title} <span className={`text-xs ml-2 px-1.5 py-0.5 rounded-full ${job.isActive ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'}`}>{job.isActive ? 'Active' : "Inactive"}</span></h3>
                   <p className="text-sm text-gray-600">{job.location} - {getJobTypeLabel(job.type)}</p>
                   <p className="text-xs text-gray-500">Posted: {new Date(job.postedDate).toLocaleDateString()}</p>
                 </div>

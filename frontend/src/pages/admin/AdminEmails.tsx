@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
-import { useAdmin } from '../../contexts/AdminContext';
-import Modal from '../../components/Modal';
-import { useToast } from '../../contexts/ToastContext';
+import { useAdmin } from "@/contexts/AdminContext";
+import Modal from "../../components/Modal";
+import { useToast } from "@/contexts/ToastContext";
 
 const AdminEmails: React.FC = () => {
     const { 

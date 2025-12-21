@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
-import { useAdmin } from '../../contexts/AdminContext';
+import { useAdmin } from "@/contexts/AdminContext";
 
 const AdminActivityLog: React.FC = () => {
   const { activityLogs } = useAdmin();
@@ -35,7 +35,7 @@ const AdminActivityLog: React.FC = () => {
                   </span>
                 </td>
                 <td className="px-2 py-1.5">{log.description}</td>
-                <td className="px-2 py-1.5 whitespace-nowrap">{log.targetId?.slice(-8) || 'N/A'}</td>
+                <td className="px-2 py-1.5 whitespace-nowrap">{log.targetId?.slice(-8) || "N/A"}</td>
               </tr>
             ))}
           </tbody>

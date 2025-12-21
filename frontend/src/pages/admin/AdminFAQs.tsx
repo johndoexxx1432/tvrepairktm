@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
-import { useAdmin } from '../../contexts/AdminContext';
-import { FAQItem } from '../../types';
-import AdminFAQFormModal from './components/AdminFAQFormModal';
+import { useAdmin } from "@/contexts/AdminContext";
+import { FAQItem } from "../../types";
+import AdminFAQFormModal from "./components/AdminFAQFormModal";
 
 // Common Styles
 const buttonStyle = "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm disabled:opacity-50 transition-colors";
@@ -46,7 +46,7 @@ const AdminFAQs: React.FC = () => {
               <div>
                 <h4 className="font-medium text-sm">{faq.question} (Order: {faq.order})</h4>
                 <p className="text-xs text-gray-600">{faq.answer.substring(0, 100)}...</p>
-                <p className="text-xs text-gray-500">Category: {faq.category || 'General'}</p>
+                <p className="text-xs text-gray-500">Category: {faq.category || "General"}</p>
               </div>
               <div className="space-x-2 flex-shrink-0">
                 <button onClick={() => openFAQModal(faq)} className={editButtonStyle}>Edit</button>

@@ -2,11 +2,11 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import Modal from './Modal';
-import { useAuth } from '../contexts/AuthContext';
-import { useToast } from '../contexts/ToastContext';
-import { uploadToCloudinary } from '../utils/cloudinaryUploader';
-import { GUEST_USER_ID } from '../constants';
+import Modal from "./Modal";
+import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/contexts/ToastContext";
+import { uploadToCloudinary } from "../utils/cloudinaryUploader";
+import { GUEST_USER_ID } from "../constants";
 
 interface JobApplicationModalProps {
   isOpen: boolean;
@@ -19,10 +19,10 @@ const JobApplicationModal: React.FC<JobApplicationModalProps> = ({ isOpen, onClo
     const { addToast } = useToast();
     
     const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        phone: '',
-        coverLetter: '',
+        name: "",
+        email: "",
+        phone: "",
+        coverLetter: "",
     });
     const [cvFile, setCvFile] = useState<File | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -30,10 +30,10 @@ const JobApplicationModal: React.FC<JobApplicationModalProps> = ({ isOpen, onClo
     useEffect(() => {
         if (currentUser) {
             setFormData({
-                name: currentUser.name || '',
-                email: currentUser.email || '',
-                phone: currentUser.contactNumber || '',
-                coverLetter: '',
+                name: currentUser.name || "",
+                email: currentUser.email || "",
+                phone: currentUser.contactNumber || "",
+                coverLetter: "",
             });
         }
     }, [currentUser, isOpen]);
@@ -52,12 +52,12 @@ const JobApplicationModal: React.FC<JobApplicationModalProps> = ({ isOpen, onClo
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         if (!cvFile) {
-            addToast('Please upload your CV.', 'warning');
+            addToast("Please upload your CV.", "warning");
             return;
         }
         setIsSubmitting(true);
         try {
-            const cvUrl = await uploadToCloudinary(cvFile, 'raw');
+            const cvUrl = await uploadToCloudinary(cvFile, "raw");
             
             const commentBody = `
                 Applicant Name: ${formData.name}
@@ -69,8 +69,8 @@ const JobApplicationModal: React.FC<JobApplicationModalProps> = ({ isOpen, onClo
             `;
 
             const success = await submitReview({
-                targetId: 'job-application',
-                targetType: 'general',
+                targetId: "job-application",
+                targetType: "general",
                 userId: currentUser?.id || GUEST_USER_ID,
                 authorName: formData.name,
                 authorEmail: formData.email,
@@ -80,11 +80,11 @@ const JobApplicationModal: React.FC<JobApplicationModalProps> = ({ isOpen, onClo
             });
 
             if (success) {
-                addToast('Your application has been submitted successfully!', 'success');
+                addToast("Your application has been submitted successfully!", "success");
                 onClose();
             }
         } catch (error: any) {
-            addToast(`Submission failed: ${error.message}`, 'error');
+            addToast(`Submission failed: ${error.message}`, "error");
         } finally {
             setIsSubmitting(false);
         }
@@ -101,7 +101,7 @@ const JobApplicationModal: React.FC<JobApplicationModalProps> = ({ isOpen, onClo
                 <div><label className="text-sm font-medium">Cover Letter</label><textarea name="coverLetter" value={formData.coverLetter} onChange={handleChange} rows={5} required className={inputStyle}></textarea></div>
                 <div><label className="text-sm font-medium">Upload CV (PDF, DOC, DOCX)</label><input type="file" name="cv" onChange={handleFileChange} required accept=".pdf,.doc,.docx" className="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" /></div>
                 <button type="submit" disabled={isSubmitting} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-md shadow-sm transition duration-150 ease-in-out disabled:opacity-50 text-base">
-                    {isSubmitting ? 'Submitting...' : 'Submit Application'}
+                    {isSubmitting ? "Submitting..." : "Submit Application"}
                 </button>
             </form>
         </Modal>

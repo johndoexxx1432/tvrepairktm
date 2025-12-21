@@ -4,12 +4,12 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { RepairRequest, TVType } from '../types';
-import { useData } from '../contexts/DataContext';
-import { useAuth } from '../contexts/AuthContext';
-import { TV_TYPES_OPTIONS, GUEST_USER_ID } from '../constants';
-import { useToast } from '../contexts/ToastContext';
-import { uploadToCloudinary } from '../utils/cloudinaryUploader'; 
+import { RepairRequest, TVType } from "../types";
+import { useData } from "@/contexts/DataContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { TV_TYPES_OPTIONS, GUEST_USER_ID } from "../constants";
+import { useToast } from "@/contexts/ToastContext";
+import { uploadToCloudinary } from "../utils/cloudinaryUploader"; 
 
 interface RepairRequestFormProps {
   onSuccess?: (request: RepairRequest) => void;
@@ -22,15 +22,15 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
   const { addToast } = useToast();
 
   const initialFormData = {
-    userName: '',
+    userName: "",
     tvType: TVType.LED,
-    brand: '',
-    model: '',
-    issueDescription: '',
+    brand: "",
+    model: "",
+    issueDescription: "",
     preferredPickupTime: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 16),
-    pickupAddress: '',
-    contactNumber: '',
-    deliveryOption: 'pickup' as 'pickup' | 'delivery-requested',
+    pickupAddress: "",
+    contactNumber: "",
+    deliveryOption: "pickup" as "pickup" | "delivery-requested",
     pickupCoordinates: undefined as { latitude: number; longitude: number; } | undefined,
   };
 
@@ -42,10 +42,10 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
 
   useEffect(() => {
     if (currentUser?.name) {
-      setFormData(prev => ({ ...prev, userName: currentUser.name || '' }));
+      setFormData(prev => ({ ...prev, userName: currentUser.name || "" }));
     }
     if (currentUser?.contactNumber) {
-      setFormData(prev => ({ ...prev, contactNumber: currentUser.contactNumber || ''}));
+      setFormData(prev => ({ ...prev, contactNumber: currentUser.contactNumber || ""}));
     }
   }, [currentUser]);
 
@@ -58,13 +58,13 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
     const file = event.target.files?.[0];
     if (file) {
       if (issueImageFiles.length >= MAX_REPAIR_IMAGES) {
-        addToast(`You can upload a maximum of ${MAX_REPAIR_IMAGES} images.`, 'warning');
-        event.target.value = '';
+        addToast(`You can upload a maximum of ${MAX_REPAIR_IMAGES} images.`, "warning");
+        event.target.value = "";
         return;
       }
-      if (!file.type.startsWith('image/')) {
-        addToast('Invalid file type. Please select an image.', 'error');
-        event.target.value = '';
+      if (!file.type.startsWith("image/")) {
+        addToast("Invalid file type. Please select an image.", "error");
+        event.target.value = "";
         return;
       }
 
@@ -74,7 +74,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
         setIssueImagePreviews(prevPreviews => [...prevPreviews, reader.result as string]);
       };
       reader.readAsDataURL(file);
-      event.target.value = ''; // Clear the input after selection
+      event.target.value = ""; // Clear the input after selection
     }
   };
 
@@ -82,7 +82,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
     setIssueImageFiles(prevFiles => prevFiles.filter((_, index) => index !== indexToRemove));
     setIssueImagePreviews(prevPreviews => {
       const newPreviews = prevPreviews.filter((_, index) => index !== indexToRemove);
-      if (prevPreviews[indexToRemove]?.startsWith('blob:')) {
+      if (prevPreviews[indexToRemove]?.startsWith("blob:")) {
         URL.revokeObjectURL(prevPreviews[indexToRemove]);
       }
       return newPreviews;
@@ -92,7 +92,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
 
   const handleUseCurrentLocation = () => {
     if (!navigator.geolocation) {
-      addToast('Geolocation is not supported by your browser.', 'warning');
+      addToast("Geolocation is not supported by your browser.", "warning");
       return;
     }
     setIsGettingLocation(true);
@@ -104,11 +104,11 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
           pickupCoordinates: { latitude, longitude },
           pickupAddress: `Lat: ${latitude.toFixed(5)}, Lon: ${longitude.toFixed(5)} (Please add street/landmark if possible)`
         }));
-        addToast('Location fetched. Please verify the address.', 'success');
+        addToast("Location fetched. Please verify the address.", "success");
         setIsGettingLocation(false);
       },
       (error) => {
-        addToast(`Could not get location: ${error.message}`, 'error');
+        addToast(`Could not get location: ${error.message}`, "error");
         setIsGettingLocation(false);
       }
     );
@@ -129,10 +129,10 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
         setIsUploadingImages(true);
         for (const file of issueImageFiles) {
             try {
-            const cloudinaryUrl = await uploadToCloudinary(file, 'image');
+            const cloudinaryUrl = await uploadToCloudinary(file, "image");
             uploadedCloudinaryUrls.push(cloudinaryUrl);
             } catch (error: any) {
-            addToast(`Failed to upload image ${file.name}: ${error.message || 'Ensure Cloudinary is configured.'}.`, 'error');
+            addToast(`Failed to upload image ${file.name}: ${error.message || "Ensure Cloudinary is configured."}.`, "error");
             someUploadFailed = true;
             }
         }
@@ -140,10 +140,10 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
     }
     
     if (someUploadFailed && issueImageFiles.length > 0) {
-      addToast('Some images failed to upload. The request will be submitted without them.', 'error');
+      addToast("Some images failed to upload. The request will be submitted without them.", "error");
     }
 
-    const requestData: Omit<RepairRequest, 'id' | 'status' | 'submissionDate' | 'lastUpdateDate'> = {
+    const requestData: Omit<RepairRequest, "id" | "status" | "submissionDate" | "lastUpdateDate"> = {
       userId: currentUserId,
       userName: formData.userName,
       tvType: formData.tvType,
@@ -158,15 +158,15 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
       deliveryOption: formData.deliveryOption,
       deliveryCharge: undefined, // Let admin set this later
       isPublic: false,
-      customerFeedback: ''
+      customerFeedback: ""
     };
 
     const result = await addRepairRequest(requestData);
     if (result) {
       setFormData(prev => ({
         ...initialFormData,
-        userName: currentUser?.name || '',
-        contactNumber: currentUser?.contactNumber || '',
+        userName: currentUser?.name || "",
+        contactNumber: currentUser?.contactNumber || "",
       }));
       setIssueImageFiles([]);
       setIssueImagePreviews([]);
@@ -253,7 +253,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
         <div className="flex justify-between items-center mb-1">
             <label htmlFor="pickupAddress" className="block text-sm font-medium text-gray-700">Pickup Address</label>
             <button type="button" onClick={handleUseCurrentLocation} disabled={isGettingLocation} className="text-xs bg-blue-100 text-blue-700 hover:bg-blue-200 px-2 py-1 rounded-md disabled:opacity-50">
-                {isGettingLocation ? 'Fetching...' : 'Use Current Location'}
+                {isGettingLocation ? "Fetching..." : "Use Current Location"}
             </button>
         </div>
         <input type="text" name="pickupAddress" id="pickupAddress" value={formData.pickupAddress} onChange={handleChange} required className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-gray-800" />
@@ -268,12 +268,12 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">Service Option</label>
         <div className="flex items-center space-x-4">
-            <label className="flex items-center"> <input type="radio" name="deliveryOption" value="pickup" checked={formData.deliveryOption === 'pickup'} onChange={handleChange} className="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300"/> <span className="ml-2 text-gray-700">Customer Drop-off/Pickup</span> </label>
-            <label className="flex items-center"> <input type="radio" name="deliveryOption" value="delivery-requested" checked={formData.deliveryOption === 'delivery-requested'} onChange={handleChange} className="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300"/> <span className="ml-2 text-gray-700">Request Pickup/Delivery</span> </label>
+            <label className="flex items-center"> <input type="radio" name="deliveryOption" value="pickup" checked={formData.deliveryOption === "pickup"} onChange={handleChange} className="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300"/> <span className="ml-2 text-gray-700">Customer Drop-off/Pickup</span> </label>
+            <label className="flex items-center"> <input type="radio" name="deliveryOption" value="delivery-requested" checked={formData.deliveryOption === "delivery-requested"} onChange={handleChange} className="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300"/> <span className="ml-2 text-gray-700">Request Pickup/Delivery</span> </label>
         </div>
       </div>
 
-      {formData.deliveryOption === 'delivery-requested' && (
+      {formData.deliveryOption === "delivery-requested" && (
         <div className="p-3 bg-blue-50 border border-blue-200 rounded-md">
             <p className="text-sm text-blue-800">
             A minimal delivery charge will be applied. We will contact you to confirm the final amount.
@@ -282,7 +282,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
       )}
 
       <button type="submit" disabled={overallIsLoading} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-md shadow-sm transition duration-150 ease-in-out disabled:opacity-50 text-base sm:text-lg">
-        {overallIsLoading ? (isUploadingImages ? 'Uploading Images...' : isGettingLocation ? 'Fetching Location...' : 'Submitting...') : 'Submit Repair Request'}
+        {overallIsLoading ? (isUploadingImages ? "Uploading Images..." : isGettingLocation ? "Fetching Location..." : "Submitting...") : "Submit Repair Request"}
       </button>
     </form>
   );

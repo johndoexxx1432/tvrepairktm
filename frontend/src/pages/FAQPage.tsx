@@ -2,11 +2,11 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { FAQItem as FAQItemType } from '../types';
-//import GeminiFAQ from '../components/GeminiFAQ';
-import { useData } from '../contexts/DataContext';
-import { useContent } from '../contexts/ContentContext';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { FAQItem as FAQItemType } from "../types";
+//import GeminiFAQ from "../components/GeminiFAQ";
+import { useData } from "@/contexts/DataContext";
+import { useContent } from "@/contexts/ContentContext";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 interface AccordionItemProps {
   faq: FAQItemType;
@@ -29,7 +29,7 @@ const AccordionItem: React.FC<AccordionItemProps> = ({ faq, isOpen, onClick }) =
             {faq.question}
           </span>
           <svg
-            className={`w-4 h-4 transform transition-transform duration-300 text-gray-400 ${isOpen ? 'rotate-180 text-blue-600' : ''}`}
+            className={`w-4 h-4 transform transition-transform duration-300 text-gray-400 ${isOpen ? "rotate-180 text-blue-600" : ""}`}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -42,7 +42,7 @@ const AccordionItem: React.FC<AccordionItemProps> = ({ faq, isOpen, onClick }) =
       </h2>
       <div
         id={`faq-content-${faq.id}`}
-        className={`overflow-hidden transition-all duration-500 ease-in-out ${isOpen ? 'max-h-[500px]' : 'max-h-0'}`}
+        className={`overflow-hidden transition-all duration-500 ease-in-out ${isOpen ? "max-h-[500px]" : "max-h-0"}`}
       >
         <div className="px-0.5 py-0.5 bg-gray-50 text-gray-600 text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] leading-relaxed">
           {faq.answer}
@@ -59,14 +59,14 @@ const FAQPage: React.FC = () => {
 
   // Debug: Log faqPageContent to inspect its structure and content
   useEffect(() => {
-    console.log('📝 FAQPage: faqPageContent received:', faqPageContent);
-    if (faqPageContent && typeof faqPageContent === 'object') {
-      console.log('📝 FAQPage: FAQ title:', faqPageContent.title);
-      console.log('📝 FAQPage: FAQ header:', faqPageContent.header);
-      console.log('📝 FAQPage: FAQ faqListSection:', faqPageContent.faqListSection);
-      console.log('📝 FAQPage: FAQ geminiSection:', faqPageContent.geminiSection);
+    console.log("📝 FAQPage: faqPageContent received:", faqPageContent);
+    if (faqPageContent && typeof faqPageContent === "object") {
+      console.log("📝 FAQPage: FAQ title:", faqPageContent.title);
+      console.log("📝 FAQPage: FAQ header:", faqPageContent.header);
+      console.log("📝 FAQPage: FAQ faqListSection:", faqPageContent.faqListSection);
+      console.log("📝 FAQPage: FAQ geminiSection:", faqPageContent.geminiSection);
     } else {
-      console.log('📝 FAQPage: faqPageContent is null or not an object');
+      console.log("📝 FAQPage: faqPageContent is null or not an object");
     }
   }, [faqPageContent]);
 
@@ -79,7 +79,7 @@ const FAQPage: React.FC = () => {
   // Background style for header
   const headerStyle: React.CSSProperties = faqPageContent?.header?.backgroundImageUrl
     ? { backgroundImage: `url(${faqPageContent.header.backgroundImageUrl})` }
-    : { backgroundColor: '#2c3e50' };
+    : { backgroundColor: "#2c3e50" };
 
   return (
     <div className="bg-gray-50 min-h-[calc(100vh-128px)]">
@@ -94,10 +94,10 @@ const FAQPage: React.FC = () => {
         )}
         <div className="relative z-10 max-w-[98%] mx-auto px-0.5 text-center">
           <h1 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold tracking-tight text-white mt-0.5 mb-0.5">
-            {faqPageContent?.header?.title || 'Frequently Asked Questions'}
+            {faqPageContent?.header?.title || "Frequently Asked Questions"}
           </h1>
           <p className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-200 max-w-2xl mx-auto mt-0.5 mb-0.5">
-            {faqPageContent?.header?.subtitle || 'Find answers to common questions or ask our AI assistant for help.'}
+            {faqPageContent?.header?.subtitle || "Find answers to common questions or ask our AI assistant for help."}
           </p>
         </div>
       </div>
@@ -112,7 +112,7 @@ const FAQPage: React.FC = () => {
             <section className="my-7 bg-white rounded-lg shadow-lg">
               <div className="px-0.5 py-0.5">
                 <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold text-gray-800 text-center mt-0.5 mb-0.5">
-                  {faqPageContent?.faqListSection?.title || 'Frequently Asked Questions'}
+                  {faqPageContent?.faqListSection?.title || "Frequently Asked Questions"}
                 </h2>
                 {sortedFaqItems.map((faq) => (
                   <AccordionItem
@@ -128,7 +128,7 @@ const FAQPage: React.FC = () => {
             <section className="my-7 bg-white rounded-lg shadow-lg">
               <div className="px-0.5 py-0.5">
                 <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold text-gray-800 text-center mt-0.5 mb-0.5">
-                  {faqPageContent?.geminiSection?.title || 'Ask Our AI Assistant'}
+                  {faqPageContent?.geminiSection?.title || "Ask Our AI Assistant"}
                 </h2>
                
               </div>

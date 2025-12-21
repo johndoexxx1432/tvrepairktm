@@ -74,40 +74,67 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [activePostComments, setActivePostComments] = useState<BlogComment[]>([]);
 
-  const fetchData = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const [
-        heroSlidesData,
-        blogPostsData,
-        faqItemsData,
-        reviewsData,
-        repairRequestsData,
-        productsData,
-        jobOpeningsData,
-      ] = await Promise.all([
-        api.fetchHeroSlides(),
-        api.fetchBlogPosts(),
-        api.fetchFAQItems(),
-        api.fetchReviews(),
-        api.fetchRepairRequests(),
-        api.fetchProducts(),
-        api.fetchJobOpenings(),
-      ]);
+ const fetchData = useCallback(async () => {
+  setIsLoading(true);
 
-      setHeroSlides(heroSlidesData);
-      setBlogPosts(blogPostsData);
-      setFaqItems(faqItemsData);
-      setReviews(reviewsData);
-      setRepairRequests(repairRequestsData);
-      setProducts(productsData);
-      setJobOpenings(jobOpeningsData);
-    } catch (error: any) {
-      addToast(`Failed to load app data: ${error.message}`, "error");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [addToast]);
+  try {
+    const [
+      heroSlidesResult,
+      blogPostsResult,
+      faqItemsResult,
+      reviewsResult,
+      repairRequestsResult,
+      productsResult,
+      jobOpeningsResult,
+    ] = await Promise.allSettled([
+      api.fetchHeroSlides(),
+      api.fetchBlogPosts(),
+      api.fetchFAQItems(),
+      api.fetchReviews(),
+      api.fetchRepairRequests(), // may 401
+      api.fetchProducts(),
+      api.fetchJobOpenings(),
+    ]);
+
+    setHeroSlides(
+      heroSlidesResult.status === "fulfilled" ? heroSlidesResult.value : []
+    );
+
+    setBlogPosts(
+      blogPostsResult.status === "fulfilled" ? blogPostsResult.value : []
+    );
+
+    setFaqItems(
+      faqItemsResult.status === "fulfilled" ? faqItemsResult.value : []
+    );
+
+    setReviews(
+      reviewsResult.status === "fulfilled" ? reviewsResult.value : []
+    );
+
+    setRepairRequests(
+      repairRequestsResult.status === "fulfilled"
+        ? repairRequestsResult.value
+        : []
+    );
+
+    setProducts(
+      productsResult.status === "fulfilled" ? productsResult.value : []
+    );
+
+    setJobOpenings(
+      jobOpeningsResult.status === "fulfilled"
+        ? jobOpeningsResult.value
+        : []
+    );
+  } catch (error: any) {
+    console.error("Global data fetch failed:", error);
+    addToast("Some data could not be loaded.", "error");
+  } finally {
+    setIsLoading(false);
+  }
+}, [addToast]);
+
 
   useEffect(() => {
     fetchData();

@@ -2,12 +2,12 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { HeroSlide } from '../../../types';
-import Modal from '../../../components/Modal';
-import { uploadToCloudinary } from '../../../utils/cloudinaryUploader'; 
-import { useToast } from '../../../contexts/ToastContext';
-import { useAdmin } from '../../../contexts/AdminContext';
-import ImageHistoryButton from '../../../components/ImageHistoryButton';
+import { HeroSlide } from "../../../types";
+import Modal from "../../../components/Modal";
+import { uploadToCloudinary } from "../../../utils/cloudinaryUploader"; 
+import { useToast } from "@/contexts/ToastContext";
+import { useAdmin } from "@/contexts/AdminContext";
+import ImageHistoryButton from "../../../components/ImageHistoryButton";
 
 interface AdminHeroSlideFormModalProps {
     isOpen: boolean;
@@ -16,17 +16,17 @@ interface AdminHeroSlideFormModalProps {
     onSubmitSuccess: () => void;
 }
 
-const initialHeroSlideFormData: Omit<HeroSlide, 'id'> = {
-  title: '',
-  subtitle: '',
-  imageUrl: '',
-  videoUrl: '',
-  ctaText: '',
-  ctaLink: '',
+const initialHeroSlideFormData: Omit<HeroSlide, "id"> = {
+  title: "",
+  subtitle: "",
+  imageUrl: "",
+  videoUrl: "",
+  ctaText: "",
+  ctaLink: "",
   order: 0,
   isActive: true,
-  backgroundColor: '#333333',
-  textColor: '#FFFFFF',
+  backgroundColor: "#333333",
+  textColor: "#FFFFFF",
 };
 
 // Common Styles
@@ -40,7 +40,7 @@ const AdminHeroSlideFormModal: React.FC<AdminHeroSlideFormModalProps> = ({ isOpe
     const { addHeroSlideAsAdmin, updateHeroSlideAsAdmin } = useAdmin();
     const { addToast } = useToast();
 
-    const [formData, setFormData] = useState<Omit<HeroSlide, 'id'>>(initialHeroSlideFormData);
+    const [formData, setFormData] = useState<Omit<HeroSlide, "id">>(initialHeroSlideFormData);
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [videoFile, setVideoFile] = useState<File | null>(null);
@@ -53,13 +53,13 @@ const AdminHeroSlideFormModal: React.FC<AdminHeroSlideFormModalProps> = ({ isOpe
                 title: editingSlide.title,
                 subtitle: editingSlide.subtitle,
                 imageUrl: editingSlide.imageUrl,
-                videoUrl: editingSlide.videoUrl || '',
+                videoUrl: editingSlide.videoUrl || "",
                 ctaText: editingSlide.ctaText,
                 ctaLink: editingSlide.ctaLink,
                 order: editingSlide.order,
                 isActive: editingSlide.isActive,
-                backgroundColor: editingSlide.backgroundColor || '#333333',
-                textColor: editingSlide.textColor || '#FFFFFF',
+                backgroundColor: editingSlide.backgroundColor || "#333333",
+                textColor: editingSlide.textColor || "#FFFFFF",
             });
             setImagePreview(editingSlide.imageUrl);
             setSelectedVideoFileName(editingSlide.videoUrl || null);
@@ -77,13 +77,13 @@ const AdminHeroSlideFormModal: React.FC<AdminHeroSlideFormModalProps> = ({ isOpe
         const checked = (e.target as HTMLInputElement).checked;
         setFormData(prev => ({
             ...prev,
-            [name]: type === 'checkbox' ? checked : type === 'number' ? parseFloat(value) : value,
+            [name]: type === "checkbox" ? checked : type === "number" ? parseFloat(value) : value,
         }));
-        if (name === 'imageUrl' && !value.startsWith('blob:')) {
+        if (name === "imageUrl" && !value.startsWith("blob:")) {
             setImageFile(null);
             setImagePreview(value);
         }
-        if (name === 'videoUrl' && !value.startsWith('blob:')) {
+        if (name === "videoUrl" && !value.startsWith("blob:")) {
             setVideoFile(null);
             setSelectedVideoFileName(value || null);
         }
@@ -96,7 +96,7 @@ const AdminHeroSlideFormModal: React.FC<AdminHeroSlideFormModalProps> = ({ isOpe
             const reader = new FileReader();
             reader.onloadend = () => {
                 setImagePreview(reader.result as string);
-                setFormData(p => ({ ...p, imageUrl: '' }));
+                setFormData(p => ({ ...p, imageUrl: "" }));
             };
             reader.readAsDataURL(file);
         }
@@ -104,32 +104,32 @@ const AdminHeroSlideFormModal: React.FC<AdminHeroSlideFormModalProps> = ({ isOpe
     
     const clearImageFile = () => {
         setImageFile(null);
-        setImagePreview(editingSlide?.imageUrl || '');
-        setFormData(p => ({...p, imageUrl: editingSlide?.imageUrl || ''}));
-        const input = document.getElementById('heroImageUrlFile') as HTMLInputElement;
-        if(input) input.value = '';
+        setImagePreview(editingSlide?.imageUrl || "");
+        setFormData(p => ({...p, imageUrl: editingSlide?.imageUrl || ""}));
+        const input = document.getElementById("heroImageUrlFile") as HTMLInputElement;
+        if(input) input.value = "";
     };
     
     const handleVideoFileChange = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
-            if (!file.type.startsWith('video/')) {
-                addToast('Please select a valid video file.', 'error');
-                e.target.value = '';
+            if (!file.type.startsWith("video/")) {
+                addToast("Please select a valid video file.", "error");
+                e.target.value = "";
                 return;
             }
             setVideoFile(file);
             setSelectedVideoFileName(file.name);
-            setFormData(p => ({ ...p, videoUrl: '' }));
+            setFormData(p => ({ ...p, videoUrl: "" }));
         }
     };
     
     const clearVideoFile = () => {
         setVideoFile(null);
-        setSelectedVideoFileName(editingSlide?.videoUrl || '');
-        setFormData(p => ({...p, videoUrl: editingSlide?.videoUrl || ''}));
-        const input = document.getElementById('heroVideoUrlFile') as HTMLInputElement;
-        if(input) input.value = '';
+        setSelectedVideoFileName(editingSlide?.videoUrl || "");
+        setFormData(p => ({...p, videoUrl: editingSlide?.videoUrl || ""}));
+        const input = document.getElementById("heroVideoUrlFile") as HTMLInputElement;
+        if(input) input.value = "";
     };
 
     const handleSubmit = async (e: FormEvent) => {
@@ -141,19 +141,19 @@ const AdminHeroSlideFormModal: React.FC<AdminHeroSlideFormModalProps> = ({ isOpe
     
         try {
             if (imageFile) {
-              finalImageUrl = await uploadToCloudinary(imageFile, 'image');
+              finalImageUrl = await uploadToCloudinary(imageFile, "image");
             }
             if (videoFile) {
-              finalVideoUrl = await uploadToCloudinary(videoFile, 'video');
+              finalVideoUrl = await uploadToCloudinary(videoFile, "video");
             }
         } catch (err: any) {
-            addToast(`Media upload failed: ${err.message}.`, 'error');
+            addToast(`Media upload failed: ${err.message}.`, "error");
             setIsUploading(false);
             return;
         }
     
         if (!finalImageUrl) {
-            addToast('An image is required.', 'warning');
+            addToast("An image is required.", "warning");
             setIsUploading(false);
             return;
         }
@@ -188,7 +188,7 @@ const AdminHeroSlideFormModal: React.FC<AdminHeroSlideFormModalProps> = ({ isOpe
                     <label htmlFor="heroImageUrlFile" className={labelStyle}>Image (Required, Poster for Video)</label>
                     <div className="flex items-center gap-2">
                         <input type="file" id="heroImageUrlFile" accept="image/*" onChange={handleImageFileChange} className={`${fileInputStyle} mb-1 flex-grow`} disabled={isUploading}/>
-                        <ImageHistoryButton onSelect={(url) => { setFormData(p => ({...p, imageUrl: url})); setImagePreview(url); setImageFile(null); const input = document.getElementById('heroImageUrlFile') as HTMLInputElement; if(input) input.value = ''; }} />
+                        <ImageHistoryButton onSelect={(url) => { setFormData(p => ({...p, imageUrl: url})); setImagePreview(url); setImageFile(null); const input = document.getElementById("heroImageUrlFile") as HTMLInputElement; if(input) input.value = ""; }} />
                     </div>
                     {imagePreview && <div className="my-1 flex items-center space-x-2"><img src={imagePreview} alt="Preview" className="h-16 w-auto rounded"/><button type="button" onClick={clearImageFile} className="text-xs text-red-500 hover:text-red-700" disabled={isUploading}>Clear/Revert</button></div>}
                     <label htmlFor="hs-imageUrl" className={`${labelStyle} text-xs`}>Or Image URL:</label>
@@ -199,7 +199,7 @@ const AdminHeroSlideFormModal: React.FC<AdminHeroSlideFormModalProps> = ({ isOpe
                     <input type="file" id="heroVideoUrlFile" accept="video/*" onChange={handleVideoFileChange} className={`${fileInputStyle} mb-1`} disabled={isUploading}/>
                     {selectedVideoFileName && <div className="my-1 flex items-center space-x-2"><p className="text-xs text-gray-500 truncate">File: {selectedVideoFileName}</p><button type="button" onClick={clearVideoFile} className="text-xs text-red-500 hover:text-red-700" disabled={isUploading}>Clear</button></div>}
                     <label htmlFor="hs-videoUrl" className={`${labelStyle} text-xs`}>Or Video URL:</label>
-                    <input type="url" id="hs-videoUrl" name="videoUrl" value={formData.videoUrl || ''} onChange={handleChange} placeholder="https://example.com/video.mp4" className={`${inputStyle} text-xs`} disabled={!!videoFile}/>
+                    <input type="url" id="hs-videoUrl" name="videoUrl" value={formData.videoUrl || ""} onChange={handleChange} placeholder="https://example.com/video.mp4" className={`${inputStyle} text-xs`} disabled={!!videoFile}/>
                 </div>
                 <div>
                     <label htmlFor="hs-ctaText" className={labelStyle}>CTA Text</label>
@@ -222,7 +222,7 @@ const AdminHeroSlideFormModal: React.FC<AdminHeroSlideFormModalProps> = ({ isOpe
                     <div><label htmlFor="hs-textColor" className={labelStyle}>Text Color</label><input type="color" id="hs-textColor" name="textColor" value={formData.textColor} onChange={handleChange} className="w-full h-10 p-0 border-gray-300 rounded"/></div>
                 </div>
                 <button type="submit" className={`${buttonStyle} w-full mt-2`} disabled={isUploading}>
-                    {isUploading? 'Uploading...' : (editingSlide ? 'Save Changes' : 'Add Slide')}
+                    {isUploading? "Uploading..." : (editingSlide ? "Save Changes" : "Add Slide")}
                 </button>
             </form>
         </Modal>

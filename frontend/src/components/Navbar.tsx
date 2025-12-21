@@ -1,14 +1,14 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
+import React, { useEffect, useState, useCallback, useContext, createContext, useRef } from "react";
 
 
 
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import { UserRole } from '../types';
-import NotificationBell from './NotificationBell';
-import { useContent } from '../contexts/ContentContext';
-import { usePWA } from '../contexts/PWAContext';
-import { PlusIcon, MagnifyingGlassIcon, HomeIcon, InformationCircleIcon, WrenchScrewdriverIcon, DocumentTextIcon, BookOpenIcon, LightBulbIcon, QuestionMarkCircleIcon, EnvelopeIcon, Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { UserRole } from "../types";
+import NotificationBell from "./NotificationBell";
+import { useContent } from "@/contexts/ContentContext";
+import { usePWA } from "@/contexts/PWAContext";
+import { PlusIcon, MagnifyingGlassIcon, HomeIcon, InformationCircleIcon, WrenchScrewdriverIcon, DocumentTextIcon, BookOpenIcon, LightBulbIcon, QuestionMarkCircleIcon, EnvelopeIcon, Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 
 // --- Professional Icon Components ---
 const ProfessionalPhoneIcon: React.FC = () => (
@@ -38,18 +38,18 @@ const ProfessionalMessengerIcon: React.FC = () => (
         <path d="M8 13l3 -2l2 2l3 -2" />
     </svg>
 );
-const TopBarIcon: React.FC<{ iconData?: string; type: 'phone' | 'email' | 'whatsapp' | 'messenger' }> = ({ iconData, type }) => {
-    if (!iconData || iconData === 'default') {
+const TopBarIcon: React.FC<{ iconData?: string; type: "phone" | "email" | "whatsapp" | "messenger" }> = ({ iconData, type }) => {
+    if (!iconData || iconData === "default") {
         switch (type) {
-            case 'phone': return <ProfessionalPhoneIcon />;
-            case 'email': return <ProfessionalEmailIcon />;
-            case 'whatsapp': return <ProfessionalWhatsappIcon />;
-            case 'messenger': return <ProfessionalMessengerIcon />;
+            case "phone": return <ProfessionalPhoneIcon />;
+            case "email": return <ProfessionalEmailIcon />;
+            case "whatsapp": return <ProfessionalWhatsappIcon />;
+            case "messenger": return <ProfessionalMessengerIcon />;
             default: return null;
         }
     }
     const trimmedIconData = iconData.trim();
-    if (trimmedIconData.startsWith('<svg')) {
+    if (trimmedIconData.startsWith("<svg")) {
         return <span className="inline-flex items-center justify-center mr-1.5" dangerouslySetInnerHTML={{ __html: iconData }} />;
     }
     return <img src={trimmedIconData} alt={`${type} icon`} className="h-4 w-4 mr-1.5 object-contain" />;
@@ -59,8 +59,8 @@ const Tooltip: React.FC<{ href: string; text: string; children: React.ReactNode;
         <div className="relative group flex items-center">
             <a
                 href={href}
-                target={targetBlank ? '_blank' : undefined}
-                rel={targetBlank ? 'noopener noreferrer' : undefined}
+                target={targetBlank ? "_blank" : undefined}
+                rel={targetBlank ? "noopener noreferrer" : undefined}
                 className="flex items-center"
             >
                 {children}
@@ -97,7 +97,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
         logout();
         setIsMenuOpen(false);
         setIsProfileDropdownOpen(false);
-        navigate('/');
+        navigate("/");
     };
 
     const toggleMenu = () => {
@@ -118,28 +118,28 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
                 setIsProfileDropdownOpen(false);
             }
         };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
     const getInitials = (name?: string, username?: string): string => {
         if (name) {
-            const parts = name.split(' ');
+            const parts = name.split(" ");
             if (parts.length > 1) return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
             return name.substring(0, 2).toUpperCase();
         }
-        return username ? username.substring(0, 2).toUpperCase() : 'U';
+        return username ? username.substring(0, 2).toUpperCase() : "U";
     };
 
     const navLinks = [
-        { to: '/', text: 'Home', icon: <HomeIcon className="h-5 w-5" /> },
-        { to: '/about', text: 'About', icon: <InformationCircleIcon className="h-5 w-5" /> },
-        { to: '/services', text: 'Services', icon: <WrenchScrewdriverIcon className="h-5 w-5" /> },
-        { to: '/records', text: 'Records', icon: <DocumentTextIcon className="h-5 w-5" /> },
-        { to: '/blog', text: 'Blog', icon: <BookOpenIcon className="h-5 w-5" /> },
-        { to: '/tips', text: 'Tips', icon: <LightBulbIcon className="h-5 w-5" /> },
-        { to: '/faq', text: 'FAQ', icon: <QuestionMarkCircleIcon className="h-5 w-5" /> },
-        { to: '/contact', text: 'Contact', icon: <EnvelopeIcon className="h-5 w-5" /> },
+        { to: "/", text: "Home", icon: <HomeIcon className="h-5 w-5" /> },
+        { to: "/about", text: "About", icon: <InformationCircleIcon className="h-5 w-5" /> },
+        { to: "/services", text: "Services", icon: <WrenchScrewdriverIcon className="h-5 w-5" /> },
+        { to: "/records", text: "Records", icon: <DocumentTextIcon className="h-5 w-5" /> },
+        { to: "/blog", text: "Blog", icon: <BookOpenIcon className="h-5 w-5" /> },
+        { to: "/tips", text: "Tips", icon: <LightBulbIcon className="h-5 w-5" /> },
+        { to: "/faq", text: "FAQ", icon: <QuestionMarkCircleIcon className="h-5 w-5" /> },
+        { to: "/contact", text: "Contact", icon: <EnvelopeIcon className="h-5 w-5" /> },
     ];
 
     const desktopLinkClasses = "px-2 py-1 text-xs font-medium text-gray-600 hover:text-blue-600 hover:bg-gray-100 rounded-md transition-colors";
@@ -184,7 +184,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
                             </Tooltip>
                         )}
                         {topBarWhatsapp && (
-                            <Tooltip href={`https://wa.me/${topBarWhatsapp.replace(/[^0-9]/g, '')}`} text="Chat on WhatsApp" targetBlank={true}>
+                            <Tooltip href={`https://wa.me/${topBarWhatsapp.replace(/[^0-9]/g, "")}`} text="Chat on WhatsApp" targetBlank={true}>
                                 <div className="flex items-center hover:text-green-600">
                                     <TopBarIcon iconData={contactContent?.contactInfo?.whatsappIcon} type="whatsapp" />
                                 </div>
@@ -212,8 +212,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
                             <NavLink
                                 key={link.to}
                                 to={link.to}
-                                className={({ isActive }) => `${desktopLinkClasses} ${isActive ? desktopLinkActive : ''}`}
-                                end={link.to === '/'}
+                                className={({ isActive }) => `${desktopLinkClasses} ${isActive ? desktopLinkActive : ""}`}
+                                end={link.to === "/"}
                                 onClick={handleLinkClick}
                                 aria-label={link.text}
                             >
@@ -313,13 +313,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
                         <NavLink
                             key={link.to}
                             to={link.to}
-                            className={({ isActive }) => `${mobileIconClasses} ${isActive ? mobileIconActive : ''}`}
-                            end={link.to === '/'}
+                            className={({ isActive }) => `${mobileIconClasses} ${isActive ? mobileIconActive : ""}`}
+                            end={link.to === "/"}
                             onClick={handleLinkClick}
                             title={link.text}
                             aria-label={link.text}
                         >
-                            {React.cloneElement(link.icon, { className: 'bottom-icon' })}
+                            {React.cloneElement(link.icon, { className: "bottom-icon" })}
                         </NavLink>
                     ))}
                 </div>
@@ -334,7 +334,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
             )}
             <div
                 id="mobile-menu"
-                className={`fixed top-16 right-0 h-[calc(100vh-4rem)] bg-white text-gray-800 shadow-xl z-50 transform transition-transform duration-300 ease-in-out w-64 max-w-xs overflow-y-auto sm:hidden ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
+                className={`fixed top-16 right-0 h-[calc(100vh-4rem)] bg-white text-gray-800 shadow-xl z-50 transform transition-transform duration-300 ease-in-out w-64 max-w-xs overflow-y-auto sm:hidden ${isMenuOpen ? "translate-x-0" : "translate-x-full"}`}
                 aria-hidden={!isMenuOpen}
             >
                 <div className="px-2 pt-5 pb-3 space-y-1">
@@ -342,8 +342,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
                         <NavLink
                             key={link.to}
                             to={link.to}
-                            className={({ isActive }) => `${sidebarLinkClasses} ${isActive ? 'text-blue-600 bg-gray-100' : ''}`}
-                            end={link.to === '/'}
+                            className={({ isActive }) => `${sidebarLinkClasses} ${isActive ? "text-blue-600 bg-gray-100" : ""}`}
+                            end={link.to === "/"}
                             onClick={handleLinkClick}
                             aria-label={link.text}
                         >

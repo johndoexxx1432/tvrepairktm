@@ -4,12 +4,12 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 
 
 
-import { User, UserRole } from '../types';
-import { useToast } from './ToastContext';
-import * as api from '../services/apiService';
-import { GUEST_USER_ID } from '../constants';
-import { jwtDecode } from 'jwt-decode';
-//import axios from 'axios';
+import { User, UserRole } from "../types";
+import { useToast } from "./ToastContext";
+import * as api from "../services/apiService";
+import { GUEST_USER_ID } from "../constants";
+import { jwtDecode } from "jwt-decode";
+//import axios from "axios";
 
 interface DecodedToken {
   id: string;
@@ -37,7 +37,7 @@ interface AuthContextType {
   userRole: UserRole | null;
   userId: string;
   updateUserProfile: (
-    data: Partial<Pick<User, 'name' | 'contactNumber' | 'profilePictureUrl'>>
+    data: Partial<Pick<User, "name" | "contactNumber" | "profilePictureUrl">>
   ) => Promise<User | undefined>;
   changePassword: (oldPassword: string, newPassword: string) => Promise<boolean>;
   manuallySetCurrentUser: (user: User) => void;
@@ -51,7 +51,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
-  if (!context) throw new Error('useAuth must be used within an AuthProvider');
+  if (!context) throw new Error("useAuth must be used within an AuthProvider");
   return context;
 };
 
@@ -60,19 +60,19 @@ interface AuthProviderProps {
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
+  const [token, setToken] = useState<string | null>(localStorage.getItem("token"));
   const [isLoading, setIsLoading] = useState(true);
   const { addToast } = useToast();
 
   const logout = useCallback(() => {
     setCurrentUser(null);
     setToken(null);
-    localStorage.removeItem('token');
-    addToast('Logged out successfully.', 'info');
+    localStorage.removeItem("token");
+    addToast("Logged out successfully.", "info");
   }, [addToast]);
 
   useEffect(() => {
-    const tokenFromStorage = localStorage.getItem('token');
+    const tokenFromStorage = localStorage.getItem("token");
     if (tokenFromStorage) {
       try {
         const decoded: DecodedToken = jwtDecode(tokenFromStorage);
@@ -89,7 +89,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             });
         }
       } catch (error) {
-        console.error('Invalid token:', error);
+        console.error("Invalid token:", error);
         logout();
       }
     }
@@ -103,20 +103,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = useCallback(
     async (email: string, password?: string): Promise<boolean> => {
       if (!email || !password) {
-        addToast('Email and password are required.', 'error');
+        addToast("Email and password are required.", "error");
         return false;
       }
       try {
         const data = await api.login({ email, password });
-        localStorage.setItem('token', data.token);
+        localStorage.setItem("token", data.token);
         setToken(data.token);
         setCurrentUser(data.user);
-        addToast(`Welcome, ${data.user.name || data.user.username}!`, 'success');
+        addToast(`Welcome, ${data.user.name || data.user.username}!`, "success");
         return true;
       } catch (error: any) {
         const message =
-          error?.response?.data?.message || error?.message || 'Invalid credentials.';
-        addToast(message, 'error');
+          error?.response?.data?.message || error?.message || "Invalid credentials.";
+        addToast(message, "error");
         return false;
       }
     },
@@ -133,7 +133,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       profilePictureUrl?: string
     ): Promise<boolean> => {
       if (!username || !name || !email || !password) {
-        addToast('All fields are required.', 'error');
+        addToast("All fields are required.", "error");
         return false;
       }
       try {
@@ -147,12 +147,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           profilePictureUrl,
         });
 
-        addToast('Registration successful! Logging you in...', 'success');
+        addToast("Registration successful! Logging you in...", "success");
         return await login(email, password);
       } catch (error: any) {
         const message =
-          error?.response?.data?.message || error?.message || 'Registration failed.';
-        addToast(message, 'error');
+          error?.response?.data?.message || error?.message || "Registration failed.";
+        addToast(message, "error");
         return false;
       }
     },
@@ -160,18 +160,18 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   );
 
   const handleSocialLogin = async (
-    provider: 'google' | 'facebook' | 'x' | 'github'
+    provider: "google" | "facebook" | "x" | "github"
   ): Promise<boolean> => {
     try {
       const data = await api.socialLogin(provider);
-      localStorage.setItem('token', data.token);
+      localStorage.setItem("token", data.token);
       setToken(data.token);
       setCurrentUser(data.user);
       addToast(
         `Successfully signed in with ${provider} as ${
           data.user.name || data.user.username
         }!`,
-        'success'
+        "success"
       );
       return true;
     } catch (error: any) {
@@ -179,31 +179,31 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         error?.response?.data?.message ||
         error?.message ||
         `Social login with ${provider} failed.`;
-      addToast(message, 'error');
+      addToast(message, "error");
       return false;
     }
   };
 
-  const loginWithGoogle = () => handleSocialLogin('google');
-  const loginWithFacebook = () => handleSocialLogin('facebook');
-  const loginWithX = () => handleSocialLogin('x');
-  const loginWithGitHub = () => handleSocialLogin('github');
+  const loginWithGoogle = () => handleSocialLogin("google");
+  const loginWithFacebook = () => handleSocialLogin("facebook");
+  const loginWithX = () => handleSocialLogin("x");
+  const loginWithGitHub = () => handleSocialLogin("github");
 
   const updateUserProfile = useCallback(
     async (
-      data: Partial<Pick<User, 'name' | 'contactNumber' | 'profilePictureUrl'>>
+      data: Partial<Pick<User, "name" | "contactNumber" | "profilePictureUrl">>
     ): Promise<User | undefined> => {
       try {
         const updatedUser = await api.updateMyProfile(data);
         setCurrentUser(updatedUser);
-        addToast('Profile updated successfully!', 'success');
+        addToast("Profile updated successfully!", "success");
         return updatedUser;
       } catch (error: any) {
         const message =
           error?.response?.data?.message ||
           error?.message ||
-          'Failed to update profile.';
-        addToast(message, 'error');
+          "Failed to update profile.";
+        addToast(message, "error");
         return undefined;
       }
     },
@@ -214,14 +214,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     async (oldPassword: string, newPassword: string): Promise<boolean> => {
       try {
         await api.changeMyPassword(oldPassword, newPassword);
-        addToast('Password changed successfully!', 'success');
+        addToast("Password changed successfully!", "success");
         return true;
       } catch (error: any) {
         const message =
           error?.response?.data?.message ||
           error?.message ||
-          'Failed to change password.';
-        addToast(message, 'error');
+          "Failed to change password.";
+        addToast(message, "error");
         return false;
       }
     },

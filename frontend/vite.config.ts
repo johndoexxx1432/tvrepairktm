@@ -3,12 +3,7 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 
 export default defineConfig({
- plugins: [
-  react({
-    jsxRuntime: "classic",   // ⬅⬅⬅ This forces old JSX transform
-  }),
-],
-
+  plugins: [react()],
 
   resolve: {
     alias: {
@@ -18,18 +13,9 @@ export default defineConfig({
 
   build: {
     target: "es2018",
-    sourcemap: false,
     outDir: "dist",
     assetsDir: "assets",
     emptyOutDir: true,
-
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          react: ["react", "react-dom"],
-        },
-      },
-    },
   },
 
   server: {
@@ -38,10 +24,5 @@ export default defineConfig({
     open: false,
   },
 
-  // VERY IMPORTANT: disable dev transforms in production
- optimizeDeps: {
-  exclude: [],
-},
-
+  optimizeDeps: {},
 });
-

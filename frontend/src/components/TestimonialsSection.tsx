@@ -1,10 +1,10 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
 
-import { Link } from 'react-router-dom';
-import StarRating from './StarRating';
-import { Review } from '../types';
-import { useData } from '../contexts/DataContext';
+import { Link } from "react-router-dom";
+import StarRating from "./StarRating";
+import { Review } from "../types";
+import { useData } from "@/contexts/DataContext";
 
 const TestimonialCard: React.FC<{ review: Review }> = ({ review }) => {
     const getSubjectText = () => {

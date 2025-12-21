@@ -3,7 +3,7 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { AboutUsSectionType, TextWithImageSection, IconGridSection, TeamShowcaseSection, CallToActionSection, FullWidthTextSection } from '../types';
+import { AboutUsSectionType, TextWithImageSection, IconGridSection, TeamShowcaseSection, CallToActionSection, FullWidthTextSection } from "../types";
 
 interface InternalSlide {
   id: string;
@@ -25,36 +25,36 @@ const AboutUsDynamicHeaderSlider: React.FC<AboutUsDynamicHeaderSliderProps> = ({
 
   const transformSectionsToSlides = (sectionsToTransform: AboutUsSectionType[]): InternalSlide[] => {
     return sectionsToTransform.map(section => {
-      let description = section.subtitle || '';
+      let description = section.subtitle || "";
       if (!description) {
         switch (section.type) {
-          case 'textWithImage':
-          case 'fullWidthText':
-            description = (section as TextWithImageSection | FullWidthTextSection).paragraphs[0]?.substring(0, 120) + '...' || 'Details below';
+          case "textWithImage":
+          case "fullWidthText":
+            description = (section as TextWithImageSection | FullWidthTextSection).paragraphs[0]?.substring(0, 120) + "..." || "Details below";
             break;
-          case 'iconGrid':
-            description = (section as IconGridSection).items.slice(0, 2).map(item => item.title).join(', ') + '...' || 'Key features described';
+          case "iconGrid":
+            description = (section as IconGridSection).items.slice(0, 2).map(item => item.title).join(", ") + "..." || "Key features described";
             break;
-          case 'teamShowcase':
-            description = (section as TeamShowcaseSection).introductionText?.substring(0, 120) + '...' || 'Meet our experts';
+          case "teamShowcase":
+            description = (section as TeamShowcaseSection).introductionText?.substring(0, 120) + "..." || "Meet our experts";
             break;
-          case 'callToAction':
-            description = (section as CallToActionSection).text.substring(0, 120) + '...' || 'Take action now';
+          case "callToAction":
+            description = (section as CallToActionSection).text.substring(0, 120) + "..." || "Take action now";
             break;
           default:
-            description = 'Learn more about this section.';
+            description = "Learn more about this section.";
         }
       }
 
       return {
         id: section.id,
         title: section.title || `Section: ${section.type}`,
-        description: description.length > 150 ? description.substring(0, 147) + '...' : description,
+        description: description.length > 150 ? description.substring(0, 147) + "..." : description,
         backgroundImageUrl: section.backgroundImageUrl,
-        ctaText: 'View Section',
+        ctaText: "View Section",
         ctaLink: `#${section.id}`,
-        textColor: section.textColor || '#FFFFFF', // Default to white text on image/dark bg
-        backgroundColor: section.backgroundColor || '#334155', // Default dark slate if no image
+        textColor: section.textColor || "#FFFFFF", // Default to white text on image/dark bg
+        backgroundColor: section.backgroundColor || "#334155", // Default dark slate if no image
       };
     }).filter(slide => slide.title); // Ensure slides have a title
   };
@@ -81,13 +81,13 @@ const AboutUsDynamicHeaderSlider: React.FC<AboutUsDynamicHeaderSliderProps> = ({
         <div
           key={slide.id}
           className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out flex flex-col items-center justify-center text-center p-4 z-10
-            ${index === currentIndex ? 'opacity-100 z-20' : 'opacity-0 z-10'}`
+            ${index === currentIndex ? "opacity-100 z-20" : "opacity-0 z-10"}`
           }
           style={{ 
-            backgroundImage: slide.backgroundImageUrl ? `url(${slide.backgroundImageUrl})` : 'none',
-            backgroundColor: !slide.backgroundImageUrl ? slide.backgroundColor : 'transparent',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
+            backgroundImage: slide.backgroundImageUrl ? `url(${slide.backgroundImageUrl})` : "none",
+            backgroundColor: !slide.backgroundImageUrl ? slide.backgroundColor : "transparent",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
             color: slide.textColor,
           }}
           aria-hidden={index !== currentIndex}
@@ -121,7 +121,7 @@ const AboutUsDynamicHeaderSlider: React.FC<AboutUsDynamicHeaderSliderProps> = ({
               key={slideIndex}
               onClick={() => setCurrentIndex(slideIndex)}
               className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full transition-colors duration-300 
-                ${currentIndex === slideIndex ? 'bg-yellow-400' : 'bg-gray-300 bg-opacity-50 hover:bg-opacity-75'}`
+                ${currentIndex === slideIndex ? "bg-yellow-400" : "bg-gray-300 bg-opacity-50 hover:bg-opacity-75"}`
               }
               aria-label={`Go to slide ${slideIndex + 1}`}
             ></button>

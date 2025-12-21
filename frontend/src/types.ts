@@ -8,9 +8,9 @@ export interface FormFieldOption {
 }
 
 export enum UserRole {
-  USER = 'USER',
-  //MODERATOR = 'MODERATOR',
-  ADMIN = 'ADMIN',
+  USER = "USER",
+  //MODERATOR = "MODERATOR",
+  ADMIN = "ADMIN",
 }
 
 export interface UserPreferences {
@@ -28,33 +28,33 @@ export interface User {
   contactNumber?: string; 
   profilePictureUrl?: string; 
   preferences?: any; //UserPreferences      replaced.   
-  socialProvider?: 'google' | 'facebook' | 'x' | 'github' | string;
+  socialProvider?: "google" | "facebook" | "x" | "github" | string;
   isVerified?: boolean;
   pointsBalance?: number;
   createdAt?: string;
 }
 
 export enum RepairStatus {
-  REQUESTED = 'REQUESTED',
-  PICKED_UP = 'PICKED_UP',
-  DIAGNOSING = 'DIAGNOSING',
-  DIAGNOSED = 'DIAGNOSED',
-  QUOTE_APPROVED = 'QUOTE_APPROVED',
-  QUOTE_REJECTED = 'QUOTE_REJECTED',
-  REPAIRING = 'REPAIRING',
-  REPAIRED = 'REPAIRED',
-  DELIVERED = 'DELIVERED',
-  CANCELLED = 'CANCELLED',
+  REQUESTED = "REQUESTED",
+  PICKED_UP = "PICKED_UP",
+  DIAGNOSING = "DIAGNOSING",
+  DIAGNOSED = "DIAGNOSED",
+  QUOTE_APPROVED = "QUOTE_APPROVED",
+  QUOTE_REJECTED = "QUOTE_REJECTED",
+  REPAIRING = "REPAIRING",
+  REPAIRED = "REPAIRED",
+  DELIVERED = "DELIVERED",
+  CANCELLED = "CANCELLED",
 }
 
 export enum TVType {
-  LED = 'LED',
-  LCD = 'LCD',
-  OLED = 'OLED',
-  QLED = 'QLED',
-  PLASMA = 'PLASMA',
-  CRT = 'CRT',
-  OTHER = 'OTHER',
+  LED = "LED",
+  LCD = "LCD",
+  OLED = "OLED",
+  QLED = "QLED",
+  PLASMA = "PLASMA",
+  CRT = "CRT",
+  OTHER = "OTHER",
 }
 
 export interface RepairRequest {
@@ -78,7 +78,7 @@ export interface RepairRequest {
   adminNotes?: string;
   estimatedCost?: number;
   actualCost?: number;
-  deliveryOption: 'pickup' | 'delivery-requested';
+  deliveryOption: "pickup" | "delivery-requested";
   deliveryCharge?: number;
   isPublic?: boolean;
   customerFeedback?: string;
@@ -87,7 +87,7 @@ export interface RepairRequest {
 export type ToastMessage = {
   id: string;
   message: string;
-  type: 'success' | 'error' | 'info' | 'warning';
+  type: "success" | "error" | "info" | "warning";
   visible?: boolean;
 };
 
@@ -98,12 +98,12 @@ export type DeliveryDistanceOption = {
 };
 
 export type TextContentBlock = {
-  type: 'text';
+  type: "text";
   content: string; 
 };
 
 export type ImageContentBlock = {
-  type: 'image';
+  type: "image";
   imageUrlsIndex: number; 
   altText?: string;
   caption?: string;
@@ -112,8 +112,8 @@ export type ImageContentBlock = {
 export type ContentBlock = TextContentBlock | ImageContentBlock;
 
 export enum PostStatus {
-  Draft = 'Draft',
-  Published = 'Published',
+  Draft = "Draft",
+  Published = "Published",
 }
 
 export interface BlogPost {
@@ -175,10 +175,10 @@ interface SectionBase {
   paddingBottom?: string;
 }
 
-export type TextImageSide = 'left' | 'right';
+export type TextImageSide = "left" | "right";
 
 export interface TextWithImageSection extends SectionBase {
-  type: 'textWithImage';
+  type: "textWithImage";
   textSide: TextImageSide;
   imageUrl: string;
   paragraphs: string[];
@@ -193,13 +193,13 @@ export interface ImageGalleryItem {
   caption?: string;
 }
 export interface ImageGallerySection extends SectionBase {
-  type: 'imageGallery';
+  type: "imageGallery";
   images: ImageGalleryItem[];
-  layout: 'grid' | 'carousel' | 'masonry';
+  layout: "grid" | "carousel" | "masonry";
 }
 
 export interface VideoEmbedSection extends SectionBase {
-  type: 'videoEmbed';
+  type: "videoEmbed";
   videoUrl: string; 
   posterUrl?: string;
   caption?: string;
@@ -214,14 +214,14 @@ export interface TeamMember {
   order: number;
 }
 export interface TeamShowcaseSection extends SectionBase {
-  type: 'teamShowcase';
+  type: "teamShowcase";
   introductionText?: string;
   members: TeamMember[];
-  displayStyle: 'grid' | 'list';
+  displayStyle: "grid" | "list";
 }
 
 export interface CallToActionSection extends SectionBase {
-  type: 'callToAction';
+  type: "callToAction";
   text: string;
   primaryCtaText: string;
   primaryCtaLink: string;
@@ -236,27 +236,27 @@ export interface IconGridItem {
   description: string;
 }
 export interface IconGridSection extends SectionBase {
-  type: 'iconGrid';
+  type: "iconGrid";
   items: IconGridItem[];
   columns: 2 | 3 | 4;
 }
 
 export interface FullWidthTextSection extends SectionBase {
-  type: 'fullWidthText';
+  type: "fullWidthText";
   paragraphs: string[];
-  alignment: 'left' | 'center' | 'right';
+  alignment: "left" | "center" | "right";
 }
 
 export interface FullWidthMediaSection extends SectionBase {
-  type: 'fullWidthMedia';
+  type: "fullWidthMedia";
   mediaUrl: string;
-  mediaType: 'image' | 'video';
+  mediaType: "image" | "video";
   caption?: string;
   overlayText?: string;
 }
 
 export interface LocationSection extends SectionBase {
-  type: 'location';
+  type: "location";
   address: string;
   mapEmbedUrl?: string;
   accessibilityInfo?: string;
@@ -445,45 +445,45 @@ export interface FAQPageContent {
 }
 
 export enum ActivityActionType {
-  USER_LOGIN = 'USER_LOGIN',
-  USER_LOGOUT = 'USER_LOGOUT',
-  USER_REGISTER = 'USER_REGISTER',
-  USER_PROFILE_UPDATE = 'USER_PROFILE_UPDATE',
-  USER_PREFERENCES_UPDATE = 'USER_PREFERENCES_UPDATE',
-  USER_PASSWORD_CHANGE = 'USER_PASSWORD_CHANGE',
-  USER_SOCIAL_LOGIN = 'USER_SOCIAL_LOGIN',
-  REPAIR_REQUEST_CREATE = 'REPAIR_REQUEST_CREATE',
-  REPAIR_STATUS_UPDATE = 'REPAIR_STATUS_UPDATE',
-  REPAIR_VISIBILITY_TOGGLE = 'REPAIR_VISIBILITY_TOGGLE',
-  REPAIR_REQUEST_DELETE = 'REPAIR_REQUEST_DELETE',
-  HERO_SLIDE_CREATE = 'HERO_SLIDE_CREATE',
-  HERO_SLIDE_UPDATE = 'HERO_SLIDE_UPDATE',
-  HERO_SLIDE_DELETE = 'HERO_SLIDE_DELETE',
-  BLOG_POST_CREATE = 'BLOG_POST_CREATE',
-  BLOG_POST_UPDATE = 'BLOG_POST_UPDATE',
-  BLOG_POST_DELETE = 'BLOG_POST_DELETE',
-  BLOG_COMMENT_CREATE = 'BLOG_COMMENT_CREATE',
-  BLOG_COMMENT_APPROVE = 'BLOG_COMMENT_APPROVE',
-  BLOG_COMMENT_REPLY = 'BLOG_COMMENT_REPLY',
-  BLOG_COMMENT_DELETE = 'BLOG_COMMENT_DELETE',
-  FAQ_ITEM_CREATE = 'FAQ_ITEM_CREATE',
-  FAQ_ITEM_UPDATE = 'FAQ_ITEM_UPDATE',
-  FAQ_ITEM_DELETE = 'FAQ_ITEM_DELETE',
-  PAGE_CONTENT_UPDATE = 'PAGE_CONTENT_UPDATE',
-  POLICY_CONTENT_UPDATE = 'POLICY_CONTENT_UPDATE',
-  CAREERS_PAGE_INFO_UPDATE = 'CAREERS_PAGE_INFO_UPDATE',
-  JOB_OPENING_CREATE = 'JOB_OPENING_CREATE',
-  JOB_OPENING_UPDATE = 'JOB_OPENING_UPDATE',
-  JOB_OPENING_DELETE = 'JOB_OPENING_DELETE',
-  USER_CREATE_BY_ADMIN = 'USER_CREATE_BY_ADMIN',
-  USER_UPDATE_BY_ADMIN = 'USER_UPDATE_BY_ADMIN',
-  USER_DELETE_BY_ADMIN = 'USER_DELETE_BY_ADMIN',
-  GEMINI_QUERY = 'GEMINI_QUERY',
-  NOTIFICATION_READ = 'NOTIFICATION_READ',
-  ALL_NOTIFICATIONS_READ = 'ALL_NOTIFICATIONS_READ',
-  APP_SETTINGS_UPDATE = 'APP_SETTINGS_UPDATE',
-  NEWSLETTER_SUBSCRIBE = 'NEWSLETTER_SUBSCRIBE',
-  EMAIL_CAMPAIGN_SEND = 'EMAIL_CAMPAIGN_SEND',
+  USER_LOGIN = "USER_LOGIN",
+  USER_LOGOUT = "USER_LOGOUT",
+  USER_REGISTER = "USER_REGISTER",
+  USER_PROFILE_UPDATE = "USER_PROFILE_UPDATE",
+  USER_PREFERENCES_UPDATE = "USER_PREFERENCES_UPDATE",
+  USER_PASSWORD_CHANGE = "USER_PASSWORD_CHANGE",
+  USER_SOCIAL_LOGIN = "USER_SOCIAL_LOGIN",
+  REPAIR_REQUEST_CREATE = "REPAIR_REQUEST_CREATE",
+  REPAIR_STATUS_UPDATE = "REPAIR_STATUS_UPDATE",
+  REPAIR_VISIBILITY_TOGGLE = "REPAIR_VISIBILITY_TOGGLE",
+  REPAIR_REQUEST_DELETE = "REPAIR_REQUEST_DELETE",
+  HERO_SLIDE_CREATE = "HERO_SLIDE_CREATE",
+  HERO_SLIDE_UPDATE = "HERO_SLIDE_UPDATE",
+  HERO_SLIDE_DELETE = "HERO_SLIDE_DELETE",
+  BLOG_POST_CREATE = "BLOG_POST_CREATE",
+  BLOG_POST_UPDATE = "BLOG_POST_UPDATE",
+  BLOG_POST_DELETE = "BLOG_POST_DELETE",
+  BLOG_COMMENT_CREATE = "BLOG_COMMENT_CREATE",
+  BLOG_COMMENT_APPROVE = "BLOG_COMMENT_APPROVE",
+  BLOG_COMMENT_REPLY = "BLOG_COMMENT_REPLY",
+  BLOG_COMMENT_DELETE = "BLOG_COMMENT_DELETE",
+  FAQ_ITEM_CREATE = "FAQ_ITEM_CREATE",
+  FAQ_ITEM_UPDATE = "FAQ_ITEM_UPDATE",
+  FAQ_ITEM_DELETE = "FAQ_ITEM_DELETE",
+  PAGE_CONTENT_UPDATE = "PAGE_CONTENT_UPDATE",
+  POLICY_CONTENT_UPDATE = "POLICY_CONTENT_UPDATE",
+  CAREERS_PAGE_INFO_UPDATE = "CAREERS_PAGE_INFO_UPDATE",
+  JOB_OPENING_CREATE = "JOB_OPENING_CREATE",
+  JOB_OPENING_UPDATE = "JOB_OPENING_UPDATE",
+  JOB_OPENING_DELETE = "JOB_OPENING_DELETE",
+  USER_CREATE_BY_ADMIN = "USER_CREATE_BY_ADMIN",
+  USER_UPDATE_BY_ADMIN = "USER_UPDATE_BY_ADMIN",
+  USER_DELETE_BY_ADMIN = "USER_DELETE_BY_ADMIN",
+  GEMINI_QUERY = "GEMINI_QUERY",
+  NOTIFICATION_READ = "NOTIFICATION_READ",
+  ALL_NOTIFICATIONS_READ = "ALL_NOTIFICATIONS_READ",
+  APP_SETTINGS_UPDATE = "APP_SETTINGS_UPDATE",
+  NEWSLETTER_SUBSCRIBE = "NEWSLETTER_SUBSCRIBE",
+  EMAIL_CAMPAIGN_SEND = "EMAIL_CAMPAIGN_SEND",
 }
 
 export interface ActivityLogEntry {
@@ -516,19 +516,19 @@ export interface BlogComment {
 }
 
 export enum NotificationTargetUser {
-  ALL = 'all', 
-  ADMIN_ONLY = 'admin_only', 
+  ALL = "all", 
+  ADMIN_ONLY = "admin_only", 
 }
 
 export enum NotificationType {
-  NEW_BLOG_POST = 'NEW_BLOG_POST',
-  REPAIR_STATUS_UPDATE = 'REPAIR_STATUS_UPDATE',
-  NEW_GUEST_REPAIR_REQUEST_ADMIN = 'NEW_GUEST_REPAIR_REQUEST_ADMIN',
-  NEW_COMMENT_FOR_APPROVAL = 'NEW_COMMENT_FOR_APPROVAL',
-  COMMENT_APPROVED = 'COMMENT_APPROVED',
-  ADMIN_REPLIED_TO_COMMENT = 'ADMIN_REPLIED_TO_COMMENT',
-  GENERIC_USER_INFO = 'GENERIC_USER_INFO',
-  GENERIC_ADMIN_ALERT = 'GENERIC_ADMIN_ALERT',
+  NEW_BLOG_POST = "NEW_BLOG_POST",
+  REPAIR_STATUS_UPDATE = "REPAIR_STATUS_UPDATE",
+  NEW_GUEST_REPAIR_REQUEST_ADMIN = "NEW_GUEST_REPAIR_REQUEST_ADMIN",
+  NEW_COMMENT_FOR_APPROVAL = "NEW_COMMENT_FOR_APPROVAL",
+  COMMENT_APPROVED = "COMMENT_APPROVED",
+  ADMIN_REPLIED_TO_COMMENT = "ADMIN_REPLIED_TO_COMMENT",
+  GENERIC_USER_INFO = "GENERIC_USER_INFO",
+  GENERIC_ADMIN_ALERT = "GENERIC_ADMIN_ALERT",
 }
 
 export interface AppNotification {
@@ -567,11 +567,11 @@ export interface CareersPageInfo {
 }
 
 export enum JobType {
-  FullTime = 'FullTime',
-  PartTime = 'PartTime',
-  Internship = 'Internship',
-  Contract = 'Contract',
-  Apprenticeship = 'Apprenticeship',
+  FullTime = "FullTime",
+  PartTime = "PartTime",
+  Internship = "Internship",
+  Contract = "Contract",
+  Apprenticeship = "Apprenticeship",
 }
 
 export interface JobOpening {
@@ -588,9 +588,9 @@ export interface JobOpening {
 }
 
 export interface AppSettings {
-  theme: 'light' | 'dark' | 'system';
+  theme: "light" | "dark" | "system";
   reduceMotion: boolean;
-  fontSize: 'sm' | 'md' | 'lg';
+  fontSize: "sm" | "md" | "lg";
   customThemeColors: {
     primary: string;
     background: string;
@@ -598,12 +598,12 @@ export interface AppSettings {
   } | null;
 }
 
-export type ReviewTarget = 'repair' | 'general' | 'product';
+export type ReviewTarget = "repair" | "general" | "product";
 
 export interface Review {
   id: string;
   content: string;
-  targetId: string; // ID of the product or repair request, or a general category like 'website'
+  targetId: string; // ID of the product or repair request, or a general category like "website"
   targetType: ReviewTarget;
   userId: string;
   //authorName: string;      replaced with below.
@@ -625,8 +625,8 @@ export interface NewsletterSubscription {
 }
 
 export enum CampaignStatus {
-  Draft = 'Draft',
-  Sent = 'Sent',
+  Draft = "Draft",
+  Sent = "Sent",
 }
 
 export interface EmailCampaign {
@@ -640,16 +640,16 @@ export interface EmailCampaign {
 }
 
 export enum ProductCategory {
-  TV = 'TV',
-  Accessory = 'Accessory',
-  Part = 'Part',
-  Other = 'Other'
+  TV = "TV",
+  Accessory = "Accessory",
+  Part = "Part",
+  Other = "Other"
 }
 export enum ProductCondition {
-  New = 'New',
-  UsedLikeNew = 'UsedLikeNew',
-  UsedGood = 'UsedGood',
-  ForParts = 'ForParts'
+  New = "New",
+  UsedLikeNew = "UsedLikeNew",
+  UsedGood = "UsedGood",
+  ForParts = "ForParts"
 }
 
 export interface Product {

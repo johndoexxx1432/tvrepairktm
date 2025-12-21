@@ -3,10 +3,10 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { Link } from 'react-router-dom';
-import { useContent } from '../contexts/ContentContext';
-import LoadingSpinner from '../components/LoadingSpinner';
-import { AboutUsSectionType, TextWithImageSection, IconGridSection, TeamShowcaseSection, CallToActionSection, FullWidthTextSection, LocationSection, AboutUsPageContent, TeamMember, IconGridItem } from '../types'; 
+import { Link } from "react-router-dom";
+import { useContent } from "@/contexts/ContentContext";
+import LoadingSpinner from "../components/LoadingSpinner";
+import { AboutUsSectionType, TextWithImageSection, IconGridSection, TeamShowcaseSection, CallToActionSection, FullWidthTextSection, LocationSection, AboutUsPageContent, TeamMember, IconGridItem } from "../types"; 
 
 interface InternalSlide {
   id: string;
@@ -28,36 +28,36 @@ const AboutUsDynamicHeaderSlider: React.FC<AboutUsDynamicHeaderSliderProps> = ({
 
   const transformSectionsToSlides = (sectionsToTransform: AboutUsSectionType[]): InternalSlide[] => {
     return sectionsToTransform.map(section => {
-      let description = section.subtitle || '';
+      let description = section.subtitle || "";
       if (!description) {
         switch (section.type) {
-          case 'textWithImage':
-          case 'fullWidthText':
-            description = (section as TextWithImageSection | FullWidthTextSection).paragraphs[0]?.substring(0, 120) + '...' || 'Details below';
+          case "textWithImage":
+          case "fullWidthText":
+            description = (section as TextWithImageSection | FullWidthTextSection).paragraphs[0]?.substring(0, 120) + "..." || "Details below";
             break;
-          case 'iconGrid':
-            description = (section as IconGridSection).items.slice(0, 2).map(item => item.title).join(', ') + '...' || 'Key features described';
+          case "iconGrid":
+            description = (section as IconGridSection).items.slice(0, 2).map(item => item.title).join(", ") + "..." || "Key features described";
             break;
-          case 'teamShowcase':
-            description = (section as TeamShowcaseSection).introductionText?.substring(0, 120) + '...' || 'Meet our experts';
+          case "teamShowcase":
+            description = (section as TeamShowcaseSection).introductionText?.substring(0, 120) + "..." || "Meet our experts";
             break;
-          case 'callToAction':
-            description = (section as CallToActionSection).text.substring(0, 120) + '...' || 'Take action now';
+          case "callToAction":
+            description = (section as CallToActionSection).text.substring(0, 120) + "..." || "Take action now";
             break;
           default:
-            description = 'Learn more about this section.';
+            description = "Learn more about this section.";
         }
       }
 
       return {
         id: section.id,
         title: section.title || `Section: ${section.type}`,
-        description: description.length > 150 ? description.substring(0, 147) + '...' : description,
+        description: description.length > 150 ? description.substring(0, 147) + "..." : description,
         backgroundImageUrl: section.backgroundImageUrl,
-        ctaText: 'View Section',
+        ctaText: "View Section",
         ctaLink: `#${section.id}`,
-        textColor: section.textColor || '#FFFFFF',
-        backgroundColor: section.backgroundColor || '#1e293b',
+        textColor: section.textColor || "#FFFFFF",
+        backgroundColor: section.backgroundColor || "#1e293b",
       };
     }).filter(slide => slide.title);
   };
@@ -84,12 +84,12 @@ const AboutUsDynamicHeaderSlider: React.FC<AboutUsDynamicHeaderSliderProps> = ({
         <div
           key={slide.id}
           className={`absolute inset-0 w-full h-full transition-all duration-700 ease-in-out flex flex-col items-center justify-center text-center px-0.5 py-4 xs:py-5 sm:py-6 z-10
-            ${index === currentIndex ? 'opacity-100 scale-100 z-20' : 'opacity-0 scale-95 z-10'}`}
+            ${index === currentIndex ? "opacity-100 scale-100 z-20" : "opacity-0 scale-95 z-10"}`}
           style={{ 
-            backgroundImage: slide.backgroundImageUrl ? `url(${slide.backgroundImageUrl})` : 'none',
-            backgroundColor: !slide.backgroundImageUrl ? slide.backgroundColor : 'transparent',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
+            backgroundImage: slide.backgroundImageUrl ? `url(${slide.backgroundImageUrl})` : "none",
+            backgroundColor: !slide.backgroundImageUrl ? slide.backgroundColor : "transparent",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
             color: slide.textColor,
           }}
           aria-hidden={index !== currentIndex}
@@ -120,7 +120,7 @@ const AboutUsDynamicHeaderSlider: React.FC<AboutUsDynamicHeaderSliderProps> = ({
               key={slideIndex}
               onClick={() => setCurrentIndex(slideIndex)}
               className={`w-2 h-2 xs:w-2.5 xs:h-2.5 rounded-full transition-all duration-300 
-                ${currentIndex === slideIndex ? 'bg-indigo-500 scale-125' : 'bg-gray-400/70 hover:bg-gray-300'}`}
+                ${currentIndex === slideIndex ? "bg-indigo-500 scale-125" : "bg-gray-400/70 hover:bg-gray-300"}`}
               aria-label={`Go to slide ${slideIndex + 1}`}
             ></button>
           ))}
@@ -143,7 +143,7 @@ const AboutUsDynamicHeaderSlider: React.FC<AboutUsDynamicHeaderSliderProps> = ({
 const SectionIconMap: React.FC<{iconIdentifier: string, className?: string, isTeam?: boolean, altText?: string}> = ({iconIdentifier, className = "h-10 w-10", isTeam = false, altText = "Icon"}) => {
   const defaultClasses = isTeam ? `${className} rounded-full object-cover mx-auto mb-2 border-2 border-indigo-500 shadow-lg` : `${className} mx-auto mb-2`;
   
-  if (isTeam && (iconIdentifier.startsWith('http') || iconIdentifier.startsWith('/'))) {
+  if (isTeam && (iconIdentifier.startsWith("http") || iconIdentifier.startsWith("/"))) {
     return <img src={iconIdentifier} alt={altText || "Team Member"} className={defaultClasses} />;
   }
   if (isTeam) { 
@@ -166,8 +166,8 @@ const SectionIconMap: React.FC<{iconIdentifier: string, className?: string, isTe
 };
 
 const RenderTextWithImageSection: React.FC<{ section: TextWithImageSection }> = ({ section }) => {
-  const textOrderClass = section.textSide === 'left' ? 'md:order-1' : 'md:order-2';
-  const imageOrderClass = section.textSide === 'left' ? 'md:order-2' : 'md:order-1';
+  const textOrderClass = section.textSide === "left" ? "md:order-1" : "md:order-2";
+  const imageOrderClass = section.textSide === "left" ? "md:order-2" : "md:order-1";
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-2 xs:gap-3 sm:gap-4 px-0.5">
@@ -189,7 +189,7 @@ const RenderTextWithImageSection: React.FC<{ section: TextWithImageSection }> = 
         {section.imageUrl && (
           <img 
             src={section.imageUrl} 
-            alt={section.title || 'Section image'} 
+            alt={section.title || "Section image"} 
             className="rounded-lg shadow-lg w-full h-auto object-cover aspect-[16/9] max-h-[300px] xs:max-h-[350px] sm:max-h-[400px]" 
           />
         )}
@@ -199,19 +199,19 @@ const RenderTextWithImageSection: React.FC<{ section: TextWithImageSection }> = 
 };
 
 const RenderIconGridSection: React.FC<{ section: IconGridSection }> = ({ section }) => {
-  const gridColsClass = section.columns === 2 ? 'md:grid-cols-2' : section.columns === 4 ? 'md:grid-cols-4' : 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4';
+  const gridColsClass = section.columns === 2 ? "md:grid-cols-2" : section.columns === 4 ? "md:grid-cols-4" : "sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
   return (
     <div className="text-center px-0.5">
       {section.subtitle && <p className="text-indigo-600 font-semibold mt-0.5 mb-0.5 text-sm xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-600">{section.subtitle}</p>}
       <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold mt-0.5 mb-0.5 tracking-tight">{section.title}</h2>
       <div className={`grid grid-cols-1 ${gridColsClass} gap-2 xs:gap-3 sm:gap-4`}>
         {section.items.map((item: IconGridItem) => (
-          <div key={item.id} className={`p-3 xs:p-4 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 ${section.backgroundImageUrl ? 'bg-white/20 backdrop-blur-md' : 'bg-white'}`}>
-            <div className={`mb-2 p-2 rounded-full ${section.backgroundImageUrl ? 'bg-white/30' : 'bg-indigo-50'}`}>
-              <SectionIconMap iconIdentifier={item.iconIdentifier} className={`h-8 w-8 xs:h-9 xs:w-9 ${section.backgroundImageUrl ? 'text-white' : 'text-indigo-600'}`} altText={item.title} />
+          <div key={item.id} className={`p-3 xs:p-4 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 ${section.backgroundImageUrl ? "bg-white/20 backdrop-blur-md" : "bg-white"}`}>
+            <div className={`mb-2 p-2 rounded-full ${section.backgroundImageUrl ? "bg-white/30" : "bg-indigo-50"}`}>
+              <SectionIconMap iconIdentifier={item.iconIdentifier} className={`h-8 w-8 xs:h-9 xs:w-9 ${section.backgroundImageUrl ? "text-white" : "text-indigo-600"}`} altText={item.title} />
             </div>
-            <h3 className={`text-sm xs:text-[clamp(0.875rem,2.5vw,1rem)] sm:text-[clamp(1rem,2vw,1.125rem)] font-semibold mb-1 ${section.backgroundImageUrl ? 'text-white' : 'text-gray-800'}`}>{item.title}</h3>
-            <p className={`text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] leading-relaxed ${section.backgroundImageUrl ? 'text-gray-300' : 'text-gray-600'}`}>{item.description}</p>
+            <h3 className={`text-sm xs:text-[clamp(0.875rem,2.5vw,1rem)] sm:text-[clamp(1rem,2vw,1.125rem)] font-semibold mb-1 ${section.backgroundImageUrl ? "text-white" : "text-gray-800"}`}>{item.title}</h3>
+            <p className={`text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] leading-relaxed ${section.backgroundImageUrl ? "text-gray-300" : "text-gray-600"}`}>{item.description}</p>
           </div>
         ))}
       </div>
@@ -221,7 +221,7 @@ const RenderIconGridSection: React.FC<{ section: IconGridSection }> = ({ section
 
 const RenderTeamShowcaseSection: React.FC<{ section: TeamShowcaseSection }> = ({ section }) => {
   const sortedMembers = [...section.members].sort((a,b) => a.order - b.order);
-  const gridColsClass = section.displayStyle === 'list' ? 'md:grid-cols-1' : 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4';
+  const gridColsClass = section.displayStyle === "list" ? "md:grid-cols-1" : "sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
   return (
     <div className="text-center px-0.5">
       {section.subtitle && <p className="text-indigo-600 font-semibold mt-0.5 mb-0.5 text-sm xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-600">{section.subtitle}</p>}
@@ -231,10 +231,10 @@ const RenderTeamShowcaseSection: React.FC<{ section: TeamShowcaseSection }> = ({
       )}
       <div className={`grid grid-cols-1 ${gridColsClass} gap-2 xs:gap-3 sm:gap-4`}>
         {sortedMembers.map((member: TeamMember) => (
-          <div key={member.id} className={`p-3 xs:p-4 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 ${section.backgroundImageUrl ? 'bg-white/10 backdrop-blur-md text-white' : 'bg-white text-gray-800'}`}>
+          <div key={member.id} className={`p-3 xs:p-4 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 ${section.backgroundImageUrl ? "bg-white/10 backdrop-blur-md text-white" : "bg-white text-gray-800"}`}>
             <SectionIconMap iconIdentifier={member.imageUrl} className="w-16 h-16 xs:w-18 xs:h-18 sm:w-20 sm:h-20" isTeam={true} altText={member.name} />
             <h3 className="text-sm xs:text-[clamp(0.875rem,2.5vw,1rem)] sm:text-[clamp(1rem,2vw,1.125rem)] font-semibold mt-0.5 mb-0.5">{member.name}</h3>
-            <p className={`text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] font-medium mb-0.5 ${section.backgroundImageUrl ? 'text-indigo-300' : 'text-indigo-600'}`}>{member.role}</p>
+            <p className={`text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] font-medium mb-0.5 ${section.backgroundImageUrl ? "text-indigo-300" : "text-indigo-600"}`}>{member.role}</p>
             <p className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] leading-snug text-gray-600">{member.bioSnippet}</p>
           </div>
         ))}
@@ -247,7 +247,7 @@ const RenderCallToActionSection: React.FC<{ section: CallToActionSection }> = ({
   const isTextEffectivelyLight = () => {
     if (section.textColor) {
       const tcLower = section.textColor.toLowerCase();
-      return tcLower === '#ffffff' || tcLower === '#f9fafb' || tcLower === '#e5e7eb' || tcLower === '#f3f4f6';
+      return tcLower === "#ffffff" || tcLower === "#f9fafb" || tcLower === "#e5e7eb" || tcLower === "#f3f4f6";
     }
     return !!section.backgroundImageUrl; 
   };
@@ -258,9 +258,9 @@ const RenderCallToActionSection: React.FC<{ section: CallToActionSection }> = ({
   
   return (
     <div className="text-center px-0.5">
-      {section.subtitle && <p className={`font-semibold mt-0.5 mb-0.5 text-sm xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] ${textIsLight ? 'text-white/90' : 'text-gray-600'}`}>{section.subtitle}</p>}
+      {section.subtitle && <p className={`font-semibold mt-0.5 mb-0.5 text-sm xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] ${textIsLight ? "text-white/90" : "text-gray-600"}`}>{section.subtitle}</p>}
       <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold mt-0.5 mb-0.5 tracking-tight">{section.title}</h2>
-      <p className={`text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] mb-1.5 max-w-3xl mx-auto ${textIsLight ? 'text-white/90' : 'text-gray-600'}`}>{section.text}</p>
+      <p className={`text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] mb-1.5 max-w-3xl mx-auto ${textIsLight ? "text-white/90" : "text-gray-600"}`}>{section.text}</p>
       <div className="flex flex-col sm:flex-row justify-center items-center gap-1.5 xs:gap-2 sm:gap-3">
         <Link
           to={section.primaryCtaLink}
@@ -282,7 +282,7 @@ const RenderCallToActionSection: React.FC<{ section: CallToActionSection }> = ({
 };
 
 const RenderFullWidthTextSection: React.FC<{section: FullWidthTextSection}> = ({ section }) => {
-  const alignmentClass = `text-${section.alignment || 'left'}`;
+  const alignmentClass = `text-${section.alignment || "left"}`;
   return (
     <div className={`max-w-[95%] mx-auto ${alignmentClass} px-0.5`}>
       {section.subtitle && <p className="text-indigo-600 font-semibold mt-0.5 mb-0.5 text-sm xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-600">{section.subtitle}</p>}
@@ -308,7 +308,7 @@ const RenderLocationSection: React.FC<{section: LocationSection}> = ({ section }
             src={section.mapEmbedUrl} 
             width="100%" 
             height="100%" 
-            style={{ border: 0, borderRadius: '0.375rem' }} 
+            style={{ border: 0, borderRadius: "0.375rem" }} 
             allowFullScreen={false} 
             loading="lazy" 
             referrerPolicy="no-referrer-when-downgrade"
@@ -331,7 +331,7 @@ const RenderLocationSection: React.FC<{section: LocationSection}> = ({ section }
    const AboutUsPage: React.FC = () => {
   const { aboutUsContent, isLoading } = useContent();
 
-  console.log('🔍 DEBUG: aboutUsContent =', aboutUsContent);
+  console.log("🔍 DEBUG: aboutUsContent =", aboutUsContent);
 
   if (isLoading || !aboutUsContent) {
     return <LoadingSpinner />;
@@ -342,12 +342,12 @@ const RenderLocationSection: React.FC<{section: LocationSection}> = ({ section }
     ...aboutUsContent,
     sections: [
       {
-        id: 'adapted-main-content',
-        type: 'fullWidthText' as const,
-        title: aboutUsContent.title || 'About Us',
-        paragraphs: aboutUsContent.body ? [aboutUsContent.body] : ['Content not available.'],
+        id: "adapted-main-content",
+        type: "fullWidthText" as const,
+        title: aboutUsContent.title || "About Us",
+        paragraphs: aboutUsContent.body ? [aboutUsContent.body] : ["Content not available."],
         order: 1,
-        textSide: 'left' as const
+        textSide: "left" as const
       }
     ]
   };
@@ -355,8 +355,8 @@ const RenderLocationSection: React.FC<{section: LocationSection}> = ({ section }
   const { sections } = adaptedContent;
   const sortedSections = sections ? [...sections].sort((a, b) => a.order - b.order) : [];
 
-  console.log('🔍 ADAPTED: sections length =', sections.length);
-  console.log('🔍 ADAPTED: first section =', sections[0]);
+  console.log("🔍 ADAPTED: sections length =", sections.length);
+  console.log("🔍 ADAPTED: first section =", sections[0]);
 
   // ... rest of your existing code unchanged
 
@@ -365,14 +365,14 @@ const RenderLocationSection: React.FC<{section: LocationSection}> = ({ section }
 
   const getSectionStyles = (section: AboutUsSectionType): React.CSSProperties => {
     let styles: React.CSSProperties = {
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-      borderRadius: '0.375rem',
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+      borderRadius: "0.375rem",
     };
     if (section.backgroundImageUrl) {
       styles.backgroundImage = `url(${section.backgroundImageUrl})`;
     }
-    if (section.backgroundColor && section.backgroundColor !== 'transparent') {
+    if (section.backgroundColor && section.backgroundColor !== "transparent") {
       styles.backgroundColor = section.backgroundColor;
     }
     if (section.textColor) {
@@ -400,12 +400,12 @@ const RenderLocationSection: React.FC<{section: LocationSection}> = ({ section }
               ></div>
             )}
             <div className="relative z-10 max-w-[98%] mx-auto px-0.5">
-              {section.type === 'textWithImage' && <RenderTextWithImageSection section={section} />}
-              {section.type === 'iconGrid' && <RenderIconGridSection section={section} />}
-              {section.type === 'teamShowcase' && <RenderTeamShowcaseSection section={section} />}
-              {section.type === 'callToAction' && <RenderCallToActionSection section={section} />}
-              {section.type === 'fullWidthText' && <RenderFullWidthTextSection section={section} />}
-              {section.type === 'location' && <RenderLocationSection section={section} />}
+              {section.type === "textWithImage" && <RenderTextWithImageSection section={section} />}
+              {section.type === "iconGrid" && <RenderIconGridSection section={section} />}
+              {section.type === "teamShowcase" && <RenderTeamShowcaseSection section={section} />}
+              {section.type === "callToAction" && <RenderCallToActionSection section={section} />}
+              {section.type === "fullWidthText" && <RenderFullWidthTextSection section={section} />}
+              {section.type === "location" && <RenderLocationSection section={section} />}
             </div>
           </section>
         ))}

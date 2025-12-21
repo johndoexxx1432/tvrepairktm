@@ -2,9 +2,9 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { FAQItem } from '../../../types';
-import Modal from '../../../components/Modal';
-import { useAdmin } from '../../../contexts/AdminContext';
+import { FAQItem } from "../../../types";
+import Modal from "../../../components/Modal";
+import { useAdmin } from "@/contexts/AdminContext";
 
 interface AdminFAQFormModalProps {
     isOpen: boolean;
@@ -13,10 +13,10 @@ interface AdminFAQFormModalProps {
     onSubmitSuccess: () => void;
 }
 
-const initialFAQFormData: Omit<FAQItem, 'id'> = {
-  question: '',
-  answer: '',
-  category: '',
+const initialFAQFormData: Omit<FAQItem, "id"> = {
+  question: "",
+  answer: "",
+  category: "",
   order: 0,
 };
 
@@ -28,7 +28,7 @@ const scrollableFormContainerStyle = "max-h-[70vh] md:max-h-[80vh] overflow-y-au
 
 const AdminFAQFormModal: React.FC<AdminFAQFormModalProps> = ({ isOpen, onClose, editingFAQ, onSubmitSuccess }) => {
     const { addFAQItemAsAdmin, updateFAQItemAsAdmin } = useAdmin();
-    const [formData, setFormData] = useState<Omit<FAQItem, 'id'>>(initialFAQFormData);
+    const [formData, setFormData] = useState<Omit<FAQItem, "id">>(initialFAQFormData);
     const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
@@ -36,7 +36,7 @@ const AdminFAQFormModal: React.FC<AdminFAQFormModalProps> = ({ isOpen, onClose, 
             setFormData({
                 question: editingFAQ.question,
                 answer: editingFAQ.answer,
-                category: editingFAQ.category || '',
+                category: editingFAQ.category || "",
                 order: editingFAQ.order,
             });
         } else {
@@ -46,7 +46,7 @@ const AdminFAQFormModal: React.FC<AdminFAQFormModalProps> = ({ isOpen, onClose, 
 
     const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value, type } = e.target;
-        setFormData(prev => ({ ...prev, [name]: type === 'number' ? parseInt(value) : value }));
+        setFormData(prev => ({ ...prev, [name]: type === "number" ? parseInt(value) : value }));
     };
 
     const handleSubmit = async (e: FormEvent) => {
@@ -84,7 +84,7 @@ const AdminFAQFormModal: React.FC<AdminFAQFormModalProps> = ({ isOpen, onClose, 
                     <input type="number" id="faq-order" name="order" value={formData.order} onChange={handleChange} required className={inputStyle}/>
                 </div>
                 <button type="submit" className={`${buttonStyle} w-full mt-2`} disabled={isLoading}>
-                    {isLoading ? 'Saving...' : (editingFAQ ? 'Save Changes' : 'Add FAQ')}
+                    {isLoading ? "Saving..." : (editingFAQ ? "Save Changes" : "Add FAQ")}
                 </button>
             </form>
         </Modal>

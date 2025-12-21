@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
 
-import { useData } from '../contexts/DataContext';
-import LoadingSpinner from '../components/LoadingSpinner';
-import ProductCard from '../components/ProductCard';
+import { useData } from "@/contexts/DataContext";
+import LoadingSpinner from "../components/LoadingSpinner";
+import ProductCard from "../components/ProductCard";
 
 const ProductsPage: React.FC = () => {
   const { products, isLoading } = useData();

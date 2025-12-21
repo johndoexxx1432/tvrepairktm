@@ -2,8 +2,8 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { useContent } from '../contexts/ContentContext';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { useContent } from "@/contexts/ContentContext";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 const WarrantyInfoPage: React.FC = () => {
   const { warrantyInfoContent, isLoading } = useContent();

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
+import React, { useEffect, useState, useCallback, useContext, createContext, useMemo } from "react";
 
 import { CheckCircleIcon, DocumentTextIcon, WrenchScrewdriverIcon, SparklesIcon, EnvelopeIcon, BriefcaseIcon, MagnifyingGlassIcon, BookOpenIcon, StarIcon, QuestionMarkCircleIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
 import { Link } from 'react-router-dom';
@@ -8,6 +8,9 @@ import TestimonialsSection from '../components/TestimonialsSection';
 import StorySlider from '../components/StorySlider';
 import { RepairStatus, RepairRequest, BlogPost, PostStatus } from '../types';
 import { HISTORICAL_REPAIR_COUNT } from '../constants';
+import { useData } from "@/contexts/DataContext";
+
+const { blogPosts, heroSlides, reviews } = useData();
 
 const StatCard: React.FC<{ icon: JSX.Element; value: number; label: string }> = ({ icon, value, label }) => (
   <div className="bg-white p-3 rounded-lg shadow-md flex items-center space-x-3 transition-transform duration-300 hover:scale-105">

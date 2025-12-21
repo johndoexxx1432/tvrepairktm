@@ -1,12 +1,13 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
+import React, { useEffect, useState, useCallback, useContext, createContext, useMemo } from "react";
 
-import { Link } from 'react-router-dom';
-import { useAdmin } from '../../contexts/AdminContext';
-import { RepairRequest } from '../../types';
-import { REPAIR_STATUS_OPTIONS } from '../../constants';
-import AdminRepairFormModal from './components/AdminRepairFormModal';
-import AdminRepairViewModal from './components/AdminRepairViewModal';
-import Pagination from '../../components/Pagination';
+import { Link } from "react-router-dom";
+import { useAdmin } from "@/contexts/AdminContext";
+import { RepairRequest } from "../../types";
+import { REPAIR_STATUS_OPTIONS } from "../../constants";
+import AdminRepairFormModal from "./components/AdminRepairFormModal";
+import AdminRepairViewModal from "./components/AdminRepairViewModal";
+import Pagination from "../../components/Pagination";
+import { useData } from "@/contexts/DataContext";
 
 const AdminRepairs: React.FC = () => {
   const { 
@@ -18,8 +19,8 @@ const AdminRepairs: React.FC = () => {
   const [editingRequest, setEditingRequest] = useState<RepairRequest | null>(null);
   const [viewingRequest, setViewingRequest] = useState<RepairRequest | null>(null);
 
-  const [filters, setFilters] = useState({ query: '', status: '' });
-  const [sortConfig, setSortConfig] = useState<{ key: keyof RepairRequest; direction: 'asc' | 'desc' }>({ key: 'submissionDate', direction: 'desc' });
+  const [filters, setFilters] = useState({ query: "", status: "" });
+  const [sortConfig, setSortConfig] = useState<{ key: keyof RepairRequest; direction: "asc" | "desc" }>({ key: "submissionDate", direction: "desc" });
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -33,8 +34,8 @@ const AdminRepairs: React.FC = () => {
       const queryMatch = filters.query ? 
         req.id.includes(filters.query) ||
         req.userName.toLowerCase().includes(filters.query.toLowerCase()) || 
-        (req.contactNumber || '').toLowerCase().includes(filters.query.toLowerCase()) ||
-        (req.model || '').toLowerCase().includes(filters.query.toLowerCase()) : 
+        (req.contactNumber || "").toLowerCase().includes(filters.query.toLowerCase()) ||
+        (req.model || "").toLowerCase().includes(filters.query.toLowerCase()) : 
         true;
       const statusMatch = filters.status ? req.status === filters.status : true;
       return queryMatch && statusMatch;
@@ -43,8 +44,8 @@ const AdminRepairs: React.FC = () => {
 
   const sortedData = useMemo(() => {
     return [...filteredData].sort((a, b) => {
-      if (a[sortConfig.key] < b[sortConfig.key]) return sortConfig.direction === 'asc' ? -1 : 1;
-      if (a[sortConfig.key] > b[sortConfig.key]) return sortConfig.direction === 'asc' ? 1 : -1;
+      if (a[sortConfig.key] < b[sortConfig.key]) return sortConfig.direction === "asc" ? -1 : 1;
+      if (a[sortConfig.key] > b[sortConfig.key]) return sortConfig.direction === "asc" ? 1 : -1;
       return 0;
     });
   }, [filteredData, sortConfig]);
@@ -57,9 +58,9 @@ const AdminRepairs: React.FC = () => {
   const totalPages = Math.ceil(sortedData.length / itemsPerPage);
 
   const requestSort = (key: keyof RepairRequest) => {
-    let direction: 'asc' | 'desc' = 'asc';
-    if (sortConfig.key === key && sortConfig.direction === 'asc') {
-      direction = 'desc';
+    let direction: "asc" | "desc" = "asc";
+    if (sortConfig.key === key && sortConfig.direction === "asc") {
+      direction = "desc";
     }
     setSortConfig({ key, direction });
   };
@@ -75,7 +76,7 @@ const AdminRepairs: React.FC = () => {
   }
 
   const handleDelete = async (id: string) => {
-    if (window.confirm('Are you sure you want to delete this repair request?')) {
+    if (window.confirm("Are you sure you want to delete this repair request?")) {
       await adminDeleteRepairRequestInContext(id);
     }
   };
@@ -99,10 +100,10 @@ const AdminRepairs: React.FC = () => {
         <table className="min-w-full bg-white divide-y divide-gray-200 text-sm">
           <thead className="bg-gray-50">
             <tr>
-              <th onClick={() => requestSort('userName')} className="px-4 py-2 text-left cursor-pointer">Customer</th>
-              <th onClick={() => requestSort('brand')} className="px-4 py-2 text-left cursor-pointer">TV Brand</th>
-              <th onClick={() => requestSort('status')} className="px-4 py-2 text-left cursor-pointer">Status</th>
-              <th onClick={() => requestSort('submissionDate')} className="px-4 py-2 text-left cursor-pointer">Submitted</th>
+              <th onClick={() => requestSort("userName")} className="px-4 py-2 text-left cursor-pointer">Customer</th>
+              <th onClick={() => requestSort("brand")} className="px-4 py-2 text-left cursor-pointer">TV Brand</th>
+              <th onClick={() => requestSort("status")} className="px-4 py-2 text-left cursor-pointer">Status</th>
+              <th onClick={() => requestSort("submissionDate")} className="px-4 py-2 text-left cursor-pointer">Submitted</th>
               <th className="px-4 py-2 text-left">Actions</th>
             </tr>
           </thead>

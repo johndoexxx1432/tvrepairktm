@@ -2,13 +2,13 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { Link } from 'react-router-dom';
-import { useToast } from '../contexts/ToastContext';
-import { useContent } from '../contexts/ContentContext';
-import { useData } from '../contexts/DataContext';
-import { useAuth } from '../contexts/AuthContext';
-import LoadingSpinner from '../components/LoadingSpinner';
-import { GUEST_USER_ID } from '../constants';
+import { Link } from "react-router-dom";
+import { useToast } from "@/contexts/ToastContext";
+import { useContent } from "@/contexts/ContentContext";
+import { useData } from "@/contexts/DataContext";
+import { useAuth } from "@/contexts/AuthContext";
+import LoadingSpinner from "../components/LoadingSpinner";
+import { GUEST_USER_ID } from "../constants";
 
 // Expected contact content structure
 interface ExpectedContactContent {
@@ -48,20 +48,20 @@ interface ExpectedContactContent {
   const { currentUser } = useAuth();
 
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-   console.log('🔍 ContactPage: Original contactContent:', contactContent); // Debug
+   console.log("🔍 ContactPage: Original contactContent:", contactContent); // Debug
     if (currentUser) {
       setFormData(prev => ({
         ...prev,
-        name: currentUser.name || '',
-        email: currentUser.email || '',
+        name: currentUser.name || "",
+        email: currentUser.email || "",
       }));
     }
   }, [currentUser]);
@@ -72,28 +72,28 @@ interface ExpectedContactContent {
   const adaptedContactContent = contactContent?.contactInfo ? contactContent : {
     ...contactContent,
     contactInfo: {
-      address: contactContent?.body || 'New Road, Kathmandu, Nepal',
-      phones: ['+977-980-000-0000'],
-      email: 'info@tvrepairkathmandu.com',
-      hours: 'Sun-Sat: 9AM-6PM, Everyday: Open'
+      address: contactContent?.body || "New Road, Kathmandu, Nepal",
+      phones: ["+977-980-000-0000"],
+      email: "info@tvrepairkathmandu.com",
+      hours: "Sun-Sat: 9AM-6PM, Everyday: Open"
     },
     header: {
-      title: contactContent?.title || 'Contact Us',
-      subtitle: 'Get in touch with our TV repair experts in Kathmandu'
+      title: contactContent?.title || "Contact Us",
+      subtitle: "Get in touch with our TV repair experts in Kathmandu"
     },
     locationInfo: {
-      mapEmbedUrl: '',  // Empty for now
-      mapPlaceholderText: 'Map will be available soon',
-      accessibilityInfo: 'Our shop is located on the ground floor with easy access.'
+      mapEmbedUrl: "",  // Empty for now
+      mapPlaceholderText: "Map will be available soon",
+      accessibilityInfo: "Our shop is located on the ground floor with easy access."
     },
     formSection: {
-      title: 'Send Us a Message'
+      title: "Send Us a Message"
     },
     detailsSection: {
-      title: 'Contact Information'
+      title: "Contact Information"
     },
-    headerBackgroundImageUrl: '',
-    headerBackgroundVideoUrl: ''
+    headerBackgroundImageUrl: "",
+    headerBackgroundVideoUrl: ""
   };
 
   // 🔥 USE ADAPTED DATA FOR DESTRUCTURING
@@ -109,8 +109,8 @@ interface ExpectedContactContent {
  
  // Debug logging
   useEffect(() => {
-    console.log('🔍 ContactPage: Adapted contactContent:', adaptedContactContent);
-    console.log('🔍 ContactPage: contactInfo:', contactInfo);
+    console.log("🔍 ContactPage: Adapted contactContent:", adaptedContactContent);
+    console.log("🔍 ContactPage: contactInfo:", contactInfo);
   }, [contactContent]);
 
 
@@ -123,8 +123,8 @@ interface ExpectedContactContent {
     setIsSubmitting(true);
 
     const success = await submitReview({
-      targetId: 'contact-form-submission',
-      targetType: 'general',
+      targetId: "contact-form-submission",
+      targetType: "general",
       subject: `Contact Form: ${formData.subject}`,
       userId: currentUser?.id || GUEST_USER_ID,
       authorName: formData.name,
@@ -134,11 +134,11 @@ interface ExpectedContactContent {
     });
 
     if (success) {
-      addToast('Your message has been sent! We will get back to you soon.', 'success');
+      addToast("Your message has been sent! We will get back to you soon.", "success");
       if (!currentUser) {
-        setFormData({ name: '', email: '', subject: '', message: '' });
+        setFormData({ name: "", email: "", subject: "", message: "" });
       } else {
-        setFormData(prev => ({ ...prev, subject: '', message: '' }));
+        setFormData(prev => ({ ...prev, subject: "", message: "" }));
       }
     }
     setIsSubmitting(false);
@@ -156,7 +156,7 @@ interface ExpectedContactContent {
 
   const headerStyle: React.CSSProperties = headerBackgroundImageUrl
     ? { backgroundImage: `url(${headerBackgroundImageUrl})` }
-    : { backgroundColor: '#2c3e50' };
+    : { backgroundColor: "#2c3e50" };
 
   const sectionBgStyle = (url?: string): React.CSSProperties => url ? { backgroundImage: `url(${url})` } : {};
 
@@ -197,7 +197,7 @@ interface ExpectedContactContent {
         <div className="grid md:grid-cols-2 gap-4 xs:gap-6 sm:gap-8">
           {/* Contact Form */}
           <section
-            className={`my-7 px-0.5 py-0.5 rounded-lg shadow-lg section-with-custom-bg ${formSection?.backgroundImageUrl ? '' : 'bg-white'}`}
+            className={`my-7 px-0.5 py-0.5 rounded-lg shadow-lg section-with-custom-bg ${formSection?.backgroundImageUrl ? "" : "bg-white"}`}
             style={sectionBgStyle(formSection?.backgroundImageUrl)}
           >
             {formSection?.backgroundImageUrl && (
@@ -283,11 +283,11 @@ interface ExpectedContactContent {
                   disabled={isSubmitting}
                   className={`w-full font-semibold py-1.5 px-3 rounded-md shadow-sm transition duration-300 transform hover:scale-105 disabled:opacity-60 ${
                     formSection?.backgroundImageUrl
-                      ? 'bg-yellow-400 hover:bg-yellow-500 text-gray-800'
-                      : 'bg-blue-600 hover:bg-blue-700 text-white'
+                      ? "bg-yellow-400 hover:bg-yellow-500 text-gray-800"
+                      : "bg-blue-600 hover:bg-blue-700 text-white"
                   } text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)]`}
                 >
-                  {isSubmitting ? 'Sending...' : 'Send Message'}
+                  {isSubmitting ? "Sending..." : "Send Message"}
                 </button>
               </form>
             </div>
@@ -295,14 +295,14 @@ interface ExpectedContactContent {
 
           {/* Contact Information & Map */}
           <section
-            className={`my-7 px-0.5 py-0.5 rounded-lg shadow-lg section-with-custom-bg ${detailsSection?.backgroundImageUrl ? '' : 'bg-white'}`}
+            className={`my-7 px-0.5 py-0.5 rounded-lg shadow-lg section-with-custom-bg ${detailsSection?.backgroundImageUrl ? "" : "bg-white"}`}
             style={sectionBgStyle(detailsSection?.backgroundImageUrl)}
           >
             {detailsSection?.backgroundImageUrl && (
               <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/30 rounded-lg z-0"></div>
             )}
             <div className="relative z-10 px-0.5 py-0.5">
-              <div className={`${detailsSection?.backgroundImageUrl ? 'bg-white/10 backdrop-blur-sm px-0.5 py-0.5 rounded-md' : ''}`}>
+              <div className={`${detailsSection?.backgroundImageUrl ? "bg-white/10 backdrop-blur-sm px-0.5 py-0.5 rounded-md" : ""}`}>
                 <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold text-gray-800 mb-0.5 mt-0.5">
                   {detailsSection?.title || "Contact Information"}
                 </h2>
@@ -335,7 +335,7 @@ interface ExpectedContactContent {
                     <span className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-600">
                       {contactInfo?.phones?.map((phone, index) => (
                         <a key={index} href={`tel:${phone}`} className="hover:text-blue-500">
-                          {phone}{index < (contactInfo?.phones?.length || 0) - 1 ? ', ' : ''}
+                          {phone}{index < (contactInfo?.phones?.length || 0) - 1 ? ", " : ""}
                         </a>
                       ))}
                     </span>
@@ -374,7 +374,7 @@ interface ExpectedContactContent {
                 </div>
               </div>
 
-              <div className={`${detailsSection?.backgroundImageUrl ? 'bg-white/10 backdrop-blur-sm px-0.5 py-0.5 rounded-md mt-0.5' : 'mt-0.5'}`}>
+              <div className={`${detailsSection?.backgroundImageUrl ? "bg-white/10 backdrop-blur-sm px-0.5 py-0.5 rounded-md mt-0.5" : "mt-0.5"}`}>
                 <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold text-gray-800 mb-0.5 mt-0.5">
                   Our Location
                 </h2>
@@ -382,7 +382,7 @@ interface ExpectedContactContent {
                   <iframe
                     src={locationInfo.mapEmbedUrl}
                     width="100%"
-                    style={{ border: 0, borderRadius: '0.375rem' }}
+                    style={{ border: 0, borderRadius: "0.375rem" }}
                     allowFullScreen={false}
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
@@ -392,7 +392,7 @@ interface ExpectedContactContent {
                 ) : (
                   <div className="w-full h-48 xs:h-[clamp(12rem,20vw,14rem)] sm:h-[clamp(14rem,20vw,16rem)] bg-gray-200 rounded-lg flex items-center justify-center">
                     <p className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-500">
-                      {locationInfo?.mapPlaceholderText || 'Map unavailable'}
+                      {locationInfo?.mapPlaceholderText || "Map unavailable"}
                     </p>
                   </div>
                 )}

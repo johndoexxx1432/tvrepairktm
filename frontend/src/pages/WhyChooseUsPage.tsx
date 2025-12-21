@@ -1,11 +1,11 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
 
-import { Link } from 'react-router-dom';
-import { useContent } from '../contexts/ContentContext';
-import LoadingSpinner from '../components/LoadingSpinner';
-import { BenefitItemDetail } from '../types';
-import BenefitHeaderSlider from '../components/BenefitHeaderSlider'; 
+import { Link } from "react-router-dom";
+import { useContent } from "@/contexts/ContentContext";
+import LoadingSpinner from "../components/LoadingSpinner";
+import { BenefitItemDetail } from "../types";
+import BenefitHeaderSlider from "../components/BenefitHeaderSlider"; 
 
 const BenefitIconMap: React.FC<{icon: string, className?:string}> = ({icon, className="h-7 w-7 text-blue-600"}) => {
     const svgIcons: Record<string, JSX.Element> = {

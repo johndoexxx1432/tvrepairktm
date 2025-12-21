@@ -1,11 +1,11 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
-import { useAuth } from '../contexts/AuthContext';
-import { ReviewTarget } from '../types';
-import StarRating from './StarRating';
-import { GUEST_USER_ID } from '../constants';
-import { useToast } from '../contexts/ToastContext';
-import Modal from './Modal';
+import { useAuth } from "@/contexts/AuthContext";
+import { ReviewTarget } from "../types";
+import StarRating from "./StarRating";
+import { GUEST_USER_ID } from "../constants";
+import { useToast } from "@/contexts/ToastContext";
+import Modal from "./Modal";
 
 interface ReviewFormProps {
   targetId: string;
@@ -20,7 +20,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ targetId, targetType, onSubmitS
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGuestModalOpen, setIsGuestModalOpen] = useState(false);
   const [pendingRating, setPendingRating] = useState<number | null>(null);
-  const [guestInfo, setGuestInfo] = useState({ name: '', email: '' });
+  const [guestInfo, setGuestInfo] = useState({ name: "", email: "" });
 
   const submitRating = async (ratingToSubmit: number, guestName?: string, guestEmail?: string) => {
     setIsSubmitting(true);
@@ -28,15 +28,15 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ targetId, targetType, onSubmitS
       targetId,
       targetType,
       userId: currentUser?.id || GUEST_USER_ID,
-      authorName: currentUser?.name || guestName || 'Anonymous',
+      authorName: currentUser?.name || guestName || "Anonymous",
       authorEmail: currentUser?.email || guestEmail,
       rating: ratingToSubmit,
-      comment: '', // Star-only reviews have no comment
+      comment: "", // Star-only reviews have no comment
     };
     const success = await submitReview(reviewData);
     if (success) {
       onSubmitSuccess();
-      addToast('Thank you for your rating!', 'success');
+      addToast("Thank you for your rating!", "success");
     }
     setIsSubmitting(false);
   };
@@ -57,10 +57,10 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ targetId, targetType, onSubmitS
     if (pendingRating && guestInfo.name && guestInfo.email) {
       submitRating(pendingRating, guestInfo.name, guestInfo.email);
       setIsGuestModalOpen(false);
-      setGuestInfo({ name: '', email: '' });
+      setGuestInfo({ name: "", email: "" });
       setPendingRating(null);
     } else {
-      addToast('Please enter your name and email.', 'warning');
+      addToast("Please enter your name and email.", "warning");
     }
   };
 
@@ -96,7 +96,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ targetId, targetType, onSubmitS
                 <input type="email" value={guestInfo.email} onChange={e => setGuestInfo({...guestInfo, email: e.target.value})} required className="w-full p-2 border rounded-md mt-1"/>
             </div>
             <button type="submit" disabled={isSubmitting} className="w-full bg-indigo-600 text-white p-2 rounded-md hover:bg-indigo-700 disabled:opacity-50">
-                {isSubmitting ? 'Submitting...' : 'Submit Rating'}
+                {isSubmitting ? "Submitting..." : "Submit Rating"}
             </button>
         </form>
       </Modal>

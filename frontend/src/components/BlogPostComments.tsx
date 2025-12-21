@@ -2,11 +2,11 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { useData } from '../contexts/DataContext';
-import { useAuth } from '../contexts/AuthContext'; 
-import LoadingSpinner from './LoadingSpinner';
-import { GUEST_USER_ID } from '../constants';
-import { useToast } from '../contexts/ToastContext';
+import { useData } from "@/contexts/DataContext";
+import { useAuth } from "@/contexts/AuthContext"; 
+import LoadingSpinner from "./LoadingSpinner";
+import { GUEST_USER_ID } from "../constants";
+import { useToast } from "@/contexts/ToastContext";
 
 interface BlogPostCommentsProps {
     postId: string;
@@ -22,9 +22,9 @@ const BlogPostComments: React.FC<BlogPostCommentsProps> = ({ postId }) => {
     const { addToast } = useToast();
 
     const [commentFormData, setCommentFormData] = useState({
-        authorName: '',
-        authorEmailOrPhone: '',
-        content: ''
+        authorName: "",
+        authorEmailOrPhone: "",
+        content: ""
     });
     const [isSubmittingComment, setIsSubmittingComment] = useState(false);
 
@@ -39,10 +39,10 @@ const BlogPostComments: React.FC<BlogPostCommentsProps> = ({ postId }) => {
             setCommentFormData(prev => ({
                 ...prev,
                 authorName: currentUser.name || currentUser.username,
-                authorEmailOrPhone: currentUser.email || currentUser.contactNumber || '',
+                authorEmailOrPhone: currentUser.email || currentUser.contactNumber || "",
             }));
         } else {
-            setCommentFormData({ authorName: '', authorEmailOrPhone: '', content: '' });
+            setCommentFormData({ authorName: "", authorEmailOrPhone: "", content: "" });
         }
     }, [currentUser]);
 
@@ -86,10 +86,10 @@ const BlogPostComments: React.FC<BlogPostCommentsProps> = ({ postId }) => {
         setIsSubmittingComment(false);
 
         if (result) {
-            addToast('Comment posted successfully!', 'success');
-            setCommentFormData(prev => ({ ...prev, content: '' })); 
+            addToast("Comment posted successfully!", "success");
+            setCommentFormData(prev => ({ ...prev, content: "" })); 
             if(!currentUser) { 
-                setCommentFormData({ authorName: '', authorEmailOrPhone: '', content: '' });
+                setCommentFormData({ authorName: "", authorEmailOrPhone: "", content: "" });
             }
         } 
     };
@@ -118,7 +118,7 @@ const BlogPostComments: React.FC<BlogPostCommentsProps> = ({ postId }) => {
                     </div>
                     <div>
                         <label htmlFor="authorEmailOrPhone" className="block text-sm font-medium text-gray-700">
-                            {currentUser ? 'Your Contact (Optional, from profile)' : 'Email or Phone * (Not publicly displayed)'}
+                            {currentUser ? "Your Contact (Optional, from profile)" : "Email or Phone * (Not publicly displayed)"}
                         </label>
                         <input 
                             type="text" 
@@ -127,7 +127,7 @@ const BlogPostComments: React.FC<BlogPostCommentsProps> = ({ postId }) => {
                             value={commentFormData.authorEmailOrPhone} 
                             onChange={handleCommentFormChange} 
                             required={!currentUser}
-                            placeholder={currentUser ? (currentUser.email || currentUser.contactNumber || 'Not set in profile') : "Your Email or Phone"}
+                            placeholder={currentUser ? (currentUser.email || currentUser.contactNumber || "Not set in profile") : "Your Email or Phone"}
                             className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" />
                         {!currentUser && <p className="text-xs text-gray-500 mt-1">Required for guest comments. Used for verification only.</p>}
                     </div>
@@ -146,7 +146,7 @@ const BlogPostComments: React.FC<BlogPostCommentsProps> = ({ postId }) => {
                         type="submit" 
                         disabled={isSubmittingComment}
                         className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm transition duration-150 ease-in-out disabled:opacity-60">
-                        {isSubmittingComment ? 'Submitting...' : 'Post Comment'}
+                        {isSubmittingComment ? "Submitting..." : "Post Comment"}
                     </button>
                 </div>
             </form>

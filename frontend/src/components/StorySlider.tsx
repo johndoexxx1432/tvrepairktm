@@ -1,8 +1,8 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
+import React, { useEffect, useState, useCallback, useContext, createContext, useMemo, useRef } from "react";
 
 
-import { Link } from 'react-router-dom';
-import { useData } from '../contexts/DataContext';
+import { Link } from "react-router-dom";
+import { useData } from "@/contexts/DataContext";
 
 // Helper to get YouTube thumbnail
 const getYouTubeThumbnail = (url: string): string | null => {
@@ -21,7 +21,7 @@ const VideoIcon = () => (
 
 interface Story {
     id: string;
-    type: 'product' | 'repair' | 'blog' | 'tip' | 'faq' | 'service';
+    type: "product" | "repair" | "blog" | "tip" | "faq" | "service";
     title: string;
     thumbnailUrl: string;
     link: string;
@@ -35,7 +35,14 @@ interface Story {
 
 
 const StorySlider: React.FC = () => {
-    const { blogPosts, products, repairRequests, faqItems, servicesContent } = useData();
+   const {
+  blogPosts = [],
+  products = [],
+  repairRequests = [],
+  faqItems = [],
+  servicesContent = []
+} = useData();
+
     const scrollContainerRef = useRef<HTMLDivElement>(null);
 
     const stories = useMemo(() => {
@@ -48,7 +55,7 @@ const StorySlider: React.FC = () => {
             .forEach(p => {
                 datedStories.push({
                     id: `prod-${p.id}`,
-                    type: 'product',
+                    type: "product",
                     title: p.name,
                     thumbnailUrl: p.imageUrls?.[0] || `https://picsum.photos/seed/prod-${p.id}/300/400`,
                     link: `/products/${p.id}`,
@@ -63,7 +70,7 @@ const StorySlider: React.FC = () => {
             .forEach(r => {
                 datedStories.push({
                     id: `repair-${r.id}`,
-                    type: 'repair',
+                    type: "repair",
                     title: `${r.brand} ${r.tvType} Repair`,
                     thumbnailUrl: r.issueImageUrls?.[0] || `https://picsum.photos/seed/repair-${r.id}/300/400`,
                     link: `/track/${r.id}`,
@@ -74,7 +81,7 @@ const StorySlider: React.FC = () => {
 
         // 3. Blog Posts & Tips
         blogPosts
-            .filter(p => p.status === 'Published')
+            .filter(p => p.status === "Published")
             .forEach(p => {
                 const isVideo = !!p.videoUrl;
                 const thumbnail = isVideo
@@ -83,7 +90,7 @@ const StorySlider: React.FC = () => {
                 
                 datedStories.push({
                     id: `blog-${p.id}`,
-                    type: p.category === 'TV Care Tip' ? 'tip' : 'blog',
+                    type: p.category === "TV Care Tip" ? "tip" : "blog",
                     title: p.title,
                     thumbnailUrl: thumbnail,
                     link: `/blog/${p.id}`,
@@ -100,10 +107,10 @@ const StorySlider: React.FC = () => {
                 .forEach(f => {
                     undatedStories.push({
                         id: `faq-${f.id}`,
-                        type: 'faq',
+                        type: "faq",
                         title: f.question,
                         thumbnailUrl: `https://picsum.photos/seed/faq-${f.id}/300/400`,
-                        link: '/faq',
+                        link: "/faq",
                     });
                 });
         }
@@ -116,10 +123,10 @@ const StorySlider: React.FC = () => {
                 .forEach(s => {
                     undatedStories.push({
                         id: `service-${s.id}`,
-                        type: 'service',
+                        type: "service",
                         title: s.title,
                         thumbnailUrl: `https://picsum.photos/seed/service-${s.id}/300/400`,
-                        link: '/services',
+                        link: "/services",
                     });
                 });
         }
@@ -130,12 +137,12 @@ const StorySlider: React.FC = () => {
 
     }, [blogPosts, products, repairRequests, faqItems, servicesContent]);
 
-    const scroll = (direction: 'left' | 'right') => {
+    const scroll = (direction: "left" | "right") => {
         if (scrollContainerRef.current) {
             const scrollAmount = scrollContainerRef.current.clientWidth * 0.8;
             scrollContainerRef.current.scrollBy({
-                left: direction === 'left' ? -scrollAmount : scrollAmount,
-                behavior: 'smooth',
+                left: direction === "left" ? -scrollAmount : scrollAmount,
+                behavior: "smooth",
             });
         }
     };
@@ -144,13 +151,13 @@ const StorySlider: React.FC = () => {
         return null;
     }
 
-    const typeInfo: Record<Story['type'], { label: string, color: string }> = {
-        product: { label: 'Product', color: 'bg-blue-500' },
-        repair: { label: 'Repair', color: 'bg-yellow-600' },
-        blog: { label: 'Blog', color: 'bg-green-500' },
-        tip: { label: 'Tip', color: 'bg-cyan-500' },
-        faq: { label: 'FAQ', color: 'bg-purple-500' },
-        service: { label: 'Service', color: 'bg-indigo-500' }
+    const typeInfo: Record<Story["type"], { label: string, color: string }> = {
+        product: { label: "Product", color: "bg-blue-500" },
+        repair: { label: "Repair", color: "bg-yellow-600" },
+        blog: { label: "Blog", color: "bg-green-500" },
+        tip: { label: "Tip", color: "bg-cyan-500" },
+        faq: { label: "FAQ", color: "bg-purple-500" },
+        service: { label: "Service", color: "bg-indigo-500" }
     };
 
     return (
@@ -181,10 +188,10 @@ const StorySlider: React.FC = () => {
                                     <p className="text-white text-sm font-semibold leading-tight drop-shadow-md line-clamp-3">
                                         {story.title}
                                     </p>
-                                    {story.type === 'product' && story.metadata?.price && (
+                                    {story.type === "product" && story.metadata?.price && (
                                         <p className="text-yellow-300 text-xs font-bold mt-1 text-right">Rs. {story.metadata.price.toLocaleString()}</p>
                                     )}
-                                    {story.type === 'repair' && story.metadata?.status && (
+                                    {story.type === "repair" && story.metadata?.status && (
                                         <p className="text-cyan-300 text-[10px] font-semibold mt-1 text-right truncate">{story.metadata.status}</p>
                                     )}
                                 </div>
@@ -192,10 +199,10 @@ const StorySlider: React.FC = () => {
                         ))}
                     </div>
                     {/* Scroll Buttons */}
-                    <button onClick={() => scroll('left')} className="absolute top-1/2 left-2 transform -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 shadow-md flex opacity-75 md:opacity-0 group-hover:opacity-100 transition-opacity z-10" aria-label="Scroll left">
+                    <button onClick={() => scroll("left")} className="absolute top-1/2 left-2 transform -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 shadow-md flex opacity-75 md:opacity-0 group-hover:opacity-100 transition-opacity z-10" aria-label="Scroll left">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
                     </button>
-                    <button onClick={() => scroll('right')} className="absolute top-1/2 right-2 transform -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 shadow-md flex opacity-75 md:opacity-0 group-hover:opacity-100 transition-opacity z-10" aria-label="Scroll right">
+                    <button onClick={() => scroll("right")} className="absolute top-1/2 right-2 transform -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 shadow-md flex opacity-75 md:opacity-0 group-hover:opacity-100 transition-opacity z-10" aria-label="Scroll right">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
                     </button>
                 </div>

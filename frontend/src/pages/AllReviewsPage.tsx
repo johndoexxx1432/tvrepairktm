@@ -1,10 +1,10 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
+import React, { useEffect, useState, useCallback, useContext, createContext, useMemo } from "react";
 
 
-import { useData } from '../contexts/DataContext';
-import LoadingSpinner from '../components/LoadingSpinner';
-import StarRating from '../components/StarRating';
-import { Review } from '../types';
+import { useData } from "@/contexts/DataContext";
+import LoadingSpinner from "../components/LoadingSpinner";
+import StarRating from "../components/StarRating";
+import { Review } from "../types";
 
 const ReviewCard: React.FC<{ review: Review }> = ({ review }) => {
     const getSubjectText = () => {

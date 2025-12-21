@@ -3,6 +3,8 @@ import { fileURLToPath } from "url";
 import { dirname } from "path";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
+
+
 import express, { Request, Response, NextFunction } from "express";
 import helmet from "helmet";
 import cors from "cors";
@@ -140,7 +142,10 @@ app.use(errorMiddleware);
 // 📦 STATIC FILES (PRODUCTION)
 // -------------------------------------
 if (process.env.NODE_ENV === "production") {
-  const frontendBuildPath = path.join(__dirname, "../../frontend/dist");
+  const frontendBuildPath = path.resolve(
+    "/var/www/rucg.xyz/project/frontend/dist"
+  );
+
 
   app.use(express.static(frontendBuildPath));
 

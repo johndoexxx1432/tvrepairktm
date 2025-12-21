@@ -1,11 +1,11 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
-import { useAuth } from '../../contexts/AuthContext';
-import { useAdmin } from '../../contexts/AdminContext';
-import { User } from '../../types';
-import AdminUserFormModal from './components/AdminUserFormModal';
-import { ADMIN_EMAIL } from '../../constants';
-import { useToast } from '../../contexts/ToastContext';
+import { useAuth } from "@/contexts/AuthContext";
+import { useAdmin } from "@/contexts/AdminContext";
+import { User } from "../../types";
+import AdminUserFormModal from "./components/AdminUserFormModal";
+import { ADMIN_EMAIL } from "../../constants";
+import { useToast } from "@/contexts/ToastContext";
 
 // Common Styles
 const buttonStyle = "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm disabled:opacity-50 transition-colors";

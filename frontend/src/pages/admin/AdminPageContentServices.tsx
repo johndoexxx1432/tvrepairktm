@@ -2,13 +2,13 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { useAdmin } from '../../contexts/AdminContext';
-import { ServicesPageContent, PageHeader, ServiceItemDetail, BrandItem } from '../../types';
-import Modal from '../../components/Modal';
-import { uploadToCloudinary } from '../../utils/cloudinaryUploader';
-import { useToast } from '../../contexts/ToastContext';
-import LoadingSpinner from '../../components/LoadingSpinner';
-//import ServiceIconMap, { serviceIconMapKeys } from '../../components/ServiceIconMap';
+import { useAdmin } from "@/contexts/AdminContext";
+import { ServicesPageContent, PageHeader, ServiceItemDetail, BrandItem } from "../../types";
+import Modal from "../../components/Modal";
+import { uploadToCloudinary } from "../../utils/cloudinaryUploader";
+import { useToast } from "@/contexts/ToastContext";
+import LoadingSpinner from "../../components/LoadingSpinner";
+//import ServiceIconMap, { serviceIconMapKeys } from "../../components/ServiceIconMap";
 
 const MAX_IMAGE_SIZE_MB = 5;
 const MAX_VIDEO_SIZE_MB = 15; 
@@ -17,7 +17,7 @@ const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024;
 const MAX_VIDEO_SIZE_BYTES = MAX_VIDEO_SIZE_MB * 1024 * 1024;
 const MAX_LOGO_SIZE_BYTES = MAX_LOGO_SIZE_MB * 1024 * 1024;
 
-type PageBackgroundType = 'image' | 'video' | 'none';
+type PageBackgroundType = "image" | "video" | "none";
 
 interface PageContentFileStates {
   bgType: PageBackgroundType;
@@ -30,15 +30,15 @@ interface PageContentFileStates {
   isUploading: boolean;
 }
 
-const initialPageHeaderForm: PageHeader = { title: '', subtitle: '' };
+const initialPageHeaderForm: PageHeader = { title: "", subtitle: "" };
 const initialPageContentFileStates: PageContentFileStates = {
-  bgType: 'none',
-  bgImageFile: null, bgImageUrlToStore: '', bgImagePreview: null,
-  bgVideoFile: null, bgVideoUrlToStore: '', bgVideoPreview: null,
+  bgType: "none",
+  bgImageFile: null, bgImageUrlToStore: "", bgImagePreview: null,
+  bgVideoFile: null, bgVideoUrlToStore: "", bgVideoPreview: null,
   isUploading: false,
 };
-const initialServiceItemForm: Omit<ServiceItemDetail, 'id'> = { iconIdentifier: '', title: '', description: '', order: 0 };
-const initialBrandItemForm: Omit<BrandItem, 'id'> = { name: '', logoUrl: '', order: 0 };
+const initialServiceItemForm: Omit<ServiceItemDetail, "id"> = { iconIdentifier: "", title: "", description: "", order: 0 };
+const initialBrandItemForm: Omit<BrandItem, "id"> = { name: "", logoUrl: "", order: 0 };
 
 // Common Styles
 const inputStyle = "mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-gray-800 disabled:bg-gray-100";
@@ -58,22 +58,22 @@ const AdminPageContentServices: React.FC = () => {
   const adaptedServicesContent = servicesContent?.serviceItems ? servicesContent : {
     ...servicesContent,
     header: {
-      title: servicesContent?.title || 'Services',
-      subtitle: servicesContent?.body || 'Explore our TV repair services in Kathmandu'
+      title: servicesContent?.title || "Services",
+      subtitle: servicesContent?.body || "Explore our TV repair services in Kathmandu"
     },
     serviceItems: [],
     supportedBrandsSection: { // 🔥 Restored supportedBrandsSection to match type
-      title: 'Supported Brands',
+      title: "Supported Brands",
       brands: []
     },
     closingCta: {
-      title: 'Ready to Fix Your TV?',
-      description: 'Contact us today for expert TV repair services.',
-      ctaText: 'Get in Touch',
-      ctaLink: '/contact'
+      title: "Ready to Fix Your TV?",
+      description: "Contact us today for expert TV repair services.",
+      ctaText: "Get in Touch",
+      ctaLink: "/contact"
     },
-    headerBackgroundImageUrl: '',
-    headerBackgroundVideoUrl: ''
+    headerBackgroundImageUrl: "",
+    headerBackgroundVideoUrl: ""
   };
 
   const [editableServicesContent, setEditableServicesContent] = useState<ServicesPageContent | null>(adaptedServicesContent);
@@ -92,10 +92,10 @@ const AdminPageContentServices: React.FC = () => {
   const [brandLogoPreview, setBrandLogoPreview] = useState<string | null>(null);
   const [isUploadingBrandLogo, setIsUploadingBrandLogo] = useState(false);
 
-  const [servicesBrandsTitleForm, setServicesBrandsTitleForm] = useState('Supported Brands'); // 🔥 Initialized with default
+  const [servicesBrandsTitleForm, setServicesBrandsTitleForm] = useState("Supported Brands"); // 🔥 Initialized with default
   const [isServicesBrandsTitleModalOpen, setIsServicesBrandsTitleModalOpen] = useState(false);
   const [isServicesCtaModalOpen, setIsServicesCtaModalOpen] = useState(false);
-  const [servicesCtaForm, setServicesCtaForm] = useState({title: '', description: '', ctaText: '', ctaLink: ''});
+  const [servicesCtaForm, setServicesCtaForm] = useState({title: "", description: "", ctaText: "", ctaLink: ""});
 
   useEffect(() => {
     if (adaptedServicesContent) {
@@ -104,18 +104,18 @@ const AdminPageContentServices: React.FC = () => {
       setServicesHeaderForm(contentCopy.header || initialPageHeaderForm);
       setServicesFiles({
         ...initialPageContentFileStates,
-        bgImageUrlToStore: contentCopy.headerBackgroundImageUrl || '',
-        bgVideoUrlToStore: contentCopy.headerBackgroundVideoUrl || '',
+        bgImageUrlToStore: contentCopy.headerBackgroundImageUrl || "",
+        bgVideoUrlToStore: contentCopy.headerBackgroundVideoUrl || "",
         bgImagePreview: contentCopy.headerBackgroundImageUrl || null,
         bgVideoPreview: contentCopy.headerBackgroundVideoUrl || null,
-        bgType: contentCopy.headerBackgroundVideoUrl ? 'video' : (contentCopy.headerBackgroundImageUrl ? 'image' : 'none'),
+        bgType: contentCopy.headerBackgroundVideoUrl ? "video" : (contentCopy.headerBackgroundImageUrl ? "image" : "none"),
       });
-      setServicesBrandsTitleForm(contentCopy.supportedBrandsSection?.title || 'Supported Brands'); // 🔥 Fixed to use supportedBrandsSection
-      setServicesCtaForm(contentCopy.closingCta || {title: '', description: '', ctaText: '', ctaLink: ''});
+      setServicesBrandsTitleForm(contentCopy.supportedBrandsSection?.title || "Supported Brands"); // 🔥 Fixed to use supportedBrandsSection
+      setServicesCtaForm(contentCopy.closingCta || {title: "", description: "", ctaText: "", ctaLink: ""});
       // 🔥 Enhanced Debug Logging
-      console.log('🔍 ADMIN DEBUG: servicesContent =', servicesContent);
-      console.log('🔍 ADMIN DEBUG: adaptedServicesContent =', adaptedServicesContent);
-      console.log('🔍 ADMIN DEBUG: editableServicesContent (post-set) =', contentCopy);
+      console.log("🔍 ADMIN DEBUG: servicesContent =", servicesContent);
+      console.log("🔍 ADMIN DEBUG: adaptedServicesContent =", adaptedServicesContent);
+      console.log("🔍 ADMIN DEBUG: editableServicesContent (post-set) =", contentCopy);
     } else {
       setEditableServicesContent(null);
     }
@@ -125,32 +125,32 @@ const AdminPageContentServices: React.FC = () => {
     setter((prev: any) => ({ ...prev, [field]: isNumber ? parseFloat(value) : value })); 
   };
   
-  const handlePageContentFileChange = (e: ChangeEvent<HTMLInputElement>, fileType: 'image' | 'video', setFileStates: React.Dispatch<React.SetStateAction<PageContentFileStates>> ) => { 
+  const handlePageContentFileChange = (e: ChangeEvent<HTMLInputElement>, fileType: "image" | "video", setFileStates: React.Dispatch<React.SetStateAction<PageContentFileStates>> ) => { 
     const file = e.target.files?.[0]; 
     if (!file) { 
-      setFileStates(prev => ({ ...prev, ...(fileType === 'image' ? {bgImageFile: null, bgImagePreview: prev.bgImageUrlToStore} : {bgVideoFile: null, bgVideoPreview: prev.bgVideoUrlToStore}) })); 
-      e.target.value = ''; 
+      setFileStates(prev => ({ ...prev, ...(fileType === "image" ? {bgImageFile: null, bgImagePreview: prev.bgImageUrlToStore} : {bgVideoFile: null, bgVideoPreview: prev.bgVideoUrlToStore}) })); 
+      e.target.value = ""; 
       return; 
     } 
-    const MAX_SIZE = fileType === 'image' ? MAX_IMAGE_SIZE_BYTES : MAX_VIDEO_SIZE_BYTES; 
+    const MAX_SIZE = fileType === "image" ? MAX_IMAGE_SIZE_BYTES : MAX_VIDEO_SIZE_BYTES; 
     if (file.size > MAX_SIZE) { 
-      addToast(`File too large (max ${fileType === 'image' ? MAX_IMAGE_SIZE_MB : MAX_VIDEO_SIZE_MB}MB).`, 'error'); 
-      e.target.value = ''; 
+      addToast(`File too large (max ${fileType === "image" ? MAX_IMAGE_SIZE_MB : MAX_VIDEO_SIZE_MB}MB).`, "error"); 
+      e.target.value = ""; 
       return; 
     } 
-    if (fileType === 'image' && !file.type.startsWith('image/')) { 
-      addToast('Invalid image file.', 'error'); 
-      e.target.value = ''; 
+    if (fileType === "image" && !file.type.startsWith("image/")) { 
+      addToast("Invalid image file.", "error"); 
+      e.target.value = ""; 
       return; 
     } 
-    if (fileType === 'video' && !file.type.startsWith('video/')) { 
-      addToast('Invalid video file.', 'error'); 
-      e.target.value = ''; 
+    if (fileType === "video" && !file.type.startsWith("video/")) { 
+      addToast("Invalid video file.", "error"); 
+      e.target.value = ""; 
       return; 
     } 
     const reader = new FileReader(); 
     reader.onloadend = () => { 
-      if (fileType === 'image') 
+      if (fileType === "image") 
         setFileStates(prev => ({ ...prev, bgImageFile: file, bgImagePreview: reader.result as string })); 
       else 
         setFileStates(prev => ({ ...prev, bgVideoFile: file, bgVideoPreview: reader.result as string })); 
@@ -158,10 +158,10 @@ const AdminPageContentServices: React.FC = () => {
     reader.readAsDataURL(file); 
   };
 
-  const clearPageContentFile = (fileType: 'image' | 'video', setFileStates: React.Dispatch<React.SetStateAction<PageContentFileStates>>, inputId: string) => { 
-    setFileStates(prev => ({ ...prev, ...(fileType === 'image' ? {bgImageFile: null, bgImagePreview: prev.bgImageUrlToStore} : {bgVideoFile: null, bgVideoPreview: prev.bgVideoUrlToStore}) })); 
+  const clearPageContentFile = (fileType: "image" | "video", setFileStates: React.Dispatch<React.SetStateAction<PageContentFileStates>>, inputId: string) => { 
+    setFileStates(prev => ({ ...prev, ...(fileType === "image" ? {bgImageFile: null, bgImagePreview: prev.bgImageUrlToStore} : {bgVideoFile: null, bgVideoPreview: prev.bgVideoUrlToStore}) })); 
     const input = document.getElementById(inputId) as HTMLInputElement; 
-    if(input) input.value = ''; 
+    if(input) input.value = ""; 
   };
 
   const handleServicePageHeaderEdit = () => { 
@@ -177,15 +177,15 @@ const AdminPageContentServices: React.FC = () => {
     let finalImageUrl = servicesFiles.bgImageUrlToStore; 
     let finalVideoUrl = servicesFiles.bgVideoUrlToStore; 
     try { 
-      if (servicesFiles.bgType === 'image' && servicesFiles.bgImageFile) { 
-        finalImageUrl = await uploadToCloudinary(servicesFiles.bgImageFile, 'image'); 
-        finalVideoUrl = ''; 
-      } else if (servicesFiles.bgType === 'video' && servicesFiles.bgVideoFile) { 
-        finalVideoUrl = await uploadToCloudinary(servicesFiles.bgVideoFile, 'video'); 
-        finalImageUrl = ''; 
-      } else if (servicesFiles.bgType === 'none') { 
-        finalImageUrl = ''; 
-        finalVideoUrl = ''; 
+      if (servicesFiles.bgType === "image" && servicesFiles.bgImageFile) { 
+        finalImageUrl = await uploadToCloudinary(servicesFiles.bgImageFile, "image"); 
+        finalVideoUrl = ""; 
+      } else if (servicesFiles.bgType === "video" && servicesFiles.bgVideoFile) { 
+        finalVideoUrl = await uploadToCloudinary(servicesFiles.bgVideoFile, "video"); 
+        finalImageUrl = ""; 
+      } else if (servicesFiles.bgType === "none") { 
+        finalImageUrl = ""; 
+        finalVideoUrl = ""; 
       } 
       const updatedContent = { 
         ...editableServicesContent, 
@@ -197,7 +197,7 @@ const AdminPageContentServices: React.FC = () => {
       setIsServicesHeaderModalOpen(false); 
       addToast("Services Header updated locally. Save page to persist.", "info"); 
     } catch (error: any) { 
-      addToast(`Background upload failed: ${error.message}`, 'error'); 
+      addToast(`Background upload failed: ${error.message}`, "error"); 
     } finally { 
       setServicesFiles(prev => ({ ...prev, isUploading: false, bgImageFile: null, bgVideoFile: null })); 
     }
@@ -238,20 +238,20 @@ const AdminPageContentServices: React.FC = () => {
     const file = e.target.files?.[0]; 
     if (file) { 
       if (file.size > MAX_LOGO_SIZE_BYTES) { 
-        addToast(`Logo too large (max ${MAX_LOGO_SIZE_MB}MB).`, 'error'); 
-        e.target.value = ''; 
+        addToast(`Logo too large (max ${MAX_LOGO_SIZE_MB}MB).`, "error"); 
+        e.target.value = ""; 
         return; 
       } 
-      if (!file.type.startsWith('image/')) { 
-        addToast('Invalid image file for logo.', 'error'); 
-        e.target.value = ''; 
+      if (!file.type.startsWith("image/")) { 
+        addToast("Invalid image file for logo.", "error"); 
+        e.target.value = ""; 
         return; 
       } 
       setBrandLogoFile(file); 
       const reader = new FileReader(); 
       reader.onloadend = () => setBrandLogoPreview(reader.result as string); 
       reader.readAsDataURL(file); 
-      setBrandItemForm(prev => ({ ...prev, logoUrl: '' })); 
+      setBrandItemForm(prev => ({ ...prev, logoUrl: "" })); 
     } else { 
       setBrandLogoFile(null); 
       setBrandLogoPreview(editingBrandItemId && editableServicesContent ? editableServicesContent.supportedBrandsSection.brands.find(b=>b.id===editingBrandItemId)?.logoUrl || null : null); // 🔥 Fixed to use supportedBrandsSection.brands
@@ -260,10 +260,10 @@ const AdminPageContentServices: React.FC = () => {
 
   const clearBrandLogoFile = () => { 
     setBrandLogoFile(null); 
-    setBrandLogoPreview(editingBrandItemId && editableServicesContent ? editableServicesContent.supportedBrandsSection.brands.find(b=>b.id===editingBrandItemId)?.logoUrl || '' : ''); // 🔥 Fixed to use supportedBrandsSection.brands
-    setBrandItemForm(prev => ({ ...prev, logoUrl: editingBrandItemId && editableServicesContent ? editableServicesContent.supportedBrandsSection.brands.find(b=>b.id===editingBrandItemId)?.logoUrl || '' : '' })); // 🔥 Fixed
-    const input = document.getElementById('brandItemLogoFile') as HTMLInputElement; 
-    if(input) input.value = ''; 
+    setBrandLogoPreview(editingBrandItemId && editableServicesContent ? editableServicesContent.supportedBrandsSection.brands.find(b=>b.id===editingBrandItemId)?.logoUrl || "" : ""); // 🔥 Fixed to use supportedBrandsSection.brands
+    setBrandItemForm(prev => ({ ...prev, logoUrl: editingBrandItemId && editableServicesContent ? editableServicesContent.supportedBrandsSection.brands.find(b=>b.id===editingBrandItemId)?.logoUrl || "" : "" })); // 🔥 Fixed
+    const input = document.getElementById("brandItemLogoFile") as HTMLInputElement; 
+    if(input) input.value = ""; 
   };
 
   const handleBrandItemSubmit = async (e: FormEvent) => { 
@@ -273,9 +273,9 @@ const AdminPageContentServices: React.FC = () => {
     if (brandLogoFile) { 
       setIsUploadingBrandLogo(true); 
       try { 
-        finalLogoUrl = await uploadToCloudinary(brandLogoFile, 'image'); 
+        finalLogoUrl = await uploadToCloudinary(brandLogoFile, "image"); 
       } catch (err) { 
-        addToast('Brand logo upload failed.', 'error'); 
+        addToast("Brand logo upload failed.", "error"); 
         setIsUploadingBrandLogo(false); 
         return; 
       } 
@@ -359,12 +359,12 @@ const AdminPageContentServices: React.FC = () => {
     if (editableServicesContent) {
       try {
         await updateServicesContentAsAdmin(editableServicesContent);
-        addToast('Services page saved successfully', 'success');
+        addToast("Services page saved successfully", "success");
       } catch (error: any) {
-        addToast(`Failed to save services page: ${error.message || 'An error occurred'}`, 'error');
+        addToast(`Failed to save services page: ${error.message || "An error occurred"}`, "error");
       }
     } else {
-      addToast('No content to save', 'warning');
+      addToast("No content to save", "warning");
     }
   };
 
@@ -388,40 +388,40 @@ const AdminPageContentServices: React.FC = () => {
             <h3 className="font-medium">Page Header</h3>
             <button onClick={handleServicePageHeaderEdit} className={editButtonStyle}>Edit Header</button>
           </div> 
-          <p className="text-xs">Title: {editableServicesContent?.header?.title || 'Loading...'}</p> {/* 🔥 Added optional chaining */}
+          <p className="text-xs">Title: {editableServicesContent?.header?.title || "Loading..."}</p> {/* 🔥 Added optional chaining */}
           {editableServicesContent?.headerBackgroundImageUrl && <img src={editableServicesContent.headerBackgroundImageUrl} alt="Header BG" className="h-12 w-auto my-1"/>} 
           {editableServicesContent?.headerBackgroundVideoUrl && <p className="text-xs">Video BG: {editableServicesContent.headerBackgroundVideoUrl.slice(-30)}</p>} 
         </div>
         {isServicesHeaderModalOpen && (
           <Modal isOpen={isServicesHeaderModalOpen} onClose={() => setIsServicesHeaderModalOpen(false)} title="Edit Services Page Header" maxWidthClass="max-w-lg">
             <form onSubmit={(e) => { e.preventDefault(); handleServicePageHeaderSubmit(); }} className={`${scrollableFormContainerStyle} space-y-3`}>
-              <input type="text" placeholder="Title" value={servicesHeaderForm.title} onChange={e => genericFormChange(setServicesHeaderForm, 'title', e.target.value)} className={inputStyle}/>
-              <textarea placeholder="Subtitle" value={servicesHeaderForm.subtitle} onChange={e => genericFormChange(setServicesHeaderForm, 'subtitle', e.target.value)} rows={2} className={inputStyle}/>
+              <input type="text" placeholder="Title" value={servicesHeaderForm.title} onChange={e => genericFormChange(setServicesHeaderForm, "title", e.target.value)} className={inputStyle}/>
+              <textarea placeholder="Subtitle" value={servicesHeaderForm.subtitle} onChange={e => genericFormChange(setServicesHeaderForm, "subtitle", e.target.value)} rows={2} className={inputStyle}/>
               <div className="text-sm font-medium text-gray-700">
                 Background Type: 
-                <label className="ml-2"><input type="radio" name="services-bgType" value="none" checked={servicesFiles.bgType === 'none'} onChange={() => setServicesFiles(s=>({...s, bgType: 'none'}))} /> None</label> 
-                <label className="ml-2"><input type="radio" name="services-bgType" value="image" checked={servicesFiles.bgType === 'image'} onChange={() => setServicesFiles(s=>({...s, bgType: 'image'}))} /> Image</label> 
-                <label className="ml-2"><input type="radio" name="services-bgType" value="video" checked={servicesFiles.bgType === 'video'} onChange={() => setServicesFiles(s=>({...s, bgType: 'video'}))} /> Video</label> 
+                <label className="ml-2"><input type="radio" name="services-bgType" value="none" checked={servicesFiles.bgType === "none"} onChange={() => setServicesFiles(s=>({...s, bgType: "none"}))} /> None</label> 
+                <label className="ml-2"><input type="radio" name="services-bgType" value="image" checked={servicesFiles.bgType === "image"} onChange={() => setServicesFiles(s=>({...s, bgType: "image"}))} /> Image</label> 
+                <label className="ml-2"><input type="radio" name="services-bgType" value="video" checked={servicesFiles.bgType === "video"} onChange={() => setServicesFiles(s=>({...s, bgType: "video"}))} /> Video</label> 
               </div>
-              {servicesFiles.bgType === 'image' && (
+              {servicesFiles.bgType === "image" && (
                 <div>
                   <label className={labelStyle}>Header Background Image (Max {MAX_IMAGE_SIZE_MB}MB)</label>
-                  <input type="file" id="services-bgImageFile" accept="image/*" onChange={(e)=>handlePageContentFileChange(e,'image',setServicesFiles)} className={fileInputStyle}/>
+                  <input type="file" id="services-bgImageFile" accept="image/*" onChange={(e)=>handlePageContentFileChange(e,"image",setServicesFiles)} className={fileInputStyle}/>
                   <input type="url" placeholder="Or Image URL" value={servicesFiles.bgImageUrlToStore} onChange={e => {setServicesFiles(s=>({...s, bgImageUrlToStore: e.target.value, bgImageFile: null, bgImagePreview: e.target.value}));}} className={`${inputStyle} text-xs mt-1`} disabled={!!servicesFiles.bgImageFile}/> 
-                  {servicesFiles.bgImagePreview && <div className="flex items-center"><img src={servicesFiles.bgImagePreview} alt="preview" className="h-16 w-auto my-1"/><button type="button" onClick={()=>clearPageContentFile('image', setServicesFiles, `services-bgImageFile`)} className="text-xs text-red-500 ml-1">Clear</button></div>} 
+                  {servicesFiles.bgImagePreview && <div className="flex items-center"><img src={servicesFiles.bgImagePreview} alt="preview" className="h-16 w-auto my-1"/><button type="button" onClick={()=>clearPageContentFile("image", setServicesFiles, `services-bgImageFile`)} className="text-xs text-red-500 ml-1">Clear</button></div>} 
                 </div>
               )}
-              {servicesFiles.bgType === 'video' && (
+              {servicesFiles.bgType === "video" && (
                 <div>
                   <label className={labelStyle}>Header Background Video (Max {MAX_VIDEO_SIZE_MB}MB)</label>
-                  <input type="file" id="services-bgVideoFile" accept="video/*" onChange={(e)=>handlePageContentFileChange(e,'video',setServicesFiles)} className={fileInputStyle}/>
+                  <input type="file" id="services-bgVideoFile" accept="video/*" onChange={(e)=>handlePageContentFileChange(e,"video",setServicesFiles)} className={fileInputStyle}/>
                   <input type="url" placeholder="Or Video URL (e.g. YouTube embed)" value={servicesFiles.bgVideoUrlToStore} onChange={e => {setServicesFiles(s=>({...s, bgVideoUrlToStore: e.target.value, bgVideoFile: null, bgVideoPreview: e.target.value}));}} className={`${inputStyle} text-xs mt-1`} disabled={!!servicesFiles.bgVideoFile}/> 
                   {servicesFiles.bgVideoPreview && servicesFiles.bgVideoFile && <video src={servicesFiles.bgVideoPreview} controls className="h-20 w-auto my-1" />} 
                   {servicesFiles.bgVideoPreview && !servicesFiles.bgVideoFile && <p className="text-xs">URL: {servicesFiles.bgVideoPreview.slice(0,50)}...</p>} 
-                  {servicesFiles.bgVideoFile && <button type="button" onClick={()=>clearPageContentFile('video', setServicesFiles, `services-bgVideoFile`)} className="text-xs text-red-500">Clear File</button>} 
+                  {servicesFiles.bgVideoFile && <button type="button" onClick={()=>clearPageContentFile("video", setServicesFiles, `services-bgVideoFile`)} className="text-xs text-red-500">Clear File</button>} 
                 </div>
               )}
-              <button type="submit" className={`${buttonStyle} w-full`} disabled={servicesFiles.isUploading}>{servicesFiles.isUploading ? 'Uploading...' : 'Save Header'}</button>
+              <button type="submit" className={`${buttonStyle} w-full`} disabled={servicesFiles.isUploading}>{servicesFiles.isUploading ? "Uploading..." : "Save Header"}</button>
             </form>
           </Modal>
         )}
@@ -454,19 +454,19 @@ const AdminPageContentServices: React.FC = () => {
                     <button
                       type="button"
                       key={iconKey}
-                      onClick={() => genericFormChange(setServiceItemForm, 'iconIdentifier', iconKey)}
-                      className={`p-2 rounded-md transition-colors ${serviceItemForm.iconIdentifier === iconKey ? 'bg-blue-500 ring-2 ring-offset-1 ring-blue-500' : 'bg-white hover:bg-gray-200'}`}
+                      onClick={() => genericFormChange(setServiceItemForm, "iconIdentifier", iconKey)}
+                      className={`p-2 rounded-md transition-colors ${serviceItemForm.iconIdentifier === iconKey ? "bg-blue-500 ring-2 ring-offset-1 ring-blue-500" : "bg-white hover:bg-gray-200"}`}
                       title={iconKey}
                     >
-                      <ServiceIconMap iconIdentifier={iconKey} className={`h-6 w-6 mx-auto ${serviceItemForm.iconIdentifier === iconKey ? 'text-white' : 'text-gray-600'}`} />
+                      <ServiceIconMap iconIdentifier={iconKey} className={`h-6 w-6 mx-auto ${serviceItemForm.iconIdentifier === iconKey ? "text-white" : "text-gray-600"}`} />
                     </button>
                   ))}
                 </div>
-                <input type="text" placeholder="Or enter custom identifier" value={serviceItemForm.iconIdentifier} onChange={e => genericFormChange(setServiceItemForm, 'iconIdentifier', e.target.value)} className={`${inputStyle} mt-2 text-sm`} required/>
+                <input type="text" placeholder="Or enter custom identifier" value={serviceItemForm.iconIdentifier} onChange={e => genericFormChange(setServiceItemForm, "iconIdentifier", e.target.value)} className={`${inputStyle} mt-2 text-sm`} required/>
               </div>
-              <input type="text" placeholder="Title" value={serviceItemForm.title} onChange={e => genericFormChange(setServiceItemForm, 'title', e.target.value)} className={inputStyle} required/>
-              <textarea placeholder="Description" value={serviceItemForm.description} onChange={e => genericFormChange(setServiceItemForm, 'description', e.target.value)} rows={2} className={inputStyle} required/>
-              <input type="number" placeholder="Order" value={serviceItemForm.order} onChange={e => genericFormChange(setServiceItemForm, 'order', e.target.value, true)} className={inputStyle} required/>
+              <input type="text" placeholder="Title" value={serviceItemForm.title} onChange={e => genericFormChange(setServiceItemForm, "title", e.target.value)} className={inputStyle} required/>
+              <textarea placeholder="Description" value={serviceItemForm.description} onChange={e => genericFormChange(setServiceItemForm, "description", e.target.value)} rows={2} className={inputStyle} required/>
+              <input type="number" placeholder="Order" value={serviceItemForm.order} onChange={e => genericFormChange(setServiceItemForm, "order", e.target.value, true)} className={inputStyle} required/>
               <button type="submit" className={`${buttonStyle} w-full`}>Save Item</button>
             </form>
           </Modal>
@@ -478,7 +478,7 @@ const AdminPageContentServices: React.FC = () => {
             <h3 className="font-medium">Supported Brands Section Title</h3>
             <button onClick={handleServicesBrandsTitleEdit} className={editButtonStyle}>Edit Title</button>
           </div> 
-          <p className="text-xs">Current Title: {editableServicesContent?.supportedBrandsSection?.title || 'Supported Brands'}</p> {/* 🔥 Added optional chaining */}
+          <p className="text-xs">Current Title: {editableServicesContent?.supportedBrandsSection?.title || "Supported Brands"}</p> {/* 🔥 Added optional chaining */}
         </div>
         {isServicesBrandsTitleModalOpen && (
           <Modal isOpen={isServicesBrandsTitleModalOpen} onClose={() => setIsServicesBrandsTitleModalOpen(false)} title="Edit Supported Brands Section Title">
@@ -513,16 +513,16 @@ const AdminPageContentServices: React.FC = () => {
         {isBrandItemModalOpen && (
           <Modal isOpen={isBrandItemModalOpen} onClose={() => setIsBrandItemModalOpen(false)} title={editingBrandItemId ? "Edit Brand" : "Add Brand"} maxWidthClass="max-w-lg">
             <form onSubmit={handleBrandItemSubmit} className={`${scrollableFormContainerStyle} space-y-3`}>
-              <input type="text" placeholder="Brand Name" value={brandItemForm.name} onChange={e => genericFormChange(setBrandItemForm, 'name', e.target.value)} className={inputStyle} required/>
+              <input type="text" placeholder="Brand Name" value={brandItemForm.name} onChange={e => genericFormChange(setBrandItemForm, "name", e.target.value)} className={inputStyle} required/>
               <div>
                 <label className={labelStyle}>Logo (Max {MAX_LOGO_SIZE_MB}MB)</label>
                 <input type="file" id="brandItemLogoFile" accept="image/*" onChange={handleBrandLogoFileChange} className={fileInputStyle} disabled={isUploadingBrandLogo}/>
-                <input type="url" placeholder="Or Logo URL" value={brandItemForm.logoUrl} onChange={e => {genericFormChange(setBrandItemForm, 'logoUrl', e.target.value); if(e.target.value) {setBrandLogoFile(null); setBrandLogoPreview(e.target.value);}}} className={`${inputStyle} text-xs mt-1`} disabled={!!brandLogoFile}/>
+                <input type="url" placeholder="Or Logo URL" value={brandItemForm.logoUrl} onChange={e => {genericFormChange(setBrandItemForm, "logoUrl", e.target.value); if(e.target.value) {setBrandLogoFile(null); setBrandLogoPreview(e.target.value);}}} className={`${inputStyle} text-xs mt-1`} disabled={!!brandLogoFile}/>
                 {brandLogoPreview && <div className="flex items-center"><img src={brandLogoPreview} alt="preview" className="h-12 w-auto my-1 border"/><button type="button" onClick={clearBrandLogoFile} className="text-xs text-red-500 ml-1" disabled={isUploadingBrandLogo}>Clear/Revert</button></div>} 
                 {isUploadingBrandLogo && <p className="text-xs text-blue-500">Uploading...</p>}
               </div>
-              <input type="number" placeholder="Order" value={brandItemForm.order} onChange={e => genericFormChange(setBrandItemForm, 'order', e.target.value, true)} className={inputStyle} required/>
-              <button type="submit" className={`${buttonStyle} w-full`} disabled={isUploadingBrandLogo}>{isUploadingBrandLogo ? 'Uploading...' : 'Save Brand'}</button>
+              <input type="number" placeholder="Order" value={brandItemForm.order} onChange={e => genericFormChange(setBrandItemForm, "order", e.target.value, true)} className={inputStyle} required/>
+              <button type="submit" className={`${buttonStyle} w-full`} disabled={isUploadingBrandLogo}>{isUploadingBrandLogo ? "Uploading..." : "Save Brand"}</button>
             </form>
           </Modal>
         )}
@@ -533,15 +533,15 @@ const AdminPageContentServices: React.FC = () => {
             <h3 className="font-medium">Closing CTA</h3>
             <button onClick={handleServicesCtaEdit} className={editButtonStyle}>Edit</button>
           </div> 
-          <p className="text-xs">Title: {editableServicesContent?.closingCta?.title || 'Loading...'}</p> {/* 🔥 Added optional chaining */}
+          <p className="text-xs">Title: {editableServicesContent?.closingCta?.title || "Loading..."}</p> {/* 🔥 Added optional chaining */}
         </div>
         {isServicesCtaModalOpen && (
           <Modal isOpen={isServicesCtaModalOpen} onClose={() => setIsServicesCtaModalOpen(false)} title="Edit Services Closing CTA">
             <form onSubmit={handleServicesCtaSubmit} className={`${scrollableFormContainerStyle} space-y-2`}>
-              <input type="text" placeholder="Title" value={servicesCtaForm.title} onChange={e => genericFormChange(setServicesCtaForm, 'title', e.target.value)} className={inputStyle}/>
-              <textarea placeholder="Description" value={servicesCtaForm.description} onChange={e => genericFormChange(setServicesCtaForm, 'description', e.target.value)} rows={2} className={inputStyle}/>
-              <input type="text" placeholder="CTA Text" value={servicesCtaForm.ctaText} onChange={e => genericFormChange(setServicesCtaForm, 'ctaText', e.target.value)} className={inputStyle}/>
-              <input type="text" placeholder="CTA Link" value={servicesCtaForm.ctaLink} onChange={e => genericFormChange(setServicesCtaForm, 'ctaLink', e.target.value)} className={inputStyle}/>
+              <input type="text" placeholder="Title" value={servicesCtaForm.title} onChange={e => genericFormChange(setServicesCtaForm, "title", e.target.value)} className={inputStyle}/>
+              <textarea placeholder="Description" value={servicesCtaForm.description} onChange={e => genericFormChange(setServicesCtaForm, "description", e.target.value)} rows={2} className={inputStyle}/>
+              <input type="text" placeholder="CTA Text" value={servicesCtaForm.ctaText} onChange={e => genericFormChange(setServicesCtaForm, "ctaText", e.target.value)} className={inputStyle}/>
+              <input type="text" placeholder="CTA Link" value={servicesCtaForm.ctaLink} onChange={e => genericFormChange(setServicesCtaForm, "ctaLink", e.target.value)} className={inputStyle}/>
               <button type="submit" className={`${buttonStyle} w-full`}>Save CTA</button>
             </form>
           </Modal>

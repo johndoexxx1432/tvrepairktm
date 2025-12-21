@@ -1,33 +1,33 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
+import React, { useEffect, useState, useCallback, useContext, createContext, useMemo } from "react";
 
 
-import { Link, useNavigate } from 'react-router-dom';
-import { useData } from '../contexts/DataContext';
-import { useAdmin } from '../contexts/AdminContext';
-import { useAuth } from '../contexts/AuthContext';
-import LoadingSpinner from '../components/LoadingSpinner';
-import { RepairRequest, RepairStatus } from '../types';
-import { REPAIR_STATUS_OPTIONS } from '../constants';
-import { useToast } from '../contexts/ToastContext';
+import { Link, useNavigate } from "react-router-dom";
+import { useData } from "@/contexts/DataContext";
+import { useAdmin } from "@/contexts/AdminContext";
+import { useAuth } from "@/contexts/AuthContext";
+import LoadingSpinner from "../components/LoadingSpinner";
+import { RepairRequest, RepairStatus } from "../types";
+import { REPAIR_STATUS_OPTIONS } from "../constants";
+import { useToast } from "@/contexts/ToastContext";
 
 const getStatusColor = (status: RepairStatus): string => {
   switch (status) {
-    case RepairStatus.REQUESTED: return 'bg-blue-100 text-blue-800';
-    case RepairStatus.PICKED_UP: return 'bg-indigo-100 text-indigo-800';
+    case RepairStatus.REQUESTED: return "bg-blue-100 text-blue-800";
+    case RepairStatus.PICKED_UP: return "bg-indigo-100 text-indigo-800";
     case RepairStatus.DIAGNOSING:
-    case RepairStatus.DIAGNOSED: return 'bg-yellow-100 text-yellow-800';
+    case RepairStatus.DIAGNOSED: return "bg-yellow-100 text-yellow-800";
     case RepairStatus.QUOTE_APPROVED:
-    case RepairStatus.REPAIRING: return 'bg-purple-100 text-purple-800';
-    case RepairStatus.REPAIRED: return 'bg-green-100 text-green-800';
-    case RepairStatus.DELIVERED: return 'bg-teal-100 text-teal-800';
+    case RepairStatus.REPAIRING: return "bg-purple-100 text-purple-800";
+    case RepairStatus.REPAIRED: return "bg-green-100 text-green-800";
+    case RepairStatus.DELIVERED: return "bg-teal-100 text-teal-800";
     case RepairStatus.CANCELLED:
-    case RepairStatus.QUOTE_REJECTED: return 'bg-red-100 text-red-800';
-    default: return 'bg-gray-100 text-gray-800';
+    case RepairStatus.QUOTE_REJECTED: return "bg-red-100 text-red-800";
+    default: return "bg-gray-100 text-gray-800";
   }
 };
 
-type SortKey = 'submissionDate' | 'lastUpdateDate' | 'status' | 'userName';
-type SortDirection = 'asc' | 'desc';
+type SortKey = "submissionDate" | "lastUpdateDate" | "status" | "userName";
+type SortDirection = "asc" | "desc";
 
 const RecordsPage: React.FC = () => {
   const { repairRequests, isLoading, refetchData } = useData();
@@ -36,9 +36,9 @@ const RecordsPage: React.FC = () => {
   const { addToast } = useToast();
   const navigate = useNavigate();
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-  const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: SortDirection }>({ key: 'submissionDate', direction: 'desc' });
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: SortDirection }>({ key: "submissionDate", direction: "desc" });
 
   const recordsToShow = useMemo(() => {
     if (!currentUser) { // Guest user
@@ -61,7 +61,7 @@ const RecordsPage: React.FC = () => {
         req.id.toLowerCase().includes(lowerCaseQuery) ||
         req.userName.toLowerCase().includes(lowerCaseQuery) ||
         req.brand.toLowerCase().includes(lowerCaseQuery) ||
-        (req.model || '').toLowerCase().includes(lowerCaseQuery)
+        (req.model || "").toLowerCase().includes(lowerCaseQuery)
       );
     }
 
@@ -72,13 +72,13 @@ const RecordsPage: React.FC = () => {
     records.sort((a, b) => {
       let aValue: any = a[sortConfig.key];
       let bValue: any = b[sortConfig.key];
-      if (sortConfig.key === 'submissionDate' || sortConfig.key === 'lastUpdateDate') {
+      if (sortConfig.key === "submissionDate" || sortConfig.key === "lastUpdateDate") {
           aValue = new Date(aValue).getTime();
           bValue = new Date(bValue).getTime();
       }
 
-      if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
-      if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
+      if (aValue < bValue) return sortConfig.direction === "asc" ? -1 : 1;
+      if (aValue > bValue) return sortConfig.direction === "asc" ? 1 : -1;
       return 0;
     });
 
@@ -86,9 +86,9 @@ const RecordsPage: React.FC = () => {
   }, [recordsToShow, searchQuery, statusFilter, sortConfig]);
 
   const requestSort = (key: SortKey) => {
-    let direction: SortDirection = 'asc';
-    if (sortConfig.key === key && sortConfig.direction === 'asc') {
-      direction = 'desc';
+    let direction: SortDirection = "asc";
+    if (sortConfig.key === key && sortConfig.direction === "asc") {
+      direction = "desc";
     }
     setSortConfig({ key, direction });
   };
@@ -113,7 +113,7 @@ const RecordsPage: React.FC = () => {
         Back
       </button>
       <h1 className="text-3xl font-bold text-gray-800 mb-6">
-        {currentUser ? 'Repair Records' : 'Public Repair Records'}
+        {currentUser ? "Repair Records" : "Public Repair Records"}
       </h1>
 
       {!currentUser && (
@@ -150,10 +150,10 @@ const RecordsPage: React.FC = () => {
           <thead className="bg-gray-50">
             <tr>
               {/* Sortable headers */}
-              <th onClick={() => requestSort('userName')} className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer">Customer</th>
+              <th onClick={() => requestSort("userName")} className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer">Customer</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Device</th>
-              <th onClick={() => requestSort('status')} className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer">Status</th>
-              <th onClick={() => requestSort('submissionDate')} className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer">Submitted</th>
+              <th onClick={() => requestSort("status")} className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer">Status</th>
+              <th onClick={() => requestSort("submissionDate")} className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer">Submitted</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
             </tr>
           </thead>
@@ -164,7 +164,7 @@ const RecordsPage: React.FC = () => {
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{req.brand} {req.model}</td>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(req.status)}`}>
-                    {req.status.replace(/_/g, ' ')}
+                    {req.status.replace(/_/g, " ")}
                   </span>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{new Date(req.submissionDate).toLocaleDateString()}</td>
@@ -173,10 +173,10 @@ const RecordsPage: React.FC = () => {
                   {(isAdmin || (currentUser && currentUser.id === req.userId)) && (
                     <button
                       onClick={() => handleVisibilityToggle(req.id, !!req.isPublic)}
-                      className={`text-xs p-1 rounded ${req.isPublic ? 'bg-gray-200 text-gray-700' : 'bg-green-200 text-green-800'}`}
-                      title={req.isPublic ? 'Make Private' : 'Make Public'}
+                      className={`text-xs p-1 rounded ${req.isPublic ? "bg-gray-200 text-gray-700" : "bg-green-200 text-green-800"}`}
+                      title={req.isPublic ? "Make Private" : "Make Public"}
                     >
-                      {req.isPublic ? 'Public' : 'Private'}
+                      {req.isPublic ? "Public" : "Private"}
                     </button>
                   )}
                 </td>

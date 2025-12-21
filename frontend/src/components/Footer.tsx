@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
 
-import { Link } from 'react-router-dom';
-import { useData } from '../contexts/DataContext';
-import { useToast } from '../contexts/ToastContext';
+import { Link } from "react-router-dom";
+import { useData } from "@/contexts/DataContext";
+import { useToast } from "@/contexts/ToastContext";
 
 const Footer: React.FC = () => {
   const { subscribeNewsletter } = useData();

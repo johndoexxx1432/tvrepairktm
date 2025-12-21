@@ -2,11 +2,11 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { useAdmin } from '../../contexts/AdminContext';
-import { useToast } from '../../contexts/ToastContext';
-import { ContactInfo } from '../../types';
-import LoadingSpinner from '../../components/LoadingSpinner';
-import ImageHistoryButton from '../../components/ImageHistoryButton';
+import { useAdmin } from "@/contexts/AdminContext";
+import { useToast } from "@/contexts/ToastContext";
+import { ContactInfo } from "../../types";
+import LoadingSpinner from "../../components/LoadingSpinner";
+import ImageHistoryButton from "../../components/ImageHistoryButton";
 
 const inputStyle = "mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-gray-800";
 const labelStyle = "block text-sm font-medium text-gray-700";
@@ -19,53 +19,53 @@ interface IconFieldProps {
 }
 
 const IconCustomizer: React.FC<IconFieldProps> = ({ label, iconValue, onIconChange }) => {
-    const getIconType = (val: string | undefined): 'default' | 'url' | 'svg' => {
-        if (!val || val === 'default') return 'default';
-        if (val.trim().startsWith('<svg')) return 'svg';
-        return 'url';
+    const getIconType = (val: string | undefined): "default" | "url" | "svg" => {
+        if (!val || val === "default") return "default";
+        if (val.trim().startsWith("<svg")) return "svg";
+        return "url";
     };
     
-    const [currentType, setCurrentType] = useState<'default' | 'url' | 'svg'>(getIconType(iconValue));
+    const [currentType, setCurrentType] = useState<"default" | "url" | "svg">(getIconType(iconValue));
 
     // Effect to sync with external changes, e.g., when opening the form for an existing item
     useEffect(() => {
         setCurrentType(getIconType(iconValue));
     }, [iconValue]);
 
-    const handleTypeChange = (newType: 'default' | 'url' | 'svg') => {
+    const handleTypeChange = (newType: "default" | "url" | "svg") => {
         if (newType === currentType) return;
         
         setCurrentType(newType);
-        if (newType === 'default') {
-            onIconChange('default');
+        if (newType === "default") {
+            onIconChange("default");
         } else {
             // For both URL and SVG, clear the value to present a blank input
-            onIconChange('');
+            onIconChange("");
         }
     };
     
     // The value of the text inputs should only be displayed if the type matches.
-    const displayValue = iconValue === 'default' ? '' : iconValue || '';
+    const displayValue = iconValue === "default" ? "" : iconValue || "";
   
     return (
       <div className="p-3 border rounded-md bg-gray-50">
           <label className={labelStyle}>{label}</label>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2">
               <label className="text-sm flex items-center">
-                  <input type="radio" name={`${label}-iconType`} checked={currentType === 'default'} onChange={() => handleTypeChange('default')} />
+                  <input type="radio" name={`${label}-iconType`} checked={currentType === "default"} onChange={() => handleTypeChange("default")} />
                   <span className="ml-2">Default Icon</span>
               </label>
               <label className="text-sm flex items-center">
-                  <input type="radio" name={`${label}-iconType`} checked={currentType === 'url'} onChange={() => handleTypeChange('url')} />
+                  <input type="radio" name={`${label}-iconType`} checked={currentType === "url"} onChange={() => handleTypeChange("url")} />
                   <span className="ml-2">Image URL</span>
               </label>
               <label className="text-sm flex items-center">
-                  <input type="radio" name={`${label}-iconType`} checked={currentType === 'svg'} onChange={() => handleTypeChange('svg')} />
+                  <input type="radio" name={`${label}-iconType`} checked={currentType === "svg"} onChange={() => handleTypeChange("svg")} />
                   <span className="ml-2">Custom SVG</span>
               </label>
           </div>
           
-          {currentType === 'url' && (
+          {currentType === "url" && (
               <div className="mt-2">
                   <div className="flex items-center gap-2">
                     <input
@@ -83,7 +83,7 @@ const IconCustomizer: React.FC<IconFieldProps> = ({ label, iconValue, onIconChan
               </div>
           )}
   
-          {currentType === 'svg' && (
+          {currentType === "svg" && (
               <div className="mt-2">
                   <textarea
                       value={displayValue}
@@ -126,13 +126,13 @@ const AdminTopBarSettings: React.FC = () => {
 
   const handlePhonesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const { value } = e.target;
-      setFormState(prev => prev ? { ...prev, phones: value.split(',').map(p => p.trim()) } : null);
+      setFormState(prev => prev ? { ...prev, phones: value.split(",").map(p => p.trim()) } : null);
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!contactContent || !formState) {
-      addToast('Content not loaded yet.', 'error');
+      addToast("Content not loaded yet.", "error");
       return;
     }
     setIsSaving(true);
@@ -174,7 +174,7 @@ const AdminTopBarSettings: React.FC = () => {
                     type="text"
                     id="phones"
                     name="phones"
-                    value={formState.phones.join(', ')}
+                    value={formState.phones.join(", ")}
                     onChange={handlePhonesChange}
                     className={inputStyle}
                     required
@@ -189,7 +189,7 @@ const AdminTopBarSettings: React.FC = () => {
                     type="text"
                     id="whatsapp"
                     name="whatsapp"
-                    value={formState.whatsapp || ''}
+                    value={formState.whatsapp || ""}
                     onChange={handleChange}
                     className={inputStyle}
                     placeholder="e.g. 9779800000000"
@@ -204,7 +204,7 @@ const AdminTopBarSettings: React.FC = () => {
                     type="text"
                     id="messenger"
                     name="messenger"
-                    value={formState.messenger || ''}
+                    value={formState.messenger || ""}
                     onChange={handleChange}
                     className={inputStyle}
                     placeholder="e.g. tvrepairkathmandu"
@@ -219,16 +219,16 @@ const AdminTopBarSettings: React.FC = () => {
         <div className="p-4 border rounded-lg bg-white">
             <h3 className="text-lg font-medium mb-4">Icon Customization</h3>
             <div className="space-y-4">
-                <IconCustomizer label="Phone Icon" iconValue={formState.phoneIcon} onIconChange={(val) => handleIconChange('phoneIcon', val)} />
-                <IconCustomizer label="Email Icon" iconValue={formState.emailIcon} onIconChange={(val) => handleIconChange('emailIcon', val)} />
-                <IconCustomizer label="WhatsApp Icon" iconValue={formState.whatsappIcon} onIconChange={(val) => handleIconChange('whatsappIcon', val)} />
-                <IconCustomizer label="Messenger Icon" iconValue={formState.messengerIcon} onIconChange={(val) => handleIconChange('messengerIcon', val)} />
+                <IconCustomizer label="Phone Icon" iconValue={formState.phoneIcon} onIconChange={(val) => handleIconChange("phoneIcon", val)} />
+                <IconCustomizer label="Email Icon" iconValue={formState.emailIcon} onIconChange={(val) => handleIconChange("emailIcon", val)} />
+                <IconCustomizer label="WhatsApp Icon" iconValue={formState.whatsappIcon} onIconChange={(val) => handleIconChange("whatsappIcon", val)} />
+                <IconCustomizer label="Messenger Icon" iconValue={formState.messengerIcon} onIconChange={(val) => handleIconChange("messengerIcon", val)} />
             </div>
         </div>
         
         <div className="pt-2">
           <button type="submit" disabled={isSaving} className={buttonStyle}>
-            {isSaving ? 'Saving...' : 'Save Changes'}
+            {isSaving ? "Saving..." : "Save Changes"}
           </button>
         </div>
       </form>

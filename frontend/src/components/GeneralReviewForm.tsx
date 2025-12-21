@@ -1,10 +1,10 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
-import { useAuth } from '../contexts/AuthContext';
-import { ReviewTarget } from '../types';
-import StarRating from './StarRating';
-import { GUEST_USER_ID } from '../constants';
-import { useToast } from '../contexts/ToastContext';
+import { useAuth } from "@/contexts/AuthContext";
+import { ReviewTarget } from "../types";
+import StarRating from "./StarRating";
+import { GUEST_USER_ID } from "../constants";
+import { useToast } from "@/contexts/ToastContext";
 
 interface GeneralReviewFormProps {
   onSubmitSuccess: () => void;

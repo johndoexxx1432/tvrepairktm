@@ -3,13 +3,13 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { Link } from 'react-router-dom';
-import { useSettings } from '../contexts/SettingsContext';
-import { useAuth } from '../contexts/AuthContext';
-import { AppSettings, UserPreferences } from '../types'; 
-import { uploadToCloudinary } from '../utils/cloudinaryUploader';
-import { useToast } from '../contexts/ToastContext';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { Link } from "react-router-dom";
+import { useSettings } from "@/contexts/SettingsContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { AppSettings, UserPreferences } from "../types"; 
+import { uploadToCloudinary } from "../utils/cloudinaryUploader";
+import { useToast } from "@/contexts/ToastContext";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 const SettingsPage: React.FC = () => {
   const { 
@@ -19,15 +19,15 @@ const SettingsPage: React.FC = () => {
   const { addToast } = useToast();
 
   // Appearance states
-  const [tempPrimary, setTempPrimary] = useState('');
-  const [tempBackground, setTempBackground] = useState('');
-  const [tempText, setTempText] = useState('');
+  const [tempPrimary, setTempPrimary] = useState("");
+  const [tempBackground, setTempBackground] = useState("");
+  const [tempText, setTempText] = useState("");
 
   // Profile states
   const [profileFormData, setProfileFormData] = useState({
-    name: '',
-    contactNumber: '',
-    profilePictureUrl: '',
+    name: "",
+    contactNumber: "",
+    profilePictureUrl: "",
   });
   const [profilePictureFile, setProfilePictureFile] = useState<File | null>(null);
   const [profilePicturePreview, setProfilePicturePreview] = useState<string | null>(null);
@@ -35,24 +35,24 @@ const SettingsPage: React.FC = () => {
   const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
 
   useEffect(() => {
-    const isCurrentlyDark = document.documentElement.classList.contains('dark');
+    const isCurrentlyDark = document.documentElement.classList.contains("dark");
     if (appSettings.customThemeColors) {
       setTempPrimary(appSettings.customThemeColors.primary);
       setTempBackground(appSettings.customThemeColors.background);
       setTempText(appSettings.customThemeColors.text);
     } else {
-      setTempPrimary(isCurrentlyDark ? '#3B82F6' : '#2563EB'); 
-      setTempBackground(isCurrentlyDark ? '#1f2937' : '#ffffff'); 
-      setTempText(isCurrentlyDark ? '#f3f4f6' : '#1f2937'); 
+      setTempPrimary(isCurrentlyDark ? "#3B82F6" : "#2563EB"); 
+      setTempBackground(isCurrentlyDark ? "#1f2937" : "#ffffff"); 
+      setTempText(isCurrentlyDark ? "#f3f4f6" : "#1f2937"); 
     }
   }, [appSettings.customThemeColors, appSettings.theme]);
 
   useEffect(() => {
     if (currentUser) {
       setProfileFormData({
-        name: currentUser.name || '',
-        contactNumber: currentUser.contactNumber || '',
-        profilePictureUrl: currentUser.profilePictureUrl || '',
+        name: currentUser.name || "",
+        contactNumber: currentUser.contactNumber || "",
+        profilePictureUrl: currentUser.profilePictureUrl || "",
       });
       setProfilePicturePreview(currentUser.profilePictureUrl || null);
     }
@@ -60,7 +60,7 @@ const SettingsPage: React.FC = () => {
 
 
   const handleThemeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    updateAppSettings({ theme: event.target.value as AppSettings['theme'] });
+    updateAppSettings({ theme: event.target.value as AppSettings["theme"] });
   };
 
   const handleReduceMotionChange = () => {
@@ -73,7 +73,7 @@ const SettingsPage: React.FC = () => {
     }
   };
 
-  const handleFontSizeChange = (size: AppSettings['fontSize']) => {
+  const handleFontSizeChange = (size: AppSettings["fontSize"]) => {
     updateAppSettings({ fontSize: size });
   };
 
@@ -85,16 +85,16 @@ const SettingsPage: React.FC = () => {
         text: tempText,
       },
     });
-    addToast('Custom theme colors applied.', 'success');
+    addToast("Custom theme colors applied.", "success");
   };
 
   const handleResetCustomColors = () => {
     updateAppSettings({ customThemeColors: null });
-    const isCurrentlyDark = appSettings.theme === 'dark' || (appSettings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    setTempPrimary(isCurrentlyDark ? '#3B82F6' : '#2563EB');
-    setTempBackground(isCurrentlyDark ? '#1f2937' : '#ffffff');
-    setTempText(isCurrentlyDark ? '#f3f4f6' : '#1f2937');
-    addToast('Theme colors have been reset.', 'info');
+    const isCurrentlyDark = appSettings.theme === "dark" || (appSettings.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    setTempPrimary(isCurrentlyDark ? "#3B82F6" : "#2563EB");
+    setTempBackground(isCurrentlyDark ? "#1f2937" : "#ffffff");
+    setTempText(isCurrentlyDark ? "#f3f4f6" : "#1f2937");
+    addToast("Theme colors have been reset.", "info");
   };
   
   const handleProfileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -105,15 +105,15 @@ const SettingsPage: React.FC = () => {
   const handleProfilePictureFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-        if (!file.type.startsWith('image/')) {
-            addToast('Invalid file type. Please select an image.', 'error');
-            e.target.value = ''; return;
+        if (!file.type.startsWith("image/")) {
+            addToast("Invalid file type. Please select an image.", "error");
+            e.target.value = ""; return;
         }
         setProfilePictureFile(file);
         const reader = new FileReader();
         reader.onloadend = () => setProfilePicturePreview(reader.result as string);
         reader.readAsDataURL(file);
-        setProfileFormData(prev => ({ ...prev, profilePictureUrl: '' })); 
+        setProfileFormData(prev => ({ ...prev, profilePictureUrl: "" })); 
     } else {
         setProfilePictureFile(null);
         setProfilePicturePreview(currentUser?.profilePictureUrl || null);
@@ -123,9 +123,9 @@ const SettingsPage: React.FC = () => {
   const clearProfilePictureSelection = () => {
     setProfilePictureFile(null);
     setProfilePicturePreview(currentUser?.profilePictureUrl || null);
-    const fileInput = document.getElementById('settingsProfilePictureFile') as HTMLInputElement;
-    if (fileInput) fileInput.value = '';
-    setProfileFormData(prev => ({ ...prev, profilePictureUrl: currentUser?.profilePictureUrl || '' }));
+    const fileInput = document.getElementById("settingsProfilePictureFile") as HTMLInputElement;
+    if (fileInput) fileInput.value = "";
+    setProfileFormData(prev => ({ ...prev, profilePictureUrl: currentUser?.profilePictureUrl || "" }));
   };
 
   const handleProfileSaveChanges = async (e: FormEvent) => {
@@ -138,18 +138,18 @@ const SettingsPage: React.FC = () => {
     if (profilePictureFile) {
       setIsUploadingProfilePic(true);
       try {
-        newProfilePicUrl = await uploadToCloudinary(profilePictureFile, 'image');
+        newProfilePicUrl = await uploadToCloudinary(profilePictureFile, "image");
       } catch (uploadError: any) {
-        addToast(`Profile picture upload failed: ${uploadError.message || 'Ensure Cloudinary is configured.'}`, 'error');
+        addToast(`Profile picture upload failed: ${uploadError.message || "Ensure Cloudinary is configured."}`, "error");
         setIsUpdatingProfile(false); setIsUploadingProfilePic(false); return;
       }
       setIsUploadingProfilePic(false);
     }
     
-    const dataToUpdate: Partial<Pick<typeof profileFormData, 'name' | 'contactNumber' | 'profilePictureUrl'>> = {};
-    if (profileFormData.name !== (currentUser.name || '')) dataToUpdate.name = profileFormData.name;
-    if (profileFormData.contactNumber !== (currentUser.contactNumber || '')) dataToUpdate.contactNumber = profileFormData.contactNumber;
-    if (newProfilePicUrl !== (currentUser.profilePictureUrl || '')) dataToUpdate.profilePictureUrl = newProfilePicUrl;
+    const dataToUpdate: Partial<Pick<typeof profileFormData, "name" | "contactNumber" | "profilePictureUrl">> = {};
+    if (profileFormData.name !== (currentUser.name || "")) dataToUpdate.name = profileFormData.name;
+    if (profileFormData.contactNumber !== (currentUser.contactNumber || "")) dataToUpdate.contactNumber = profileFormData.contactNumber;
+    if (newProfilePicUrl !== (currentUser.profilePictureUrl || "")) dataToUpdate.profilePictureUrl = newProfilePicUrl;
     
     try {
       if (Object.keys(dataToUpdate).length > 0) {
@@ -197,7 +197,7 @@ const SettingsPage: React.FC = () => {
             <div>
               <label className={labelClasses}>Profile Picture</label>
               <div className="mt-2 flex items-center space-x-4">
-                <img src={profilePicturePreview || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser?.name || currentUser?.username || 'U')}&background=random&color=fff`} alt="Profile preview" className="h-20 w-20 rounded-full object-cover shadow"/>
+                <img src={profilePicturePreview || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser?.name || currentUser?.username || "U")}&background=random&color=fff`} alt="Profile preview" className="h-20 w-20 rounded-full object-cover shadow"/>
                 <div className="flex-grow">
                   <input type="file" id="settingsProfilePictureFile" accept="image/*" onChange={handleProfilePictureFileChange} className="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-violet-50 file:text-violet-700 hover:file:bg-violet-100" />
                   {profilePictureFile && <button type="button" onClick={clearProfilePictureSelection} className="mt-1 text-xs text-red-600 hover:underline">Clear selection</button>}
@@ -206,7 +206,7 @@ const SettingsPage: React.FC = () => {
             </div>
             <div className="text-right">
               <button type="submit" disabled={isUpdatingProfile || isUploadingProfilePic} className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-md shadow-sm transition duration-150 ease-in-out disabled:opacity-60">
-                {isUploadingProfilePic ? 'Uploading...' : isUpdatingProfile ? 'Saving...' : 'Save Profile Changes'}
+                {isUploadingProfilePic ? "Uploading..." : isUpdatingProfile ? "Saving..." : "Save Profile Changes"}
               </button>
             </div>
           </form>

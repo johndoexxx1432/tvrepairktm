@@ -3,14 +3,14 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { useParams, useNavigate } from 'react-router-dom';
-import { useData } from '../contexts/DataContext';
-import { useAuth } from '../contexts/AuthContext';
-import RepairStatusCard from '../components/RepairStatusCard';
-import LoadingSpinner from '../components/LoadingSpinner';
-import { RepairRequest, RepairStatus } from '../types';
-import ReviewForm from '../components/ReviewForm';
-import ReviewList from '../components/ReviewList';
+import { useParams, useNavigate } from "react-router-dom";
+import { useData } from "@/contexts/DataContext";
+import { useAuth } from "@/contexts/AuthContext";
+import RepairStatusCard from "../components/RepairStatusCard";
+import LoadingSpinner from "../components/LoadingSpinner";
+import { RepairRequest, RepairStatus } from "../types";
+import ReviewForm from "../components/ReviewForm";
+import ReviewList from "../components/ReviewList";
 
 const TrackRepairPage: React.FC = () => {
   const { isLoading, getRepairRequestById, reviews, refetchData } = useData();
@@ -18,12 +18,12 @@ const TrackRepairPage: React.FC = () => {
   const { requestId: paramRequestId } = useParams<{ requestId?: string }>();
   const navigate = useNavigate(); 
   
-  const [searchId, setSearchId] = useState<string>(paramRequestId || '');
+  const [searchId, setSearchId] = useState<string>(paramRequestId || "");
   const [trackedRequest, setTrackedRequest] = useState<RepairRequest | null | undefined>(undefined); 
   const [isSearching, setIsSearching] = useState<boolean>(false);
 
-  const repairReviews = reviews.filter(r => r.targetId === trackedRequest?.id && r.targetType === 'repair');
-  const hasUserReviewed = currentUser && reviews.some(r => r.targetId === trackedRequest?.id && r.targetType === 'repair' && r.userId === currentUser.id);
+  const repairReviews = reviews.filter(r => r.targetId === trackedRequest?.id && r.targetType === "repair");
+  const hasUserReviewed = currentUser && reviews.some(r => r.targetId === trackedRequest?.id && r.targetType === "repair" && r.userId === currentUser.id);
 
   const canReview = trackedRequest && (trackedRequest.status === RepairStatus.DELIVERED || trackedRequest.status === RepairStatus.REPAIRED);
 
@@ -92,7 +92,7 @@ const TrackRepairPage: React.FC = () => {
             className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
             />
             <button type="submit" disabled={isSearching} className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm disabled:opacity-50">
-            {isSearching ? 'Searching...' : 'Search'}
+            {isSearching ? "Searching..." : "Search"}
             </button>
         </div>
       </form>
@@ -100,7 +100,7 @@ const TrackRepairPage: React.FC = () => {
       {isSearching && <LoadingSpinner />}
       
       {trackedRequest === null && !isSearching && (
-        <p className="text-center text-red-500 text-lg">{`Repair ID '${searchId}' not found. Please check the ID and try again.`}</p>
+        <p className="text-center text-red-500 text-lg">{`Repair ID "${searchId}" not found. Please check the ID and try again.`}</p>
       )}
 
       {trackedRequest && !isSearching && (

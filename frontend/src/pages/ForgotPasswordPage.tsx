@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
 
-import { Link } from 'react-router-dom';
-import { useToast } from '../contexts/ToastContext';
-import * as api from '../services/apiService';
+import { Link } from "react-router-dom";
+import { useToast } from "@/contexts/ToastContext";
+import * as api from "../services/apiService";
 
 const ForgotPasswordPage: React.FC = () => {
     const [email, setEmail] = useState('');

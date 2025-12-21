@@ -26,7 +26,7 @@ const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, onClose }
 
         const lowerCaseQuery = debouncedQuery.toLowerCase();
 
-        const filteredPosts = blogPosts.filter(post => 
+        const filteredPosts = (blogPosts ?? []).filter(post => 
             post.status === 'Published' && (
               post.title.toLowerCase().includes(lowerCaseQuery) ||
               post.snippet.toLowerCase().includes(lowerCaseQuery)

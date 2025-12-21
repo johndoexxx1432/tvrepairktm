@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
 
-import { useAdmin } from '../../contexts/AdminContext';
-import { Product } from '../../types';
-import AdminProductFormModal from './components/AdminProductFormModal';
+import { useAdmin } from "@/contexts/AdminContext";
+import { Product } from "../../types";
+import AdminProductFormModal from "./components/AdminProductFormModal";
 
 const buttonStyle = "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm disabled:opacity-50 transition-colors";
 

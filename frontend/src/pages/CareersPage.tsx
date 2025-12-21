@@ -2,11 +2,11 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 
 
-import { useContent } from '../contexts/ContentContext';
-import { useData } from '../contexts/DataContext';
-import LoadingSpinner from '../components/LoadingSpinner';
-import { JobOpening } from '../types';
-import JobApplicationModal from '../components/JobApplicationModal';
+import { useContent } from "@/contexts/ContentContext";
+import { useData } from "@/contexts/DataContext";
+import LoadingSpinner from "../components/LoadingSpinner";
+import { JobOpening } from "../types";
+import JobApplicationModal from "../components/JobApplicationModal";
 
 const CareersPage: React.FC = () => {
   const { careersPageInfo, isLoading: isContentLoading } = useContent();
