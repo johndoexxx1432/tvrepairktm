@@ -74,8 +74,8 @@ app.use("/api/emails", sensitiveLimiter);
 // -------------------------------------
 
 // ENV example:
-// FRONTEND_URL="https://rucg.xyz,https://www.rucg.xyz"
-const allowedOrigins = (process.env.FRONTEND_URL || "")
+// FRONTEND_URL="http://localhost:5173,https://staging.rucg.org,https://www.rucg.org,https://rucg.org"
+const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173,https://staging.rucg.org,https://www.rucg.org,https://rucg.org")
   .split(",")
   .map((o) => o.trim())
   .filter(Boolean);

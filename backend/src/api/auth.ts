@@ -14,7 +14,11 @@ const hashToken = (token: string) =>
 
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-key";
-const FRONTEND_URL = process.env.FRONTEND_URL?.split(",")[0] || "https://rucg.xyz";
+const FRONTEND_URL =
+  process.env.FRONTEND_URL?.split(",")[0] ||
+  (process.env.NODE_ENV === "production"
+    ? "https://www.rucg.org"
+    : "http://localhost:5173");
 const ADMIN_EMAIL = "tvrepairkathmandu@gmail.com";
 
 // Log router initialization

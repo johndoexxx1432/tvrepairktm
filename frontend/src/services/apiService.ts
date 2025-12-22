@@ -3,9 +3,18 @@ import axios from "axios";
 // ===============================================
 // BASE URL
 // ===============================================
-const BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ||
-  "https://rucg.xyz/api";
+const fallbackBaseByMode: Record<string, string> = {
+  development: "http://localhost:3000/api",
+  staging: "https://staging.rucg.org/api",
+  production: "https://www.rucg.org/api",
+};
+
+const resolvedEnvBase = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "");
+const fallbackBase =
+  fallbackBaseByMode[import.meta.env.MODE] ||
+  `${window.location.origin.replace(/\\/$/, "")}/api`;
+
+const BASE_URL = resolvedEnvBase || fallbackBase;
 
 console.log("🌍 API BASE URL:", BASE_URL);
 
