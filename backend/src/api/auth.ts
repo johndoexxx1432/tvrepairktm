@@ -90,9 +90,8 @@ router.get("/test-db", async (req: Request, res: Response) => {
 // ✔ LOGIN
 // ------------------------------------------
 router.post("/login", requireJsonBody, async (req: Request, res: Response) => {
-  await logToFile(`Login attempt: ${JSON.stringify(req.body)}`);
-
   const { email, password } = req.body;
+  await logToFile(`Login attempt for email/username: ${email ?? "unknown"}`);
 
   if (!email || !password)
     return res.status(400).json({ message: "Email and password required" });
