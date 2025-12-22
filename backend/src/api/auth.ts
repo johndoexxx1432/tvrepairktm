@@ -1,6 +1,6 @@
 import { authMiddleware, type AuthRequest } from "../middleware/authMiddleware.js";
 import { requireAdmin, adminMiddleware } from "../middleware/requireAdmin.js";
-import { Router, Request, Response } from "express";
+import { Router, Request, Response, type RequestHandler } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
@@ -19,6 +19,23 @@ const ADMIN_EMAIL = "tvrepairkathmandu@gmail.com";
 
 // Log router initialization
 logToFile("Auth router initialized");
+
+// Ensure callers send JSON bodies and the correct content type.
+const requireJsonBody: RequestHandler = (req, res, next) => {
+  if (!req.is("application/json")) {
+    return res
+      .status(400)
+      .json({ message: "Content-Type must be application/json" });
+  }
+
+  if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+    return res
+      .status(400)
+      .json({ message: "Request body must be a valid JSON object" });
+  }
+
+  return next();
+};
 
 
 router.get("/me", authMiddleware, async (req, res) => {
@@ -48,9 +65,6 @@ router.get("/me", authMiddleware, async (req, res) => {
     res.status(500).json({ message: "Server error", error: e.message });
   }
 });
-   
-
-
 
 // ------------------------------------------
 // ✔ TEST DB
@@ -71,13 +85,8 @@ router.get("/test-db", async (req: Request, res: Response) => {
 // ------------------------------------------
 // ✔ LOGIN
 // ------------------------------------------
-router.post("/login", async (req: Request, res: Response) => {
-  const contentType = req.get("Content-Type");
+router.post("/login", requireJsonBody, async (req: Request, res: Response) => {
   await logToFile(`Login attempt: ${JSON.stringify(req.body)}`);
-
-  if (contentType !== "application/json") {
-    return res.status(400).json({ message: "Content-Type must be application/json" });
-  }
 
   const { email, password } = req.body;
 
@@ -113,12 +122,7 @@ router.post("/login", async (req: Request, res: Response) => {
 // ------------------------------------------
 // ✔ REGISTER
 // ------------------------------------------
-router.post("/register", async (req: Request, res: Response) => {
-  const contentType = req.get("Content-Type");
-  if (contentType !== "application/json") {
-    return res.status(400).json({ message: "Content-Type must be application/json" });
-  }
-
+router.post("/register", requireJsonBody, async (req: Request, res: Response) => {
   const { username, name, email, password, contactNumber, profilePictureUrl } = req.body;
 
   if (!username || !name || !email || !password) {
@@ -167,7 +171,7 @@ router.post("/register", async (req: Request, res: Response) => {
 // ======================================================
 // 🔐 FORGOT PASSWORD (secure, token hashed in DB)
 // ======================================================
-router.post("/forgot-password", async (req: Request, res: Response) => {
+router.post("/forgot-password", requireJsonBody, async (req: Request, res: Response) => {
   const { email } = req.body;
 
   try {
@@ -206,7 +210,7 @@ router.post("/forgot-password", async (req: Request, res: Response) => {
 // ======================================================
 // 🔐 RESET PASSWORD
 // ======================================================
-router.post("/reset-password", async (req: Request, res: Response) => {
+router.post("/reset-password", requireJsonBody, async (req: Request, res: Response) => {
   const { token, newPassword } = req.body;
 
   if (!token || !newPassword) {
