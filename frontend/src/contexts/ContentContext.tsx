@@ -54,6 +54,7 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
   const { addToast } = useToast();
 
   const [isLoading, setIsLoading] = useState(true);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [aboutUsContent, setAboutUsContent] = useState<AboutUsPageContent | null>(null);
   const [servicesContent, setServicesContent] = useState<ServicesPageContent | null>(null);
   const [whyChooseUsContent, setWhyChooseUsContent] = useState<WhyChooseUsPageContent | null>(null);
@@ -107,8 +108,10 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
     };
   };
 
-  const fetchContent = useCallback(async () => {
-    setIsLoading(true);
+  const fetchContent = useCallback(async (showLoading = false) => {
+    if (showLoading || !hasLoadedOnce) {
+      setIsLoading(true);
+    }
 
     try {
       const [
@@ -168,12 +171,15 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
       addToast("Error loading content: " + err.message, "error");
     }
 
-    setIsLoading(false);
-  }, [addToast]);
+    if (showLoading || !hasLoadedOnce) {
+      setIsLoading(false);
+      setHasLoadedOnce(true);
+    }
+  }, [addToast, hasLoadedOnce]);
 
   useEffect(() => {
-    fetchContent();
-    const interval = setInterval(fetchContent, 30000);
+    fetchContent(true);
+    const interval = setInterval(() => fetchContent(false), 30000);
     return () => clearInterval(interval);
   }, [fetchContent]);
 
