@@ -7,7 +7,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { User, UserRole } from "../types";
 import { useToast } from "./ToastContext";
 import * as api from "../services/apiService";
-import { GUEST_USER_ID } from "../constants";
+import { GUEST_USER_ID, SOCIAL_LOGIN_ENABLED } from "../constants";
 import { jwtDecode } from "jwt-decode";
 //import axios from "axios";
 
@@ -162,6 +162,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const handleSocialLogin = async (
     provider: "google" | "facebook" | "x" | "github"
   ): Promise<boolean> => {
+    if (!SOCIAL_LOGIN_ENABLED) {
+      addToast("Social logins are temporarily unavailable.", "info");
+      return false;
+    }
     try {
       const data = await api.socialLogin(provider);
       localStorage.setItem("token", data.token);

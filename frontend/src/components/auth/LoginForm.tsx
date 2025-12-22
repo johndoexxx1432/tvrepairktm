@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { SOCIAL_LOGIN_ENABLED } from "@/constants";
 
 // Icons
 const EyeIcon = () => ( <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5"> <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /> <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /> </svg> );
@@ -91,16 +92,24 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLoginSuccess }) => {
           </button>
         </div>
       </form>
-      <div className="relative my-4">
-        <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-300" /></div>
-        <div className="relative flex justify-center text-sm"><span className="px-2 bg-white text-gray-500">Or continue with</span></div>
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        <button type="button" onClick={() => handleSocialLogin(loginWithGoogle)} className={socialButtonClasses}><GoogleIcon /><span className="ml-2">Google</span></button>
-        <button type="button" onClick={() => handleSocialLogin(loginWithFacebook)} className={socialButtonClasses}><FacebookIcon /><span className="ml-2">Facebook</span></button>
-        <button type="button" onClick={() => handleSocialLogin(loginWithX)} className={socialButtonClasses}><XIcon /><span className="ml-2">X / Twitter</span></button>
-        <button type="button" onClick={() => handleSocialLogin(loginWithGitHub)} className={socialButtonClasses}><GitHubIcon /><span className="ml-2">GitHub</span></button>
-      </div>
+      {SOCIAL_LOGIN_ENABLED ? (
+        <>
+          <div className="relative my-4">
+            <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-300" /></div>
+            <div className="relative flex justify-center text-sm"><span className="px-2 bg-white text-gray-500">Or continue with</span></div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <button type="button" onClick={() => handleSocialLogin(loginWithGoogle)} className={socialButtonClasses}><GoogleIcon /><span className="ml-2">Google</span></button>
+            <button type="button" onClick={() => handleSocialLogin(loginWithFacebook)} className={socialButtonClasses}><FacebookIcon /><span className="ml-2">Facebook</span></button>
+            <button type="button" onClick={() => handleSocialLogin(loginWithX)} className={socialButtonClasses}><XIcon /><span className="ml-2">X / Twitter</span></button>
+            <button type="button" onClick={() => handleSocialLogin(loginWithGitHub)} className={socialButtonClasses}><GitHubIcon /><span className="ml-2">GitHub</span></button>
+          </div>
+        </>
+      ) : (
+        <p className="text-center text-sm text-gray-500">
+          Social login options are temporarily unavailable.
+        </p>
+      )}
     </div>
   );
 };
