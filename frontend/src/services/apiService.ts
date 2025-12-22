@@ -98,8 +98,8 @@ export const socialLogin = async (provider, token) =>
 export const updateMyProfile = async (data) =>
   (await api.put(`/auth/profile`, data)).data;
 
-export const changeMyPassword = async (data) =>
-  (await api.put(`/auth/password`, data)).data;
+export const changeMyPassword = async (oldPassword, newPassword) =>
+  (await api.put(`/auth/password`, { oldPassword, newPassword })).data;
 
 export const requestPasswordReset = async (email) =>
   (await api.post(`/auth/forgot-password`, { email })).data;

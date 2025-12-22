@@ -48,7 +48,85 @@ router.get("/me", authMiddleware, async (req, res) => {
     res.status(500).json({ message: "Server error", error: e.message });
   }
 });
-   
+
+router.put("/profile", authMiddleware, async (req, res) => {
+  try {
+    const { id } = (req as AuthRequest).user;
+    const { name, contactNumber, profilePictureUrl } = req.body;
+
+    const updateData: Record<string, unknown> = {};
+    if (name !== undefined) updateData.name = name;
+    if (contactNumber !== undefined) updateData.contactNumber = contactNumber;
+    if (profilePictureUrl !== undefined)
+      updateData.profilePictureUrl = profilePictureUrl;
+
+    if (Object.keys(updateData).length === 0) {
+      res.status(400).json({ message: "No profile changes provided" });
+      return;
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id },
+      data: updateData,
+    });
+
+    const { password: _, ...safeUser } = updatedUser;
+    res.json(safeUser);
+  } catch (e: any) {
+    res
+      .status(500)
+      .json({ message: "Failed to update profile", error: e.message });
+  }
+});
+
+router.put("/password", authMiddleware, async (req, res) => {
+  const { id } = (req as AuthRequest).user;
+  const { oldPassword, newPassword } = req.body;
+
+  if (!oldPassword || !newPassword) {
+    res
+      .status(400)
+      .json({ message: "Old and new passwords are required" });
+    return;
+  }
+
+  try {
+    const user = await prisma.user.findUnique({ where: { id } });
+    if (!user || !user.password) {
+      res
+        .status(400)
+        .json({ message: "User not found or password not set." });
+      return;
+    }
+
+    if (user.email === ADMIN_EMAIL) {
+      res.status(403).json({
+        message: "Password for this special account cannot be changed here.",
+      });
+      return;
+    }
+
+    const isMatch = await bcrypt.compare(oldPassword, user.password);
+    if (!isMatch) {
+      res.status(401).json({ message: "Incorrect old password." });
+      return;
+    }
+
+    const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+    await prisma.user.update({
+      where: { id },
+      data: { password: hashedNewPassword },
+    });
+
+    res.json({ message: "Password updated successfully." });
+  } catch (e: any) {
+    const errorMessage = e instanceof Error ? e.message : "Unknown error";
+    res.status(500).json({
+      message: "Failed to change password",
+      error: errorMessage,
+    });
+  }
+});
 
 
 
