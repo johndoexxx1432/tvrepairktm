@@ -14,7 +14,7 @@ module.exports = {
         DATABASE_URL: process.env.DATABASE_URL,
         JWT_SECRET: process.env.JWT_SECRET,
 
-        FRONTEND_URL: "https://rucg.xyz,https://www.rucg.xyz",
+        FRONTEND_URL: "https://rucg.org,https://www.rucg.org",
 
         SMTP_HOST: process.env.SMTP_HOST,
         SMTP_PORT: process.env.SMTP_PORT,

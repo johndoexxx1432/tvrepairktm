@@ -87,7 +87,7 @@ const wrapTemplate = (title: string, message: string): string => `
 //  PASSWORD RESET EMAIL
 // ================================
 export const sendPasswordResetEmail = async (email: string, token: string): Promise<void> => {
-  const resetLink = `https://www.rucg.xyz/reset-password?token=${token}`;
+  const resetLink = `${process.env.FRONTEND_URL?.split(",")[0] || "https://www.rucg.org"}/reset-password?token=${token}`;
 
   const html = wrapTemplate(
     "Reset Your Password",
@@ -179,4 +179,3 @@ export const sendBulkEmail = async (recipients: string[], subject: string, html:
   await Promise.allSettled(jobs);
   console.log(`📢 Bulk email finished → ${recipients.length} recipients`);
 };
-
