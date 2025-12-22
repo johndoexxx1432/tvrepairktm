@@ -1,12 +1,10 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
-
-
-
+import React, { useEffect, useState } from "react";
 
 import { Link } from 'react-router-dom';
 import Modal from './Modal';
 import { BlogPost } from '../types';
 import { useDebounce } from '../utils/hooks';
+import { useData } from "@/contexts/DataContext";
 
 interface GlobalSearchModalProps {
   isOpen: boolean;
@@ -17,6 +15,7 @@ const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, onClose }
     const [query, setQuery] = useState('');
     const debouncedQuery = useDebounce(query, 300);
     const [results, setResults] = useState<{ posts: BlogPost[] }>({ posts: [] });
+    const { blogPosts = [] } = useData();
 
     useEffect(() => {
         if (!debouncedQuery.trim()) {
