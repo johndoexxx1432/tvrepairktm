@@ -34,3 +34,4 @@ export const JOB_TYPE_OPTIONS: FormFieldOption[] = [
 export const GUEST_USER_ID = 'guest_user';
 export const ADMIN_EMAIL = 'tvrepairkathmandu@gmail.com';
 export const HISTORICAL_REPAIR_COUNT = 5000;
+export const SOCIAL_LOGIN_ENABLED = false;
