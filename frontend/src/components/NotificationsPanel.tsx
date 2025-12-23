@@ -1,7 +1,8 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
-
+import React from "react";
 
 import { Link } from "react-router-dom";
+
+import { useData } from "../contexts/DataContext";
 import { AppNotification } from "../types";
 
 interface NotificationsPanelProps {
@@ -9,6 +10,12 @@ interface NotificationsPanelProps {
 }
 
 const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ onClose }) => {
+  const {
+    notifications,
+    unreadNotificationCount,
+    markNotificationAsRead,
+    markAllCurrentUserNotificationsAsRead,
+  } = useData();
 
   const displayedNotifications = notifications.slice(0, 10);
 
