@@ -6,13 +6,18 @@ import axios from "axios";
 const fallbackBaseByMode: Record<string, string> = {
   development: "http://localhost:3000/api",
   staging: "https://staging.rucg.org/api",
-  production: "https://www.rucg.org/api",
+  production: "https://www.rucg.xyz/api",
 };
 
 const resolvedEnvBase = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "");
+const originBase =
+  typeof window !== "undefined"
+    ? `${window.location.origin.replace(/\/$/, "")}/api`
+    : undefined;
 const fallbackBase =
+  originBase ||
   fallbackBaseByMode[import.meta.env.MODE] ||
-  `${window.location.origin.replace(/\/$/, "")}/api`;
+  "http://localhost:3000/api";
 
 const BASE_URL = resolvedEnvBase || fallbackBase;
 
