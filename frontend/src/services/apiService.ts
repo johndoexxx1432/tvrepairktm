@@ -5,7 +5,7 @@ import axios from "axios";
 // ===============================================
 const fallbackBaseByMode: Record<string, string> = {
   development: "http://localhost:3000/api",
-  staging: "https://staging.rucg.org/api",
+  staging: "https://staging.rucg.xyz/api",
   production: "https://www.rucg.xyz/api",
 };
 

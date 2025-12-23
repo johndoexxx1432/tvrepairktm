@@ -17,7 +17,7 @@ const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-key";
 const FRONTEND_URL =
   process.env.FRONTEND_URL?.split(",")[0] ||
   (process.env.NODE_ENV === "production"
-    ? "https://www.rucg.org"
+    ? "https://www.rucg.xyz"
     : "http://localhost:5173");
 const ADMIN_EMAIL = "tvrepairkathmandu@gmail.com";
 
