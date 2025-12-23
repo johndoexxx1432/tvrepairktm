@@ -1,6 +1,6 @@
 # TV Repair Kathmandu
 
-Website for TV Repair Kathmandu, including frontend (React, TypeScript, Vite) and backend (Node.js, Express, TypeScript). Deployed at https://www.rucg.org.
+Website for TV Repair Kathmandu, including frontend (React, TypeScript, Vite) and backend (Node.js, Express, TypeScript). Deployed at https://www.rucg.xyz.
 
 ## Setup
 1. Clone the repository
