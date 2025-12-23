@@ -49,7 +49,7 @@ const Sidebar: React.FC = () => {
 
     return (
         <aside className="hidden lg:block w-full lg:w-80 flex-shrink-0 order-2 lg:order-3">
-            <div className="sticky top-20 space-y-6">
+            <div className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto custom-scrollbar space-y-6 pr-1">
                 {/* --- Recent Posts Widget --- */}
                 <Widget title="Recent Posts">
                     <ul className="space-y-3">
