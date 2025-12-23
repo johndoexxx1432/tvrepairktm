@@ -12,7 +12,7 @@ const fallbackBaseByMode: Record<string, string> = {
 const resolvedEnvBase = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "");
 const fallbackBase =
   fallbackBaseByMode[import.meta.env.MODE] ||
-  `${window.location.origin.replace(/\\/$/, "")}/api`;
+  `${window.location.origin.replace(/\/$/, "")}/api`;
 
 const BASE_URL = resolvedEnvBase || fallbackBase;
 
