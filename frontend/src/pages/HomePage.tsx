@@ -86,18 +86,22 @@ const HomePage: React.FC = () => {
   ];
 
   return (
-    <div className="bg-gray-100 text-gray-800">
+    <div className="bg-gray-100 text-gray-800 space-y-10 sm:space-y-12 w-full mx-auto">
       {/* Story Slider Section */}
       <div className="w-full">
-        <StorySlider />
+        <div className="rounded-2xl overflow-hidden shadow-lg bg-white/80 backdrop-blur-sm border border-gray-100">
+          <StorySlider />
+        </div>
       </div>
       {/* Hero Slider Section */}
       <div className="w-full">
-        <HeroSlider slides={heroSlides} />
+        <div className="rounded-2xl overflow-hidden shadow-lg bg-white/80 backdrop-blur-sm border border-gray-100">
+          <HeroSlider slides={heroSlides} />
+        </div>
       </div>
       {/* TODO: Adjust HeroSlider.tsx with text-4xl sm:text-5xl md:text-6xl for headings, text-xs sm:text-sm for subtext, p-3 sm:p-4 */}
       {/* About Us Summary Section (Dedication Section) */}
-      <section className="py-10 bg-gray-50 px-4">
+      <section className="py-10 bg-gray-50 px-4 rounded-2xl shadow-sm border border-gray-100">
         <div className="container mx-auto text-center max-w-3xl">
           <h2 className="text-2xl sm:text-3xl font-bold mb-4">
             Your Trusted Local TV Repair Experts
@@ -111,7 +115,7 @@ const HomePage: React.FC = () => {
         </div>
       </section>
       {/* Our Progress to Date Section */}
-      <section className="py-10 bg-indigo-50 px-4">
+      <section className="py-10 bg-indigo-50 px-4 rounded-2xl shadow-sm border border-indigo-100">
         <div className="container mx-auto">
           <div className="text-center mb-6">
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-4">
@@ -197,7 +201,7 @@ const HomePage: React.FC = () => {
         <TestimonialsSection compact={true} />
       </div>
       {/* Explore Our Platform Section */}
-      <section className="py-10 bg-gray-50 px-4">
+      <section className="py-10 bg-gray-50 px-4 rounded-2xl shadow-sm border border-gray-100">
         <div className="container mx-auto text-center">
           <h2 className="text-2xl sm:text-3xl font-bold mb-4">
             Explore Us!
@@ -217,7 +221,7 @@ const HomePage: React.FC = () => {
         </div>
       </section>
       {/* TV Care Tips Section */}
-      <section className="py-10 bg-blue-50 px-4">
+      <section className="py-10 bg-blue-50 px-4 rounded-2xl shadow-sm border border-blue-100">
         <div className="container mx-auto text-center">
           <h2 className="text-2xl sm:text-3xl font-bold mb-4">
             Quick TV Care Tips
@@ -246,7 +250,7 @@ const HomePage: React.FC = () => {
         </div>
       </section>
       {/* Call to Action Section */}
-      <section className="py-10 bg-gray-50 text-gray-800 px-4">
+      <section className="py-10 bg-gray-50 text-gray-800 px-4 rounded-2xl shadow-sm border border-gray-100">
         <div className="container mx-auto text-center max-w-3xl">
           <h2 className="text-2xl sm:text-3xl font-bold mb-4">
             Ready to Get Started?

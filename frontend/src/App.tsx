@@ -69,10 +69,11 @@ const App: React.FC = () => {
       <ScrollToTop />
       <Navbar onSearchClick={() => setSearchOpen(true)} />
 
-      <div className="max-w-screen-2xl mx-auto grid grid-cols-1 lg:grid-cols-[192px_1fr_320px] gap-8 px-4 py-6">
-        <FooterSidebar />
+      <div className="bg-gray-50">
+        <div className="w-full max-w-screen-2xl mx-auto grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)_340px] gap-8 px-4 sm:px-6 lg:px-8 pt-32 sm:pt-28 lg:pt-24 pb-12 items-start">
+          <FooterSidebar />
 
-        <main>
+          <main className="min-h-screen">
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/repair" element={<RepairPage />} />
@@ -102,6 +103,7 @@ const App: React.FC = () => {
         </main>
 
         <Sidebar />
+        </div>
       </div>
 
       <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
