@@ -73,7 +73,7 @@ const App: React.FC = () => {
         <div className="w-full max-w-screen-2xl mx-auto grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)_340px] gap-8 px-4 sm:px-6 lg:px-8 pt-32 sm:pt-28 lg:pt-24 pb-12 items-start">
           <FooterSidebar />
 
-          <main className="min-h-screen">
+          <main className="min-h-screen order-1 lg:order-2 w-full">
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/repair" element={<RepairPage />} />
