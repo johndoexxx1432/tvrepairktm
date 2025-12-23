@@ -10,6 +10,8 @@ import React, {
 import * as api from "../services/apiService";
 import { useAuth } from "./AuthContext";
 import { useToast } from "./ToastContext";
+import { useContent } from "./ContentContext";
+import { useData } from "./DataContext";
 import {
   AboutUsPageContent,
   ServicesPageContent,
@@ -25,6 +27,7 @@ import {
   CareersPageInfo,
   JobOpening,
   Review,
+  RepairRequest,
   NewsletterSubscription,
   EmailCampaign,
   HeroSlide,
@@ -38,9 +41,26 @@ interface AdminContextType {
   allBlogCommentsForAdmin: BlogComment[];
   newsletterSubscriptions: NewsletterSubscription[];
   emailCampaigns: EmailCampaign[];
+  heroSlides: HeroSlide[];
+  blogPosts: BlogPost[];
+  faqItems: FAQItem[];
+  reviews: Review[];
+  repairRequests: RepairRequest[];
+  products: Product[];
+  jobOpenings: JobOpening[];
+  aboutUsContent: AboutUsPageContent | null;
+  servicesContent: ServicesPageContent | null;
+  whyChooseUsContent: WhyChooseUsPageContent | null;
+  contactContent: ContactPageContent | null;
+  faqPageContent: FAQPageContent | null;
+  privacyPolicyContent: SimplePolicyContent | null;
+  termsOfUseContent: SimplePolicyContent | null;
+  warrantyInfoContent: SimplePolicyContent | null;
+  careersPageInfo: CareersPageInfo | null;
   isLoading: boolean;
 
   refetchAdminData: () => Promise<void>;
+  refetchContent: () => Promise<void>;
 
   updateAboutUsContentAsAdmin: (content: AboutUsPageContent) => Promise<boolean>;
   updateServicesContentAsAdmin: (content: ServicesPageContent) => Promise<boolean>;
@@ -103,6 +123,28 @@ export const useAdmin = (): AdminContextType => {
 export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const { addToast } = useToast();
   const { isAdmin } = useAuth();
+  const {
+    aboutUsContent,
+    servicesContent,
+    whyChooseUsContent,
+    contactContent,
+    faqPageContent,
+    privacyPolicyContent,
+    termsOfUseContent,
+    warrantyInfoContent,
+    careersPageInfo,
+    refetchContent,
+  } = useContent();
+  const {
+    heroSlides,
+    blogPosts,
+    faqItems,
+    reviews,
+    repairRequests,
+    products,
+    jobOpenings,
+    refetchData,
+  } = useData();
   const [isLoading, setIsLoading] = useState(true);
 
   const [allUsers, setAllUsers] = useState<User[]>([]);
@@ -168,8 +210,11 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [addToast, isAdmin]);
 
-  const updateContentAction = (page: string, content: any) =>
-    adminAction(api.updatePageContent(page, content), `Page '${page}' updated.`);
+  const updateContentAction = async (page: string, content: any) => {
+    const success = await adminAction(api.updatePageContent(page, content), `Page '${page}' updated.`);
+    if (success) await refetchContent();
+    return success;
+  };
 
   const value: AdminContextType = {
     allUsers,
@@ -177,8 +222,25 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     allBlogCommentsForAdmin,
     newsletterSubscriptions,
     emailCampaigns,
+    heroSlides: heroSlides || [],
+    blogPosts: blogPosts || [],
+    faqItems: faqItems || [],
+    reviews: reviews || [],
+    repairRequests: repairRequests || [],
+    products: products || [],
+    jobOpenings: jobOpenings || [],
+    aboutUsContent: aboutUsContent || null,
+    servicesContent: servicesContent || null,
+    whyChooseUsContent: whyChooseUsContent || null,
+    contactContent: contactContent || null,
+    faqPageContent: faqPageContent || null,
+    privacyPolicyContent: privacyPolicyContent || null,
+    termsOfUseContent: termsOfUseContent || null,
+    warrantyInfoContent: warrantyInfoContent || null,
+    careersPageInfo: careersPageInfo || null,
     isLoading,
     refetchAdminData,
+    refetchContent,
 
     updateAboutUsContentAsAdmin: (c) => updateContentAction("about-us", c),
     updateServicesContentAsAdmin: (c) => updateContentAction("services", c),
@@ -190,27 +252,91 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     updateWarrantyInfoContentAsAdmin: (c) => updateContentAction("warranty-info", c),
     updateCareersPageInfoAsAdmin: (c) => updateContentAction("careers", c),
 
-    addHeroSlideAsAdmin: (d) => adminAction(api.adminCreateHeroSlide(d), "Hero slide added."),
-    updateHeroSlideAsAdmin: (id, d) => adminAction(api.adminUpdateHeroSlide(id, d), "Hero slide updated."),
-    deleteHeroSlideAsAdmin: (id) => adminAction(api.adminDeleteHeroSlide(id), "Hero slide deleted."),
+    addHeroSlideAsAdmin: async (d) => {
+      const success = await adminAction(api.adminCreateHeroSlide(d), "Hero slide added.");
+      if (success) await refetchData();
+      return success;
+    },
+    updateHeroSlideAsAdmin: async (id, d) => {
+      const success = await adminAction(api.adminUpdateHeroSlide(id, d), "Hero slide updated.");
+      if (success) await refetchData();
+      return success;
+    },
+    deleteHeroSlideAsAdmin: async (id) => {
+      const success = await adminAction(api.adminDeleteHeroSlide(id), "Hero slide deleted.");
+      if (success) await refetchData();
+      return success;
+    },
 
-    addBlogPostAsAdmin: (d) => adminAction(api.adminCreateBlogPost(d), "Blog post added."),
-    updateBlogPostAsAdmin: (id, d) => adminAction(api.adminUpdateBlogPost(id, d), "Blog post updated."),
-    deleteBlogPostAsAdmin: (id) => adminAction(api.adminDeleteBlogPost(id), "Blog post deleted."),
+    addBlogPostAsAdmin: async (d) => {
+      const success = await adminAction(api.adminCreateBlogPost(d), "Blog post added.");
+      if (success) await refetchData();
+      return success;
+    },
+    updateBlogPostAsAdmin: async (id, d) => {
+      const success = await adminAction(api.adminUpdateBlogPost(id, d), "Blog post updated.");
+      if (success) await refetchData();
+      return success;
+    },
+    deleteBlogPostAsAdmin: async (id) => {
+      const success = await adminAction(api.adminDeleteBlogPost(id), "Blog post deleted.");
+      if (success) await refetchData();
+      return success;
+    },
 
-    addFAQItemAsAdmin: (d) => adminAction(api.adminCreateFaqItem(d), "FAQ item added."),
-    updateFAQItemAsAdmin: (id, d) => adminAction(api.adminUpdateFaqItem(id, d), "FAQ item updated."),
-    deleteFAQItemAsAdmin: (id) => adminAction(api.adminDeleteFaqItem(id), "FAQ item deleted."),
+    addFAQItemAsAdmin: async (d) => {
+      const success = await adminAction(api.adminCreateFaqItem(d), "FAQ item added.");
+      if (success) await refetchData();
+      return success;
+    },
+    updateFAQItemAsAdmin: async (id, d) => {
+      const success = await adminAction(api.adminUpdateFaqItem(id, d), "FAQ item updated.");
+      if (success) await refetchData();
+      return success;
+    },
+    deleteFAQItemAsAdmin: async (id) => {
+      const success = await adminAction(api.adminDeleteFaqItem(id), "FAQ item deleted.");
+      if (success) await refetchData();
+      return success;
+    },
 
-    addJobOpeningAsAdmin: (d) => adminAction(api.adminCreateJobOpening(d), "Job opening added."),
-    updateJobOpeningAsAdmin: (id, d) => adminAction(api.adminUpdateJobOpening(id, d), "Job opening updated."),
-    deleteJobOpeningAsAdmin: (id) => adminAction(api.adminDeleteJobOpening(id), "Job opening deleted."),
+    addJobOpeningAsAdmin: async (d) => {
+      const success = await adminAction(api.adminCreateJobOpening(d), "Job opening added.");
+      if (success) await refetchData();
+      return success;
+    },
+    updateJobOpeningAsAdmin: async (id, d) => {
+      const success = await adminAction(api.adminUpdateJobOpening(id, d), "Job opening updated.");
+      if (success) await refetchData();
+      return success;
+    },
+    deleteJobOpeningAsAdmin: async (id) => {
+      const success = await adminAction(api.adminDeleteJobOpening(id), "Job opening deleted.");
+      if (success) await refetchData();
+      return success;
+    },
 
-    addProductAsAdmin: (d) => adminAction(api.adminCreateProduct(d), "Product added."),
-    updateProductAsAdmin: (id, d) => adminAction(api.adminUpdateProduct(id, d), "Product updated."),
-    deleteProductAsAdmin: (id) => adminAction(api.adminDeleteProduct(id), "Product deleted."),
+    addProductAsAdmin: async (d) => {
+      const success = await adminAction(api.adminCreateProduct(d), "Product added.");
+      if (success) await refetchData();
+      return success;
+    },
+    updateProductAsAdmin: async (id, d) => {
+      const success = await adminAction(api.adminUpdateProduct(id, d), "Product updated.");
+      if (success) await refetchData();
+      return success;
+    },
+    deleteProductAsAdmin: async (id) => {
+      const success = await adminAction(api.adminDeleteProduct(id), "Product deleted.");
+      if (success) await refetchData();
+      return success;
+    },
 
-    deleteReviewAsAdmin: (id) => adminAction(api.adminDeleteReview(id), "Review deleted."),
+    deleteReviewAsAdmin: async (id) => {
+      const success = await adminAction(api.adminDeleteReview(id), "Review deleted.");
+      if (success) await refetchData();
+      return success;
+    },
 
     loadAllCommentsForAdmin,
     replyToBlogCommentAsAdmin: async (id, reply) => {
@@ -240,14 +366,26 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       return success;
     },
 
-    adminAddRepairRequestInContext: (d) =>
-      adminAction(api.adminCreateRepairRequest(d), "Repair request added."),
-    adminUpdateRepairRequestInContext: (id, d) =>
-      adminAction(api.adminUpdateRepairRequest(id, d), "Repair request updated."),
-    adminDeleteRepairRequestInContext: (id) =>
-      adminAction(api.adminDeleteRepairRequest(id), "Repair request deleted."),
-    toggleRepairVisibility: (recordId, isPublic) =>
-      adminAction(api.adminUpdateRepairRequest(recordId, { isPublic }), "Visibility updated."),
+    adminAddRepairRequestInContext: async (d) => {
+      const success = await adminAction(api.adminCreateRepairRequest(d), "Repair request added.");
+      if (success) await refetchData();
+      return success;
+    },
+    adminUpdateRepairRequestInContext: async (id, d) => {
+      const success = await adminAction(api.adminUpdateRepairRequest(id, d), "Repair request updated.");
+      if (success) await refetchData();
+      return success;
+    },
+    adminDeleteRepairRequestInContext: async (id) => {
+      const success = await adminAction(api.adminDeleteRepairRequest(id), "Repair request deleted.");
+      if (success) await refetchData();
+      return success;
+    },
+    toggleRepairVisibility: async (recordId, isPublic) => {
+      const success = await adminAction(api.adminUpdateRepairRequest(recordId, { isPublic }), "Visibility updated.");
+      if (success) await refetchData();
+      return success;
+    },
 
     adminDeleteNewsletterSubscriptionInContext: async (id) => {
       const success = await adminAction(api.adminDeleteNewsletterSubscription(id), "Subscription deleted.");

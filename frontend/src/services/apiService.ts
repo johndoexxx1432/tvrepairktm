@@ -81,7 +81,7 @@ export const submitComment = async (commentData) =>
   (await api.post(`/blog/posts/${commentData.postId}/comments`, commentData)).data;
 
 export const subscribeToNewsletter = async (email) =>
-  (await api.post(`/newsletter`, { email })).data;
+  (await api.post(`/newsletter/subscribe`, { email })).data;
 
 export const submitRepairRequest = async (data) =>
   (await api.post(`/repairs`, data)).data;
@@ -90,7 +90,7 @@ export const submitReview = async (data) =>
   (await api.post(`/reviews`, data)).data;
 
 export const logActivity = async (data) =>
-  (await api.post(`/content/activity-log`, data)).data;
+  (await api.post(`/activity`, data)).data;
 
 
 
@@ -129,79 +129,79 @@ export const updateMyPreferences = async (prefs) =>
 // ADMIN — FAQ / Hero / Blog / Jobs / Products
 // ===================================================
 export const adminCreateFaqItem = async (data) =>
-  (await api.post(`/admin/faq-items`, data)).data;
+  (await api.post(`/content/faq-items`, data)).data;
 
 export const adminUpdateFaqItem = async (id, data) =>
-  (await api.put(`/admin/faq-items/${id}`, data)).data;
+  (await api.put(`/content/faq-items/${id}`, data)).data;
 
 export const adminDeleteFaqItem = async (id) =>
-  (await api.delete(`/admin/faq-items/${id}`)).data;
+  (await api.delete(`/content/faq-items/${id}`)).data;
 
 export const adminCreateHeroSlide = async (data) =>
-  (await api.post(`/admin/hero-slides`, data)).data;
+  (await api.post(`/content/hero-slides`, data)).data;
 
 export const adminUpdateHeroSlide = async (id, data) =>
-  (await api.put(`/admin/hero-slides/${id}`, data)).data;
+  (await api.put(`/content/hero-slides/${id}`, data)).data;
 
 export const adminDeleteHeroSlide = async (id) =>
-  (await api.delete(`/admin/hero-slides/${id}`)).data;
+  (await api.delete(`/content/hero-slides/${id}`)).data;
 
 export const adminCreateBlogPost = async (data) =>
-  (await api.post(`/admin/blog-posts`, data)).data;
+  (await api.post(`/blog/posts`, data)).data;
 
 export const adminUpdateBlogPost = async (id, data) =>
-  (await api.put(`/admin/blog-posts/${id}`, data)).data;
+  (await api.put(`/blog/posts/${id}`, data)).data;
 
 export const adminDeleteBlogPost = async (id) =>
-  (await api.delete(`/admin/blog-posts/${id}`)).data;
+  (await api.delete(`/blog/posts/${id}`)).data;
 
 export const adminCreateJobOpening = async (data) =>
-  (await api.post(`/admin/job-openings`, data)).data;
+  (await api.post(`/content/job-openings`, data)).data;
 
 export const adminUpdateJobOpening = async (id, data) =>
-  (await api.put(`/admin/job-openings/${id}`, data)).data;
+  (await api.put(`/content/job-openings/${id}`, data)).data;
 
 export const adminDeleteJobOpening = async (id) =>
-  (await api.delete(`/admin/job-openings/${id}`)).data;
+  (await api.delete(`/content/job-openings/${id}`)).data;
 
 export const adminCreateProduct = async (data) =>
-  (await api.post(`/admin/products`, data)).data;
+  (await api.post(`/products`, data)).data;
 
 export const adminUpdateProduct = async (id, data) =>
-  (await api.put(`/admin/products/${id}`, data)).data;
+  (await api.put(`/products/${id}`, data)).data;
 
 export const adminDeleteProduct = async (id) =>
-  (await api.delete(`/admin/products/${id}`)).data;
+  (await api.delete(`/products/${id}`)).data;
 
 export const adminDeleteReview = async (id) =>
-  (await api.delete(`/admin/reviews/${id}`)).data;
+  (await api.delete(`/reviews/${id}`)).data;
 
 // ===================================================
 // ADMIN — USERS
 // ===================================================
 export const adminFetchAllUsers = async () =>
-  (await api.get(`/admin/users`)).data;
+  (await api.get(`/users`)).data;
 
 export const adminCreateUser = async (data) =>
-  (await api.post(`/admin/users`, data)).data;
+  (await api.post(`/users`, data)).data;
 
 export const adminUpdateUser = async (id, data) =>
-  (await api.put(`/admin/users/${id}`, data)).data;
+  (await api.put(`/users/${id}`, data)).data;
 
 export const adminDeleteUser = async (id) =>
-  (await api.delete(`/admin/users/${id}`)).data;
+  (await api.delete(`/users/${id}`)).data;
 
 // ===================================================
 // ADMIN — COMMENTS
 // ===================================================
 export const adminFetchAllComments = async () =>
-  (await api.get(`/admin/comments`)).data;
+  (await api.get(`/blog/comments/all`)).data;
 
 export const adminReplyToComment = async (commentId, replyData) =>
-  (await api.post(`/admin/comments/${commentId}/reply`, replyData)).data;
+  (await api.put(`/blog/comments/${commentId}/reply`, replyData)).data;
 
 export const adminDeleteComment = async (commentId) =>
-  (await api.delete(`/admin/comments/${commentId}`)).data;
+  (await api.delete(`/blog/comments/${commentId}`)).data;
 
 
 
@@ -209,31 +209,31 @@ export const adminDeleteComment = async (commentId) =>
 // ADMIN — REPAIR REQUESTS
 // ===================================================
 export const adminCreateRepairRequest = async (data) =>
-  (await api.post(`/admin/repairs`, data)).data;
+  (await api.post(`/repairs/admin`, data)).data;
 
 export const adminUpdateRepairRequest = async (id, data) =>
-  (await api.put(`/admin/repairs/${id}`, data)).data;
+  (await api.put(`/repairs/${id}`, data)).data;
 
 export const adminDeleteRepairRequest = async (id) =>
-  (await api.delete(`/admin/repairs/${id}`)).data;
+  (await api.delete(`/repairs/${id}`)).data;
 
 // ===================================================
 // ADMIN — SYSTEM LOGS / EMAIL CAMPAIGNS
 // ===================================================
 export const adminFetchActivityLog = async () =>
-  (await api.get(`/admin/activity-log`)).data;
+  (await api.get(`/activity`)).data;
 
 export const adminFetchNewsletterSubscriptions = async () =>
-  (await api.get(`/admin/newsletter-subscriptions`)).data;
+  (await api.get(`/newsletter`)).data;
 
 export const adminDeleteNewsletterSubscription = async (id) =>
-  (await api.delete(`/admin/newsletter-subscriptions/${id}`)).data;
+  (await api.delete(`/newsletter/${id}`)).data;
 
 export const adminFetchEmailCampaigns = async () =>
-  (await api.get(`/admin/email-campaigns`)).data;
+  (await api.get(`/emails`)).data;
 
-export const adminSendNewsletterEmail = async (data) =>
-  (await api.post(`/admin/email-campaigns`, data)).data;
+export const adminSendNewsletterEmail = async (subject: string, body: string) =>
+  (await api.post(`/emails/send`, { subject, body })).data;
 
 export const adminDeleteEmailCampaign = async (id) =>
-  (await api.delete(`/admin/email-campaigns/${id}`)).data;
+  (await api.delete(`/emails/${id}`)).data;
