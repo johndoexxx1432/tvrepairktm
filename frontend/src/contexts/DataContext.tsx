@@ -208,6 +208,22 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     }).catch(() => {});
   };
 
+  const markNotificationAsRead = (notificationId: string) => {
+    setNotifications(prev =>
+      prev.map(notification =>
+        notification.id === notificationId ? { ...notification, isRead: true } : notification
+      )
+    );
+  };
+
+  const markAllCurrentUserNotificationsAsRead = () => {
+    setNotifications(prev =>
+      prev.map(notification =>
+        notification.isRead ? notification : { ...notification, isRead: true }
+      )
+    );
+  };
+
   const value: DataContextType = {
     heroSlides,
     blogPosts,
@@ -228,8 +244,8 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     submitNewComment,
     logGeminiQuery,
     subscribeNewsletter,
-    markNotificationAsRead: () => {},
-    markAllCurrentUserNotificationsAsRead: () => {},
+    markNotificationAsRead,
+    markAllCurrentUserNotificationsAsRead,
   };
 
   return (

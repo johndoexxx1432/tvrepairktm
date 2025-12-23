@@ -1,11 +1,10 @@
-import React, { useEffect, useState, useCallback, useContext, createContext, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
-
-
-
-import NotificationsPanel from './NotificationsPanel';
+import { useData } from "../contexts/DataContext";
+import NotificationsPanel from "./NotificationsPanel";
 
 const NotificationBell: React.FC = () => {
+  const { unreadNotificationCount } = useData();
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const bellRef = useRef<HTMLDivElement>(null);
 
