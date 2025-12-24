@@ -23,6 +23,7 @@ import {
   ShieldExclamationIcon,
   ShoppingBagIcon,
   SparklesIcon,
+  XMarkIcon,
   UserGroupIcon,
   WrenchIcon,
   WrenchScrewdriverIcon,
@@ -167,7 +168,7 @@ const AdminLayout: React.FC = () => {
     newsletterSubscriptions,
   } = useAdmin();
   const [activeTab, setActiveTab] = useState<AdminTab>("users");
-  const [isAdminMenuOpen, setIsAdminMenuOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const adminTabsConfig = getAdminTabs();
   const alwaysVisibleAdminTabs = adminTabsConfig.alwaysVisible;
@@ -183,10 +184,9 @@ const AdminLayout: React.FC = () => {
     return <LoadingSpinner />;
   }
 
-  const toggleAdminMenu = () => setIsAdminMenuOpen((prev) => !prev);
   const selectAdminTab = (tab: AdminTab) => {
     setActiveTab(tab);
-    setIsAdminMenuOpen(false);
+    setIsSidebarOpen(false);
   };
 
   const renderActiveTabContent = () => {
@@ -303,16 +303,16 @@ const AdminLayout: React.FC = () => {
       <button
         key={tab.key}
         onClick={() => selectAdminTab(tab.key)}
-        className={`group flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left transition focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${
+        className={`group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${
           isActive
-            ? "border-blue-100 bg-blue-50/80 text-blue-900 shadow-sm"
-            : "border-slate-100 bg-white text-slate-700 hover:border-blue-100 hover:bg-blue-50/60"
+            ? "bg-blue-100 text-blue-900 shadow-sm"
+            : "text-slate-700 hover:bg-blue-50"
         }`}
         aria-pressed={isActive}
       >
         <span
-          className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${
-            isActive ? "bg-blue-600 text-white shadow-inner" : "bg-slate-100 text-slate-600 group-hover:bg-white"
+          className={`flex h-9 w-9 items-center justify-center rounded-md border transition ${
+            isActive ? "border-blue-200 bg-white text-blue-700" : "border-slate-200 bg-white text-slate-600 group-hover:border-blue-200"
           }`}
         >
           <Icon className="h-5 w-5" aria-hidden />
@@ -327,16 +327,124 @@ const AdminLayout: React.FC = () => {
     );
   };
 
+  const mobileQuickActions: { key: AdminTab; label: string }[] = [
+    { key: "users", label: "Members" },
+    { key: "repairs", label: "Repairs" },
+    { key: "products", label: "Products" },
+    { key: "blog", label: "Posts" },
+    { key: "newsletter", label: "Audience" },
+  ];
+
   return (
-    <div className="relative min-h-screen bg-slate-50">
+    <div className="relative min-h-screen bg-slate-50 lg:flex">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -left-16 top-10 h-64 w-64 rounded-full bg-indigo-100 blur-3xl" />
         <div className="absolute right-0 top-20 h-72 w-72 rounded-full bg-blue-100 blur-3xl" />
         <div className="absolute bottom-10 left-10 h-52 w-52 rounded-full bg-cyan-100 blur-3xl" />
       </div>
 
-      <div className="relative mx-auto max-w-7xl px-3 py-8 sm:px-6">
-        <div className="flex flex-col gap-6">
+      <aside
+        className={`fixed inset-y-0 left-0 z-30 w-80 transform border-r border-slate-200 bg-white/95 backdrop-blur transition-transform duration-200 lg:static lg:translate-x-0 ${
+          isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+        aria-label="Admin navigation"
+      >
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+              <RectangleGroupIcon className="h-6 w-6" aria-hidden />
+            </span>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Admin</p>
+              <p className="text-lg font-semibold text-slate-900">Control Center</p>
+            </div>
+          </div>
+          <button
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 lg:hidden"
+            onClick={() => setIsSidebarOpen(false)}
+            aria-label="Close admin menu"
+          >
+            <XMarkIcon className="h-6 w-6" aria-hidden />
+          </button>
+        </div>
+
+        <div className="h-[calc(100%-72px)] overflow-y-auto px-4 pb-6 pt-4">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between px-1">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Quick Access</p>
+                <p className="text-sm text-slate-600">Core admin controls</p>
+              </div>
+              <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">Admin</span>
+            </div>
+            <div className="space-y-2">{alwaysVisibleAdminTabs.map((tab) => renderTabButton(tab))}</div>
+          </div>
+
+          <div className="mt-6 space-y-5">
+            {Object.entries(groupedDropdownTabs).map(([groupName, tabs]) => (
+              <div key={groupName} className="space-y-2">
+                <p className="px-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">{groupName}</p>
+                <div className="space-y-2">{tabs.map((tab) => renderTabButton(tab))}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </aside>
+
+      {isSidebarOpen && (
+        <div
+          className="fixed inset-0 z-20 bg-slate-900/30 backdrop-blur-sm lg:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+          aria-hidden
+        />
+      )}
+
+      <div className="relative z-10 flex-1 px-3 pb-10 pt-4 sm:px-6 lg:pl-0 lg:pr-8">
+        <div className="mx-auto max-w-6xl space-y-6">
+          <div className="sticky top-0 z-20 -mx-3 mb-2 bg-slate-50/80 px-3 py-3 backdrop-blur lg:hidden">
+            <div className="flex items-center justify-between gap-3">
+              <button
+                className="flex flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 shadow-sm"
+                onClick={() => setIsSidebarOpen(true)}
+                aria-label="Open admin menu"
+              >
+                <Bars3CenterLeftIcon className="h-5 w-5" aria-hidden />
+                <div className="flex flex-col text-left">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Menu</span>
+                  <span className="leading-tight">{activeTabLabel}</span>
+                </div>
+              </button>
+              {currentUser && (
+                <div className="flex items-center gap-2 rounded-full bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 shadow-sm">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-[11px] uppercase">
+                    {currentUser.email.charAt(0).toUpperCase()}
+                  </span>
+                  <span className="capitalize">{currentUser.role}</span>
+                </div>
+              )}
+            </div>
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+              {mobileQuickActions.map((action) => {
+                const isActive = activeTab === action.key;
+                return (
+                  <button
+                    key={action.key}
+                    onClick={() => selectAdminTab(action.key)}
+                    className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold transition ${
+                      isActive
+                        ? "border-blue-200 bg-blue-50 text-blue-800 shadow-sm"
+                        : "border-slate-200 bg-white text-slate-700 hover:border-blue-200 hover:text-blue-800"
+                    }`}
+                    aria-pressed={isActive}
+                  >
+                    {React.createElement(tabIcons[action.key], { className: "h-4 w-4" })}
+                    <span>{action.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="relative overflow-hidden rounded-3xl border border-white/20 bg-gradient-to-r from-indigo-700 via-blue-600 to-cyan-500 p-6 shadow-2xl sm:p-8">
             <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, rgba(255,255,255,0.4), transparent 35%), radial-gradient(circle at 80% 0%, rgba(255,255,255,0.25), transparent 30%)" }} />
             <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -359,7 +467,7 @@ const AdminLayout: React.FC = () => {
                     <span>Signed in</span>
                     <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold">{currentUser.role}</span>
                   </div>
-                  <p className="text-sm font-semibold break-all">{currentUser.email}</p>
+                  <p className="break-all text-sm font-semibold">{currentUser.email}</p>
                   <p className="text-xs text-white/80">You have elevated access to internal tools.</p>
                 </div>
               )}
@@ -390,59 +498,9 @@ const AdminLayout: React.FC = () => {
             })}
           </div>
 
-          <div className="space-y-4">
-            <div className="rounded-2xl border border-slate-200 bg-white shadow-lg">
-              <button
-                onClick={toggleAdminMenu}
-                className="flex w-full items-center justify-between rounded-t-2xl border-b border-slate-200 bg-slate-50 px-4 py-3 text-left text-slate-800 transition hover:bg-slate-100"
-                aria-expanded={isAdminMenuOpen}
-              >
-                <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-                    <RectangleGroupIcon className="h-5 w-5" aria-hidden />
-                  </span>
-                  <div className="flex flex-col">
-                    <span className="text-xs uppercase tracking-wide text-slate-500">Manage</span>
-                    <span className="text-sm font-semibold text-slate-800">{activeTabLabel}</span>
-                  </div>
-                </div>
-                <svg
-                  className={`h-5 w-5 text-slate-500 transition-transform ${isAdminMenuOpen ? "rotate-180" : ""}`}
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-
-              <div className={`${isAdminMenuOpen ? "block" : "hidden"} lg:block`}>
-                <div className="grid gap-6 p-4 lg:grid-cols-3">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-xs uppercase tracking-wide text-slate-500">Navigation</p>
-                        <p className="text-sm font-semibold text-slate-800">Quick access</p>
-                      </div>
-                      <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">Admin only</span>
-                    </div>
-                    <div className="space-y-2">{alwaysVisibleAdminTabs.map((tab) => renderTabButton(tab))}</div>
-                  </div>
-
-                  {Object.entries(groupedDropdownTabs).map(([groupName, tabs]) => (
-                    <div key={groupName} className="space-y-2">
-                      <p className="px-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">{groupName}</p>
-                      <div className="space-y-2">{tabs.map((tab) => renderTabButton(tab))}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-2xl sm:p-6">
-              {isAppContextLoading && !["users", "activityLog", "appSettings"].includes(activeTab) && <LoadingSpinner />}
-              {renderActiveTabContent()}
-            </div>
+          <div className="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-2xl sm:p-6">
+            {isAppContextLoading && !["users", "activityLog", "appSettings"].includes(activeTab) && <LoadingSpinner />}
+            {renderActiveTabContent()}
           </div>
         </div>
       </div>
