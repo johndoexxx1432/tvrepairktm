@@ -169,6 +169,7 @@ const AdminLayout: React.FC = () => {
   } = useAdmin();
   const [activeTab, setActiveTab] = useState<AdminTab>("users");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isMobileFocus, setIsMobileFocus] = useState(false);
 
   const adminTabsConfig = getAdminTabs();
   const alwaysVisibleAdminTabs = adminTabsConfig.alwaysVisible;
@@ -187,6 +188,16 @@ const AdminLayout: React.FC = () => {
   const selectAdminTab = (tab: AdminTab) => {
     setActiveTab(tab);
     setIsSidebarOpen(false);
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches) {
+      setIsMobileFocus(true);
+    } else {
+      setIsMobileFocus(false);
+    }
+  };
+
+  const exitMobileFocus = () => {
+    setIsMobileFocus(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const renderActiveTabContent = () => {
@@ -335,6 +346,7 @@ const AdminLayout: React.FC = () => {
     { key: "newsletter", label: "Audience" },
   ];
 
+
   return (
     <div className="relative min-h-screen bg-slate-50 lg:flex">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -391,6 +403,13 @@ const AdminLayout: React.FC = () => {
         </div>
       </aside>
 
+
+
+
+
+
+
+
       {isSidebarOpen && (
         <div
           className="fixed inset-0 z-20 bg-slate-900/30 backdrop-blur-sm lg:hidden"
@@ -399,6 +418,35 @@ const AdminLayout: React.FC = () => {
         />
       )}
 
+      {isMobileFocus && (
+        <div className="lg:hidden fixed inset-x-0 top-20 bottom-0 z-40 overflow-y-auto bg-slate-50 pt-3">
+          <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 pb-2 pt-2 shadow-sm">
+            <button
+              onClick={exitMobileFocus}
+              className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 shadow-sm"
+            >
+              <XMarkIcon className="h-4 w-4" aria-hidden />
+              <span>Back</span>
+            </button>
+            <button
+              onClick={() => setIsSidebarOpen(true)}
+              className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-800 shadow-sm"
+            >
+             <Bars3CenterLeftIcon className="h-4 w-4" aria-hidden />
+              <span>Menu</span>
+            </button>
+            <span className="ml-auto text-xs font-semibold uppercase tracking-wide text-slate-500">{activeTabLabel}</span>
+          </div>
+          <div className="px-4 pb-12 pt-4">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
+              {isAppContextLoading && !["users", "activityLog", "appSettings"].includes(activeTab) && <LoadingSpinner />}
+              {renderActiveTabContent()}
+            </div>
+          </div>
+        </div>
+      )}
+
+     
       <div className="relative z-10 flex-1 px-3 pb-10 pt-4 sm:px-6 lg:pl-0 lg:pr-8">
         <div className="mx-auto max-w-6xl space-y-6">
           <div className="sticky top-0 z-20 -mx-3 mb-2 bg-slate-50/80 px-3 py-3 backdrop-blur lg:hidden">
@@ -445,27 +493,31 @@ const AdminLayout: React.FC = () => {
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-3xl border border-white/20 bg-gradient-to-r from-indigo-700 via-blue-600 to-cyan-500 p-6 shadow-2xl sm:p-8">
+          <div className="relative overflow-hidden rounded-2xl border border-white/30 bg-gradient-to-r from-indigo-700 via-blue-600 to-cyan-500 p-5 shadow-2xl sm:p-7">
             <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, rgba(255,255,255,0.4), transparent 35%), radial-gradient(circle at 80% 0%, rgba(255,255,255,0.25), transparent 30%)" }} />
-            <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-1 items-center gap-4">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 shadow-lg backdrop-blur">
-                  <ShieldCheckIcon className="h-7 w-7 text-white" aria-hidden />
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20 shadow-lg backdrop-blur">
+                  <ShieldCheckIcon className="h-6 w-6 text-white" aria-hidden />
                 </span>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/70">Admin Control Center</p>
-                  <h1 className="text-3xl font-bold text-white sm:text-4xl">Admin Dashboard</h1>
-                  <p className="mt-1 text-sm text-white/80 sm:text-base">
-                    Oversee your platform, keep content polished, and manage operations with confidence.
-                  </p>
+                <div className="space-y-1">
+                  <div className="lg:hidden space-y-0.5">
+                    <p className="text-sm font-semibold text-white">Admin Control Center</p>
+                    <p className="text-[13px] text-white/85">Signed in as admin only.</p>
+                  </div>
+                  <div className="hidden lg:block space-y-1">
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/80">Admin Control Center</p>
+                    <h1 className="text-2xl font-bold text-white sm:text-3xl">Admin Dashboard</h1>
+                    <p className="text-sm text-white/85">Oversee your platform quickly with focused controls.</p>
+                  </div>
                 </div>
               </div>
 
               {currentUser && (
-                <div className="flex flex-col gap-2 rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-white shadow-lg backdrop-blur sm:min-w-[260px]">
-                  <div className="flex items-center justify-between text-xs uppercase tracking-wide text-white/70">
+                <div className="hidden flex-col gap-1 rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-white shadow-lg backdrop-blur sm:flex sm:min-w-[260px]">
+                  <div className="flex items-center justify-between text-[11px] uppercase tracking-wide text-white/80">
                     <span>Signed in</span>
-                    <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold">{currentUser.role}</span>
+                    <span className="rounded-full bg-white/15 px-3 py-1 font-semibold">{currentUser.role}</span>
                   </div>
                   <p className="break-all text-sm font-semibold">{currentUser.email}</p>
                   <p className="text-xs text-white/80">You have elevated access to internal tools.</p>
@@ -474,29 +526,28 @@ const AdminLayout: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {statCards.map((card) => {
-              const Icon = card.icon;
-              return (
-                <div
-                  key={card.key}
-                  className="group relative overflow-hidden rounded-2xl border border-slate-100 bg-white p-4 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:p-5"
-                >
-                  <div className={`absolute inset-0 bg-gradient-to-br ${card.accent} opacity-0 blur-3xl transition group-hover:opacity-20`} />
-                  <div className="relative flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-white shadow-inner shadow-slate-200/60">
-                      <Icon className="h-5 w-5" aria-hidden />
-                    </span>
-                    <div className="flex flex-col">
-                      <p className="text-sm text-slate-500">{card.label}</p>
-                      <p className="text-2xl font-semibold text-slate-900">{card.value}</p>
-                      <p className="text-xs text-slate-400">{card.helper}</p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          
+                {!isMobileFocus && (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {statCards.map((card) => {
+                  const Icon = card.icon;
+                  return (
+                    <div
+                      key={card.key}
+                      className="group relative overflow-hidden rounded-2xl border border-slate-100 bg-white p-4 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:p-5"
+                    >
+                      <div className={`absolute inset-0 bg-gradient-to-br ${card.accent} opacity-0 blur-3xl transition group-hover:opacity-20`} />
+                      <div className="relative flex items-center gap-3">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-white shadow-inner shadow-slate-200/60">
+                          <Icon className="h-5 w-5" aria-hidden />
+                        </span>
+                        <div className="flex flex-col">
+                          <p className="text-sm text-slate-500">{card.label}</p>
+                          <p className="text-2xl font-semibold text-slate-900">{card.value}</p>
+                          <p className="text-xs text-slate-400">{card.helper}</p>
+                        </div>
+                      </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-2xl sm:p-6">
             {isAppContextLoading && !["users", "activityLog", "appSettings"].includes(activeTab) && <LoadingSpinner />}
