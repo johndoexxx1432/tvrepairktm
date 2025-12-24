@@ -11,7 +11,6 @@ import {
   ClockIcon,
   CubeIcon,
   DocumentTextIcon,
-  EnvelopeOpenIcon,
   HeartIcon,
   MegaphoneIcon,
   PaperAirplaneIcon,
