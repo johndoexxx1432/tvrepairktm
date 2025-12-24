@@ -526,8 +526,8 @@ const AdminLayout: React.FC = () => {
             </div>
           </div>
 
-          
-                {!isMobileFocus && (
+
+          {!isMobileFocus && (
             <>
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {statCards.map((card) => {
@@ -548,6 +548,12 @@ const AdminLayout: React.FC = () => {
                           <p className="text-xs text-slate-400">{card.helper}</p>
                         </div>
                       </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
 
           <div className="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-2xl sm:p-6">
             {isAppContextLoading && !["users", "activityLog", "appSettings"].includes(activeTab) && <LoadingSpinner />}
