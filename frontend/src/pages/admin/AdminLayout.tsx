@@ -411,7 +411,7 @@ const AdminLayout: React.FC = () => {
       )}
 
       {isMobileFocus && (
-        <div className="lg:hidden fixed inset-x-0 top-24 bottom-0 z-40 overflow-y-auto bg-slate-50 pt-2">
+        <div className="lg:hidden fixed inset-x-0 top-20 bottom-0 z-40 overflow-y-auto bg-slate-50 pt-3">
           <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 pb-2 pt-2 shadow-sm">
             <button
               onClick={exitMobileFocus}
@@ -429,7 +429,7 @@ const AdminLayout: React.FC = () => {
             </button>
             <span className="ml-auto text-xs font-semibold uppercase tracking-wide text-slate-500">{activeTabLabel}</span>
           </div>
-          <div className="px-4 pb-10 pt-4">
+          <div className="px-4 pb-12 pt-4">
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
               {isAppContextLoading && !["users", "activityLog", "appSettings"].includes(activeTab) && <LoadingSpinner />}
               {renderActiveTabContent()}
@@ -492,10 +492,15 @@ const AdminLayout: React.FC = () => {
                   <ShieldCheckIcon className="h-6 w-6 text-white" aria-hidden />
                 </span>
                 <div className="space-y-1">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/80">Admin Control Center</p>
-                  <h1 className="text-2xl font-bold text-white sm:text-3xl">Admin Dashboard</h1>
-                  <p className="text-xs text-white/80 lg:hidden">Signed in as admin only.</p>
-                  <p className="hidden text-sm text-white/85 lg:block">Oversee your platform quickly with focused controls.</p>
+                  <div className="lg:hidden space-y-0.5">
+                    <p className="text-sm font-semibold text-white">Admin Control Center</p>
+                    <p className="text-[13px] text-white/85">Signed in as admin only.</p>
+                  </div>
+                  <div className="hidden lg:block space-y-1">
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/80">Admin Control Center</p>
+                    <h1 className="text-2xl font-bold text-white sm:text-3xl">Admin Dashboard</h1>
+                    <p className="text-sm text-white/85">Oversee your platform quickly with focused controls.</p>
+                  </div>
                 </div>
               </div>
 
