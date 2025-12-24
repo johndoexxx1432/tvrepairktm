@@ -49,8 +49,10 @@ const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
 
 const App: React.FC = () => {
   const { isLoading: contentLoading } = useContent();
-  const { isLoading: dataLoading } = useData(); 
+  const { isLoading: dataLoading } = useData();
   const [searchOpen, setSearchOpen] = useState(false);
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith("/admin");
 
   useEffect(() => {
     subscribeUser();
@@ -64,47 +66,55 @@ const App: React.FC = () => {
     );
   }
 
+  const routedContent = (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/repair" element={<RepairPage />} />
+      <Route path="/track" element={<TrackRepairPage />} />
+      <Route path="/about" element={<AboutUsPage />} />
+      <Route path="/services" element={<ServicesPage />} />
+      <Route path="/why-choose-us" element={<WhyChooseUsPage />} />
+      <Route path="/contact" element={<ContactPage />} />
+      <Route path="/faq" element={<FAQPage />} />
+      <Route path="/blog" element={<BlogPage />} />
+      <Route path="/blog/:postId" element={<BlogPostDetailPage />} />
+      <Route path="/tips" element={<TipsPage />} />
+      <Route path="/records" element={<RecordsPage />} />
+      <Route path="/products" element={<ProductsPage />} />
+      <Route path="/products/:productId" element={<ProductDetailPage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/admin/*"
+        element={
+          <ProtectedRoute>
+            <AdminLayout />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  );
+
   return (
     <>
       <ScrollToTop />
       <Navbar onSearchClick={() => setSearchOpen(true)} />
 
-      <div className="bg-gray-50">
-        <div className="w-full max-w-screen-2xl mx-auto grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)_340px] gap-8 px-4 sm:px-6 lg:px-8 pt-32 sm:pt-28 lg:pt-24 pb-12 items-start">
-          <FooterSidebar />
-
-          <main className="min-h-screen order-1 lg:order-2 w-full">
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/repair" element={<RepairPage />} />
-            <Route path="/track" element={<TrackRepairPage />} />
-            <Route path="/about" element={<AboutUsPage />} />
-            <Route path="/services" element={<ServicesPage />} />
-            <Route path="/why-choose-us" element={<WhyChooseUsPage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/faq" element={<FAQPage />} />
-            <Route path="/blog" element={<BlogPage />} />
-            <Route path="/blog/:postId" element={<BlogPostDetailPage />} />
-            <Route path="/tips" element={<TipsPage />} />
-            <Route path="/records" element={<RecordsPage />} />
-            <Route path="/products" element={<ProductsPage />} />
-            <Route path="/products/:productId" element={<ProductDetailPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route
-              path="/admin/*"
-              element={
-                <ProtectedRoute>
-                  <AdminLayout />
-                </ProtectedRoute>
-              }
-            />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </main>
-
-        <Sidebar />
+      {isAdminRoute ? (
+        <div className="bg-gray-50">
+          <main className="min-h-screen pt-28 sm:pt-24">{routedContent}</main>
         </div>
-      </div>
+      ) : (
+        <div className="bg-gray-50">
+          <div className="w-full max-w-screen-2xl mx-auto grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)_340px] gap-8 px-4 sm:px-6 lg:px-8 pt-32 sm:pt-28 lg:pt-24 pb-12 items-start">
+            <FooterSidebar />
+
+            <main className="min-h-screen order-1 lg:order-2 w-full">{routedContent}</main>
+
+            <Sidebar />
+          </div>
+        </div>
+      )}
 
       <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
       <BackToTopButton />
