@@ -103,10 +103,16 @@ router.post("/", async (req, res) => {
     // ================================
     // Save repair request
     // ================================
+    const preferredPickupTime = new Date(requestData.preferredPickupTime);
+    const safePreferredPickupTime = isNaN(preferredPickupTime.getTime())
+      ? new Date()
+      : preferredPickupTime;
+
     const newRequest = await prisma.repairRequest.create({
       data: {
         ...requestData,
         issueImageUrls: requestData.issueImageUrls ?? [],
+        preferredPickupTime: safePreferredPickupTime,
         userId: finalUserId,
       },
     });
