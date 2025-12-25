@@ -1,9 +1,4 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
-
-
-
-
-
+import React, { useEffect, useState, ChangeEvent, FormEvent } from "react";
 import { RepairRequest, TVType } from "../types";
 import { useData } from "@/contexts/DataContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -19,6 +14,7 @@ const MAX_REPAIR_IMAGES = 3; // Define a maximum number of images
 
 const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
   const { currentUser } = useAuth();
+  const { addRepairRequest } = useData();
   const { addToast } = useToast();
 
   const initialFormData = {
