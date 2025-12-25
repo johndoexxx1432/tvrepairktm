@@ -178,117 +178,149 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
 
   const overallIsLoading = isSubmitting || isUploadingImages || isGettingLocation;
 
-  const fileInputStyle = "w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100";
+  const fileInputStyle = "sr-only";
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 bg-white p-8 rounded-lg shadow-xl max-w-2xl mx-auto">
-      <h2 className="text-2xl sm:text-3xl font-semibold text-gray-800 mb-6 text-center">Request a TV Repair</h2>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div>
-          <label htmlFor="userName" className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-          <input type="text" name="userName" id="userName" value={formData.userName} onChange={handleChange} required className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-gray-800" />
-        </div>
-        <div>
-          <label htmlFor="contactNumber" className="block text-sm font-medium text-gray-700 mb-1">Contact Number</label>
-          <input type="tel" name="contactNumber" id="contactNumber" value={formData.contactNumber} onChange={handleChange} required className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-gray-800" />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div>
-          <label htmlFor="tvType" className="block text-sm font-medium text-gray-700 mb-1">TV Type</label>
-          <select name="tvType" id="tvType" value={formData.tvType} onChange={handleChange} className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-gray-800">
-            {TV_TYPES_OPTIONS.map(type => <option key={type.value} value={type.value}>{type.label}</option>)}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="brand" className="block text-sm font-medium text-gray-700 mb-1">TV Brand</label>
-          <input type="text" name="brand" id="brand" value={formData.brand} onChange={handleChange} required className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-gray-800" />
-        </div>
-      </div>
-
-      <div>
-        <label htmlFor="model" className="block text-sm font-medium text-gray-700 mb-1">TV Model (Optional)</label>
-        <input type="text" name="model" id="model" value={formData.model} onChange={handleChange} className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-gray-800" />
-      </div>
-
-      <div>
-        <label htmlFor="issueDescription" className="block text-sm font-medium text-gray-700 mb-1">Issue Description</label>
-        <textarea name="issueDescription" id="issueDescription" value={formData.issueDescription} onChange={handleChange} rows={4} required className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-gray-800" />
-      </div>
-
-      <div className="space-y-4">
-        <label className="block text-sm font-medium text-gray-700">{`Upload Issue Images (Optional, max ${MAX_REPAIR_IMAGES}, Unlimited Size)`}</label>
-        <input
-          type="file"
-          id="issueImageUpload"
-          accept="image/*"
-          onChange={handleFileChange}
-          className={fileInputStyle}
-          disabled={isUploadingImages || issueImageFiles.length >= MAX_REPAIR_IMAGES}
-          aria-label={"Add an image of the issue"}
-        />
-        {isUploadingImages && <p className="text-xs text-blue-500 mt-1">Uploading Images...</p>}
-        {issueImagePreviews.length > 0 && (
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {issueImagePreviews.map((previewUrl, index) => (
-              <div key={index} className="relative group">
-                <img src={previewUrl} alt={`Preview ${index + 1}`} className="h-24 w-full object-cover rounded border border-gray-300" />
-                <button 
-                  type="button" 
-                  onClick={() => handleRemoveImage(index)} 
-                  className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-0.5 text-xs opacity-75 group-hover:opacity-100"
-                  aria-label={`Remove image ${index + 1}`}
-                >
-                  &times;
-                </button>
-              </div>
-            ))}
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-blue-50 px-4 py-8 sm:py-12">
+      <div className="max-w-5xl mx-auto">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-8 text-center sm:text-left">
+          <div>
+            <p className="text-sm uppercase tracking-widest text-indigo-500 font-semibold">Step into quick service</p>
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mt-1">Request a TV Repair</h2>
+            <p className="text-gray-600 mt-2 text-base sm:text-lg">Tell us what went wrong and attach photos just like you would on your favorite social app.</p>
           </div>
-        )}
-        {issueImageFiles.length >= MAX_REPAIR_IMAGES && (
-            <p className="text-xs text-gray-500 mt-1">{`Maximum of ${MAX_REPAIR_IMAGES} images reached.`}</p>
-        )}
-      </div>
+          <div className="inline-flex items-center gap-2 bg-white shadow-md rounded-full px-4 py-2 border border-indigo-50">
+            <span className="h-2 w-2 rounded-full bg-green-500" aria-hidden />
+            <span className="text-sm font-semibold text-gray-700">Typically responds within minutes</span>
+          </div>
+        </div>
 
+        <form onSubmit={handleSubmit} className="space-y-8 bg-white/90 backdrop-blur-lg p-6 sm:p-10 rounded-2xl shadow-2xl border border-indigo-50">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label htmlFor="userName" className="text-sm font-semibold text-gray-700">Full Name</label>
+              <input type="text" name="userName" id="userName" value={formData.userName} onChange={handleChange} required className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-900 bg-gray-50" />
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="contactNumber" className="text-sm font-semibold text-gray-700">Contact Number</label>
+              <input type="tel" name="contactNumber" id="contactNumber" value={formData.contactNumber} onChange={handleChange} required className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-900 bg-gray-50" />
+            </div>
+          </div>
 
-      <div>
-        <div className="flex justify-between items-center mb-1">
-            <label htmlFor="pickupAddress" className="block text-sm font-medium text-gray-700">Pickup Address</label>
-            <button type="button" onClick={handleUseCurrentLocation} disabled={isGettingLocation} className="text-xs bg-blue-100 text-blue-700 hover:bg-blue-200 px-2 py-1 rounded-md disabled:opacity-50">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label htmlFor="tvType" className="text-sm font-semibold text-gray-700">TV Type</label>
+              <select name="tvType" id="tvType" value={formData.tvType} onChange={handleChange} className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-900 bg-gray-50">
+                {TV_TYPES_OPTIONS.map(type => <option key={type.value} value={type.value}>{type.label}</option>)}
+              </select>
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="brand" className="text-sm font-semibold text-gray-700">TV Brand</label>
+              <input type="text" name="brand" id="brand" value={formData.brand} onChange={handleChange} required className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-900 bg-gray-50" />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="model" className="text-sm font-semibold text-gray-700">TV Model (Optional)</label>
+            <input type="text" name="model" id="model" value={formData.model} onChange={handleChange} className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-900 bg-gray-50" />
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="issueDescription" className="text-sm font-semibold text-gray-700">Issue Description</label>
+            <textarea name="issueDescription" id="issueDescription" value={formData.issueDescription} onChange={handleChange} rows={4} required className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-900 bg-gray-50" />
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <p className="text-sm font-semibold text-gray-700">{`Upload Issue Images (Optional, max ${MAX_REPAIR_IMAGES})`}</p>
+                <p className="text-xs text-gray-500">Add snaps just like posting on Facebook—drag, drop, and reorder later.</p>
+              </div>
+              {issueImageFiles.length >= MAX_REPAIR_IMAGES && (
+                <span className="text-xs font-semibold text-red-500">{`Max ${MAX_REPAIR_IMAGES} images reached`}</span>
+              )}
+            </div>
+            <div className="border-2 border-dashed border-indigo-200 rounded-2xl bg-indigo-50/60 p-4 sm:p-6 flex flex-col gap-4 items-center text-center">
+              <input
+                type="file"
+                id="issueImageUpload"
+                accept="image/*"
+                onChange={handleFileChange}
+                className={fileInputStyle}
+                disabled={isUploadingImages || issueImageFiles.length >= MAX_REPAIR_IMAGES}
+                aria-label={"Add an image of the issue"}
+              />
+              <label htmlFor="issueImageUpload" className="cursor-pointer flex flex-col items-center gap-2 text-indigo-700">
+                <span className="text-3xl">📸</span>
+                <div>
+                  <p className="font-semibold text-base">Tap to upload or drag & drop</p>
+                  <p className="text-xs text-gray-600">Up to {MAX_REPAIR_IMAGES} clear shots of the issue</p>
+                </div>
+              </label>
+              {isUploadingImages && <p className="text-xs text-blue-500 mt-1">Uploading Images...</p>}
+              {issueImagePreviews.length > 0 && (
+                <div className="w-full grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {issueImagePreviews.map((previewUrl, index) => (
+                    <div key={index} className="relative group overflow-hidden rounded-xl shadow-sm bg-white">
+                      <img src={previewUrl} alt={`Preview ${index + 1}`} className="h-32 w-full object-cover transition-transform duration-200 group-hover:scale-105" />
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveImage(index)}
+                        className="absolute top-2 right-2 bg-black/60 text-white rounded-full px-2 py-1 text-xs opacity-0 group-hover:opacity-100 transition"
+                        aria-label={`Remove image ${index + 1}`}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <label htmlFor="pickupAddress" className="text-sm font-semibold text-gray-700">Pickup Address</label>
+              <button type="button" onClick={handleUseCurrentLocation} disabled={isGettingLocation} className="inline-flex items-center gap-2 text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 px-3 py-2 rounded-full disabled:opacity-60">
+                <span className="text-base">📍</span>
                 {isGettingLocation ? "Fetching..." : "Use Current Location"}
-            </button>
-        </div>
-        <input type="text" name="pickupAddress" id="pickupAddress" value={formData.pickupAddress} onChange={handleChange} required className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-gray-800" />
-        {formData.pickupCoordinates && ( <p className="text-xs text-gray-500 mt-1"> Coordinates: Lat: {formData.pickupCoordinates.latitude.toFixed(5)}, Lon: {formData.pickupCoordinates.longitude.toFixed(5)} </p> )}
-      </div>
-      
-      <div>
-        <label htmlFor="preferredPickupTime" className="block text-sm font-medium text-gray-700 mb-1">Preferred Pickup Time</label>
-        <input type="datetime-local" name="preferredPickupTime" id="preferredPickupTime" value={formData.preferredPickupTime} onChange={handleChange} required className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-gray-800" />
-      </div>
+              </button>
+            </div>
+            <input type="text" name="pickupAddress" id="pickupAddress" value={formData.pickupAddress} onChange={handleChange} required className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-900 bg-gray-50" />
+            {formData.pickupCoordinates && ( <p className="text-xs text-gray-500"> Coordinates: Lat: {formData.pickupCoordinates.latitude.toFixed(5)}, Lon: {formData.pickupCoordinates.longitude.toFixed(5)} </p> )}
+          </div>
 
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Service Option</label>
-        <div className="flex items-center space-x-4">
-            <label className="flex items-center"> <input type="radio" name="deliveryOption" value="pickup" checked={formData.deliveryOption === "pickup"} onChange={handleChange} className="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300"/> <span className="ml-2 text-gray-700">Customer Drop-off/Pickup</span> </label>
-            <label className="flex items-center"> <input type="radio" name="deliveryOption" value="delivery-requested" checked={formData.deliveryOption === "delivery-requested"} onChange={handleChange} className="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300"/> <span className="ml-2 text-gray-700">Request Pickup/Delivery</span> </label>
-        </div>
+          <div className="space-y-2">
+            <label htmlFor="preferredPickupTime" className="text-sm font-semibold text-gray-700">Preferred Pickup Time</label>
+            <input type="datetime-local" name="preferredPickupTime" id="preferredPickupTime" value={formData.preferredPickupTime} onChange={handleChange} required className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-900 bg-gray-50" />
+          </div>
+
+          <div className="space-y-3">
+            <label className="text-sm font-semibold text-gray-700">Service Option</label>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:gap-4 gap-3">
+              <label className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 w-full sm:w-auto">
+                <input type="radio" name="deliveryOption" value="pickup" checked={formData.deliveryOption === "pickup"} onChange={handleChange} className="focus:ring-indigo-400 h-4 w-4 text-indigo-600 border-gray-300"/>
+                <span className="text-gray-800">Customer Drop-off/Pickup</span>
+              </label>
+              <label className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 w-full sm:w-auto">
+                <input type="radio" name="deliveryOption" value="delivery-requested" checked={formData.deliveryOption === "delivery-requested"} onChange={handleChange} className="focus:ring-indigo-400 h-4 w-4 text-indigo-600 border-gray-300"/>
+                <span className="text-gray-800">Request Pickup/Delivery</span>
+              </label>
+            </div>
+          </div>
+
+          {formData.deliveryOption === "delivery-requested" && (
+            <div className="p-4 bg-indigo-50 border border-indigo-100 rounded-xl text-sm text-indigo-900">
+              A minimal delivery charge will be applied. We will contact you to confirm the final amount.
+            </div>
+          )}
+
+          <button type="submit" disabled={overallIsLoading} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-4 px-4 rounded-xl shadow-lg transition duration-200 ease-in-out disabled:opacity-60 text-base sm:text-lg">
+            {overallIsLoading ? (isUploadingImages ? "Uploading Images..." : isGettingLocation ? "Fetching Location..." : "Submitting...") : "Submit Repair Request"}
+          </button>
+        </form>
       </div>
-
-      {formData.deliveryOption === "delivery-requested" && (
-        <div className="p-3 bg-blue-50 border border-blue-200 rounded-md">
-            <p className="text-sm text-blue-800">
-            A minimal delivery charge will be applied. We will contact you to confirm the final amount.
-            </p>
-        </div>
-      )}
-
-      <button type="submit" disabled={overallIsLoading} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-md shadow-sm transition duration-150 ease-in-out disabled:opacity-50 text-base sm:text-lg">
-        {overallIsLoading ? (isUploadingImages ? "Uploading Images..." : isGettingLocation ? "Fetching Location..." : "Submitting...") : "Submit Repair Request"}
-      </button>
-    </form>
+    </div>
   );
 };
 
