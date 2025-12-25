@@ -348,7 +348,7 @@ const AdminLayout: React.FC = () => {
 
 
   return (
-    <div className="relative min-h-screen bg-slate-50 lg:flex">
+    <div className="relative min-h-screen bg-slate-50 lg:flex lg:h-[calc(100vh-6rem)] lg:overflow-hidden">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -left-16 top-10 h-64 w-64 rounded-full bg-indigo-100 blur-3xl" />
         <div className="absolute right-0 top-20 h-72 w-72 rounded-full bg-blue-100 blur-3xl" />
@@ -356,7 +356,7 @@ const AdminLayout: React.FC = () => {
       </div>
 
       <aside
-        className={`fixed inset-y-0 left-0 z-30 w-80 transform border-r border-slate-200 bg-white/95 backdrop-blur transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed left-0 top-24 bottom-0 z-30 w-80 transform border-r border-slate-200 bg-white/95 backdrop-blur transition-transform duration-200 lg:static lg:top-auto lg:bottom-auto lg:h-full lg:translate-x-0 ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         aria-label="Admin navigation"
@@ -380,7 +380,7 @@ const AdminLayout: React.FC = () => {
           </button>
         </div>
 
-        <div className="h-[calc(100%-72px)] overflow-y-auto px-4 pb-6 pt-4">
+        <div className="h-[calc(100%-72px)] overflow-y-auto px-4 pb-6 pt-4 lg:h-full">
           <div className="space-y-3">
             <div className="flex items-center justify-between px-1">
               <div>
@@ -412,14 +412,14 @@ const AdminLayout: React.FC = () => {
 
       {isSidebarOpen && (
         <div
-          className="fixed inset-0 z-20 bg-slate-900/30 backdrop-blur-sm lg:hidden"
+          className="fixed inset-x-0 top-24 bottom-0 z-20 bg-slate-900/30 backdrop-blur-sm lg:hidden"
           onClick={() => setIsSidebarOpen(false)}
           aria-hidden
         />
       )}
 
       {isMobileFocus && (
-        <div className="lg:hidden fixed inset-x-0 top-20 bottom-0 z-40 overflow-y-auto bg-slate-50 pt-3">
+        <div className="lg:hidden fixed inset-x-0 top-24 bottom-0 z-40 overflow-y-auto bg-slate-50 pt-2">
           <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 pb-2 pt-2 shadow-sm">
             <button
               onClick={exitMobileFocus}
@@ -429,7 +429,7 @@ const AdminLayout: React.FC = () => {
               <span>Back</span>
             </button>
             <button
-              onClick={() => setIsSidebarOpen(true)}
+              onClick={() => setIsSidebarOpen((prev) => !prev)}
               className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-800 shadow-sm"
             >
              <Bars3CenterLeftIcon className="h-4 w-4" aria-hidden />
@@ -447,9 +447,9 @@ const AdminLayout: React.FC = () => {
       )}
 
      
-      <div className="relative z-10 flex-1 px-3 pb-10 pt-4 sm:px-6 lg:pl-0 lg:pr-8">
-        <div className="mx-auto max-w-6xl space-y-6">
-          <div className="sticky top-0 z-20 -mx-3 mb-2 bg-slate-50/80 px-3 py-3 backdrop-blur lg:hidden">
+      <div className="relative z-10 flex-1 px-3 pb-8 pt-3 sm:px-6 lg:h-full lg:overflow-y-auto lg:pl-0 lg:pr-8">
+        <div className="mx-auto max-w-6xl space-y-4">
+          <div className="sticky top-0 z-20 -mx-3 mb-2 bg-slate-50/80 px-3 py-2 backdrop-blur lg:hidden">
             <div className="flex items-center justify-between gap-3">
               <button
                 className="flex flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 shadow-sm"
@@ -493,7 +493,7 @@ const AdminLayout: React.FC = () => {
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-2xl border border-white/30 bg-gradient-to-r from-indigo-700 via-blue-600 to-cyan-500 p-5 shadow-2xl sm:p-7">
+          <div className="relative overflow-hidden rounded-2xl border border-white/30 bg-gradient-to-r from-indigo-700 via-blue-600 to-cyan-500 p-4 shadow-2xl sm:p-6">
             <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, rgba(255,255,255,0.4), transparent 35%), radial-gradient(circle at 80% 0%, rgba(255,255,255,0.25), transparent 30%)" }} />
             <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-1 items-center gap-4">
@@ -529,13 +529,13 @@ const AdminLayout: React.FC = () => {
 
           {!isMobileFocus && (
             <>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {statCards.map((card) => {
                   const Icon = card.icon;
                   return (
                     <div
                       key={card.key}
-                      className="group relative overflow-hidden rounded-2xl border border-slate-100 bg-white p-4 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:p-5"
+                      className="group relative overflow-hidden rounded-2xl border border-slate-100 bg-white p-4 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:p-4"
                     >
                       <div className={`absolute inset-0 bg-gradient-to-br ${card.accent} opacity-0 blur-3xl transition group-hover:opacity-20`} />
                       <div className="relative flex items-center gap-3">
@@ -555,7 +555,7 @@ const AdminLayout: React.FC = () => {
             </>
           )}
 
-          <div className="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-2xl sm:p-6">
+          <div className="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-2xl sm:p-5">
             {isAppContextLoading && !["users", "activityLog", "appSettings"].includes(activeTab) && <LoadingSpinner />}
             {renderActiveTabContent()}
           </div>
