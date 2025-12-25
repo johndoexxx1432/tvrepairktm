@@ -1,5 +1,6 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
+import React from "react";
 
+import { useAuth } from "@/contexts/AuthContext";
 import { RepairRequest, RepairStatus } from '../types';
 
 interface RepairStatusCardProps {
@@ -23,6 +24,12 @@ const getStatusColor = (status: RepairStatus): string => {
 };
 
 const RepairStatusCard: React.FC<RepairStatusCardProps> = ({ request }) => {
+  const { isAdmin } = useAuth();
+  const issueSummary = request.issueDescription
+    ? `${request.issueDescription.substring(0, 100)}${request.issueDescription.length > 100 ? "..." : ""}`
+    : "Details not available.";
+  const showSensitiveDetails = isAdmin && (request.contactNumber || request.pickupAddress);
+
   return (
     <div className="bg-white shadow-lg rounded-lg p-6 mb-6 border border-gray-200 hover:shadow-xl transition-shadow duration-300">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4">
@@ -36,7 +43,7 @@ const RepairStatusCard: React.FC<RepairStatusCardProps> = ({ request }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-700">
         <p><strong>TV:</strong> {request.brand} {request.model || request.tvType}</p>
         <p><strong>Submitted:</strong> {new Date(request.submissionDate).toLocaleDateString()}</p>
-        <p><strong>Issue:</strong> {request.issueDescription.substring(0,100)}{request.issueDescription.length > 100 ? '...' : ''}</p>
+        <p><strong>Issue:</strong> {issueSummary}</p>
         <p><strong>Last Update:</strong> {new Date(request.lastUpdateDate).toLocaleString()}</p>
         {request.estimatedCost && <p><strong>Estimated Cost:</strong> Rs. {request.estimatedCost}</p>}
         {request.actualCost && <p><strong>Actual Cost:</strong> Rs. {request.actualCost}</p>}
@@ -48,8 +55,16 @@ const RepairStatusCard: React.FC<RepairStatusCardProps> = ({ request }) => {
         </div>
       )}
        <div className="mt-4 text-xs text-gray-500">
-        <p>Requested by: {request.userName} ({request.contactNumber}) for pickup at {request.pickupAddress}</p>
-        <p>Preferred pickup time: {new Date(request.preferredPickupTime).toLocaleString()}</p>
+        <p>Requested by: {request.userName}</p>
+        {request.preferredPickupTime && (
+          <p>Preferred pickup time: {new Date(request.preferredPickupTime).toLocaleString()}</p>
+        )}
+        {showSensitiveDetails && (
+          <p>
+            Contact: {request.contactNumber ?? "N/A"}
+            {request.pickupAddress ? ` · Pickup at ${request.pickupAddress}` : ""}
+          </p>
+        )}
         {request.deliveryOption === 'delivery-requested' && (
             <p>Delivery Requested. Charge: Rs. {request.deliveryCharge !== undefined ? request.deliveryCharge : 'To be quoted'}</p>
         )}

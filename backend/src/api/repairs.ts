@@ -14,6 +14,28 @@ import {
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-key";
 
+const getRequestUserContext = async (req: any) => {
+  const authHeader = req.headers?.["authorization"] as string | undefined;
+  const token = authHeader?.split(" ")[1];
+
+  if (!token) return { isAdmin: false, userId: null };
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as {
+      id?: string;
+      role?: string;
+    };
+
+    return {
+      isAdmin: decoded.role === "ADMIN",
+      userId: decoded.id ?? null,
+    };
+  } catch (error) {
+    console.warn("Failed to decode JWT for repairs list", error);
+    return { isAdmin: false, userId: null };
+  }
+};
+
 // ================================
 // GET ALL REPAIR REQUESTS
 // ================================
@@ -21,10 +43,32 @@ const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-key";
 // PUBLIC GET — no middleware!
 router.get("/", async (req, res) => {
   try {
+    const { isAdmin } = await getRequestUserContext(req);
+
     const repairs = await prisma.repairRequest.findMany({
-     orderBy: { id: "desc" }
+      orderBy: { id: "desc" },
     });
-    res.json(repairs);
+
+    if (isAdmin) {
+      res.json(repairs);
+      return;
+    }
+
+    const sanitizedRepairs = repairs.map((repair) => ({
+      id: repair.id,
+      userId: repair.userId,
+      userName: repair.userName,
+      tvType: repair.tvType,
+      brand: repair.brand,
+      model: repair.model,
+      issueDescription: repair.issueDescription,
+      status: repair.status,
+      submissionDate: repair.submissionDate,
+      lastUpdateDate: repair.lastUpdateDate,
+      isPublic: repair.isPublic,
+    }));
+
+    res.json(sanitizedRepairs);
   } catch (err) {
     res.status(500).json({ message: "Failed to fetch repairs" });
   }
@@ -62,6 +106,7 @@ router.post("/", async (req, res) => {
     const newRequest = await prisma.repairRequest.create({
       data: {
         ...requestData,
+        issueImageUrls: requestData.issueImageUrls ?? [],
         userId: finalUserId,
       },
     });
@@ -113,7 +158,10 @@ router.post(
   async (req, res) => {
     try {
       const newRequest = await prisma.repairRequest.create({
-        data: req.body,
+        data: {
+          ...req.body,
+          issueImageUrls: req.body.issueImageUrls ?? [],
+        },
       });
       res.status(201).json(newRequest);
     } catch (e: any) {
