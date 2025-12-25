@@ -37,6 +37,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
   const [formData, setFormData] = useState(initialFormData);
   const [issueImageFiles, setIssueImageFiles] = useState<File[]>([]);
   const [issueImagePreviews, setIssueImagePreviews] = useState<string[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
 
@@ -116,63 +117,70 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    
-    const currentUserId = currentUser ? currentUser.id : GUEST_USER_ID;
-    if (!currentUser) {
-        addToast("Submitting as a guest. Please track your request using the ID you receive.", "info");
-    }
+    setIsSubmitting(true);
 
-    const uploadedCloudinaryUrls: string[] = [];
-    let someUploadFailed = false;
-    
-    if (issueImageFiles.length > 0) {
-        setIsUploadingImages(true);
-        for (const file of issueImageFiles) {
-            try {
-            const cloudinaryUrl = await uploadToCloudinary(file, "image");
-            uploadedCloudinaryUrls.push(cloudinaryUrl);
-            } catch (error: any) {
-            addToast(`Failed to upload image ${file.name}: ${error.message || "Ensure Cloudinary is configured."}.`, "error");
-            someUploadFailed = true;
-            }
-        }
-        setIsUploadingImages(false);
-    }
-    
-    if (someUploadFailed && issueImageFiles.length > 0) {
-      addToast("Some images failed to upload. The request will be submitted without them.", "error");
-    }
+    try {
+      const currentUserId = currentUser ? currentUser.id : GUEST_USER_ID;
+      if (!currentUser) {
+          addToast("Submitting as a guest. Please track your request using the ID you receive.", "info");
+      }
 
-    const requestData: Omit<RepairRequest, "id" | "status" | "submissionDate" | "lastUpdateDate"> = {
-      userId: currentUserId,
-      userName: formData.userName,
-      tvType: formData.tvType,
-      brand: formData.brand,
-      model: formData.model,
-      issueDescription: formData.issueDescription,
-      issueImageUrls: uploadedCloudinaryUrls.length > 0 ? uploadedCloudinaryUrls : undefined,
-      preferredPickupTime: new Date(formData.preferredPickupTime).toISOString(),
-      pickupAddress: formData.pickupAddress,
-      pickupCoordinates: formData.pickupCoordinates,
-      contactNumber: formData.contactNumber,
-      deliveryOption: formData.deliveryOption,
-      deliveryCharge: undefined, // Let admin set this later
-      isPublic: false,
-      customerFeedback: ""
-    };
+      const uploadedCloudinaryUrls: string[] = [];
+      let someUploadFailed = false;
 
-    const result = await addRepairRequest(requestData);
-    if (result) {
-      setFormData(prev => ({
-        ...initialFormData,
-        userName: currentUser?.name || "",
-        contactNumber: currentUser?.contactNumber || "",
-      }));
-      setIssueImageFiles([]);
-      setIssueImagePreviews([]);
-      if (onSuccess) onSuccess(result);
+      if (issueImageFiles.length > 0) {
+          setIsUploadingImages(true);
+          for (const file of issueImageFiles) {
+              try {
+              const cloudinaryUrl = await uploadToCloudinary(file, "image");
+              uploadedCloudinaryUrls.push(cloudinaryUrl);
+              } catch (error: any) {
+              addToast(`Failed to upload image ${file.name}: ${error.message || "Ensure Cloudinary is configured."}.`, "error");
+              someUploadFailed = true;
+              }
+          }
+          setIsUploadingImages(false);
+      }
+
+      if (someUploadFailed && issueImageFiles.length > 0) {
+        addToast("Some images failed to upload. The request will be submitted without them.", "error");
+      }
+
+      const requestData: Omit<RepairRequest, "id" | "status" | "submissionDate" | "lastUpdateDate"> = {
+        userId: currentUserId,
+        userName: formData.userName,
+        tvType: formData.tvType,
+        brand: formData.brand,
+        model: formData.model,
+        issueDescription: formData.issueDescription,
+        issueImageUrls: uploadedCloudinaryUrls.length > 0 ? uploadedCloudinaryUrls : undefined,
+        preferredPickupTime: new Date(formData.preferredPickupTime).toISOString(),
+        pickupAddress: formData.pickupAddress,
+        pickupCoordinates: formData.pickupCoordinates,
+        contactNumber: formData.contactNumber,
+        deliveryOption: formData.deliveryOption,
+        deliveryCharge: undefined, // Let admin set this later
+        isPublic: false,
+        customerFeedback: "",
+      };
+
+      const result = await addRepairRequest(requestData);
+      if (result) {
+        setFormData(prev => ({
+          ...initialFormData,
+          userName: currentUser?.name || "",
+          contactNumber: currentUser?.contactNumber || "",
+        }));
+        setIssueImageFiles([]);
+        setIssueImagePreviews([]);
+        if (onSuccess) onSuccess(result);
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
+
+  const overallIsLoading = isSubmitting || isUploadingImages || isGettingLocation;
 
   const fileInputStyle = "w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100";
 
