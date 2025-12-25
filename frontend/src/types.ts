@@ -59,22 +59,22 @@ export enum TVType {
 
 export interface RepairRequest {
   id: string;
-  userId: string; 
-  userName: string; 
+  userId?: string;
+  userName: string;
   tvType: TVType;
   brand: string;
   model?: string;
-  issueDescription: string;
-  issueImageUrls?: string[]; 
-  preferredPickupTime: string; // ISO string
+  issueDescription?: string;
+  issueImageUrls?: string[];
+  preferredPickupTime?: string; // ISO string
   details: string;           // later added.
   status: string;
  // status: RepairStatus;               replaced with avobe
   submissionDate: string; // ISO string
   lastUpdateDate: string; // ISO string
-  pickupAddress: string;
-  pickupCoordinates?: { latitude: number; longitude: number; }; 
-  contactNumber: string;
+  pickupAddress?: string;
+  pickupCoordinates?: { latitude: number; longitude: number; };
+  contactNumber?: string;
   adminNotes?: string;
   estimatedCost?: number;
   actualCost?: number;
