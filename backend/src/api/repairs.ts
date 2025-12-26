@@ -147,6 +147,8 @@ router.post("/", async (req, res) => {
     }
 
     const { preferredPickupTime, ...sanitizedData } = parsedResult.data;
+    const { notifyOnUpdates: _notifyOnUpdates, ...sanitizedDataWithoutNotify } =
+      sanitizedData;
     const safePreferredPickupTime =
       preferredPickupTime && !isNaN(preferredPickupTime.getTime())
         ? preferredPickupTime
@@ -154,11 +156,7 @@ router.post("/", async (req, res) => {
 
     const newRequest = await prisma.repairRequest.create({
       data: {
-        ...sanitizedData,
-        customerEmail: sanitizedData.customerEmail,
-        notificationPreference: sanitizedData.notificationPreference || "email",
-        notifyOnUpdates:
-          sanitizedData.notifyOnUpdates === undefined ? true : !!sanitizedData.notifyOnUpdates,
+        ...sanitizedDataWithoutNotify,
         issueImageUrls: sanitizedData.issueImageUrls ?? [],
         preferredPickupTime: safePreferredPickupTime,
         userId: finalUserId,
