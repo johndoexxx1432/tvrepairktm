@@ -104,6 +104,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
 
   const initialFormData = {
     userName: "",
+    customerEmail: "",
     tvType: TVType.LED,
     brand: "",
     model: "",
@@ -111,6 +112,8 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
     preferredPickupTime: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 16),
     pickupAddress: "",
     contactNumber: "",
+    notificationPreference: "email" as "email" | "whatsapp",
+    notifyOnUpdates: true,
     deliveryOption: "pickup" as "pickup" | "delivery-requested",
     pickupCoordinates: undefined as { latitude: number; longitude: number; } | undefined,
   };
@@ -137,6 +140,9 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
     }
     if (currentUser?.contactNumber) {
       setFormData(prev => ({ ...prev, contactNumber: currentUser.contactNumber || ""}));
+    }
+    if (currentUser?.email) {
+      setFormData(prev => ({ ...prev, customerEmail: currentUser.email || "" }));
     }
   }, [currentUser]);
 
@@ -371,6 +377,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
       const requestData: Omit<RepairRequest, "id" | "status" | "submissionDate" | "lastUpdateDate"> = {
         userId: currentUserId,
         userName: formData.userName,
+        customerEmail: formData.customerEmail,
         tvType: formData.tvType,
         brand: formData.brand,
         model: formData.model,
@@ -380,6 +387,8 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
         pickupAddress: formData.pickupAddress,
         pickupCoordinates: formData.pickupCoordinates,
         contactNumber: formData.contactNumber,
+        notificationPreference: formData.notificationPreference,
+        notifyOnUpdates: formData.notifyOnUpdates,
         deliveryOption: formData.deliveryOption,
         deliveryCharge: undefined, // Let admin set this later
         isPublic: false,
@@ -391,6 +400,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
         setFormData(prev => ({
           ...initialFormData,
           userName: currentUser?.name || "",
+          customerEmail: currentUser?.email || "",
           contactNumber: currentUser?.contactNumber || "",
         }));
         setIssueImageFiles([]);
@@ -430,6 +440,59 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
             <div className="space-y-2">
               <label htmlFor="contactNumber" className="text-sm font-semibold text-gray-700">Contact Number</label>
               <input type="tel" name="contactNumber" id="contactNumber" value={formData.contactNumber} onChange={handleChange} required className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-900 bg-gray-50" />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label htmlFor="customerEmail" className="text-sm font-semibold text-gray-700">Email for updates (optional)</label>
+              <input
+                type="email"
+                name="customerEmail"
+                id="customerEmail"
+                value={formData.customerEmail}
+                onChange={handleChange}
+                placeholder="you@example.com"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-900 bg-gray-50"
+              />
+              <p className="text-xs text-gray-500">Used when you prefer email notifications.</p>
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-gray-700">Notification preference</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className={`flex items-center gap-2 rounded-xl border p-3 cursor-pointer ${formData.notificationPreference === "email" ? "border-indigo-400 bg-indigo-50" : "border-gray-200"}`}>
+                  <input
+                    type="radio"
+                    name="notificationPreference"
+                    value="email"
+                    checked={formData.notificationPreference === "email"}
+                    onChange={handleChange}
+                    className="text-indigo-600 focus:ring-indigo-400"
+                  />
+                  <span className="text-sm text-gray-800">Email</span>
+                </label>
+                <label className={`flex items-center gap-2 rounded-xl border p-3 cursor-pointer ${formData.notificationPreference === "whatsapp" ? "border-indigo-400 bg-indigo-50" : "border-gray-200"}`}>
+                  <input
+                    type="radio"
+                    name="notificationPreference"
+                    value="whatsapp"
+                    checked={formData.notificationPreference === "whatsapp"}
+                    onChange={handleChange}
+                    className="text-indigo-600 focus:ring-indigo-400"
+                  />
+                  <span className="text-sm text-gray-800">WhatsApp</span>
+                </label>
+              </div>
+              <label className="flex items-center gap-3 text-sm text-gray-800">
+                <input
+                  type="checkbox"
+                  name="notifyOnUpdates"
+                  checked={formData.notifyOnUpdates}
+                  onChange={(e) => setFormData(prev => ({ ...prev, notifyOnUpdates: e.target.checked }))}
+                  className="text-indigo-600 focus:ring-indigo-400 h-4 w-4"
+                />
+                <span>Send me updates as the repair progresses.</span>
+              </label>
             </div>
           </div>
 

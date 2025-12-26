@@ -20,7 +20,10 @@ import {
   Review,
   JobOpening,
   ActivityActionType,
+  NotificationType,
+  NotificationTargetUser,
 } from "../types";
+import { useAuth } from "./AuthContext";
 
 interface DataContextType {
   heroSlides: HeroSlide[];
@@ -62,6 +65,7 @@ export const useData = (): DataContextType => {
 
 export const DataProvider = ({ children }: { children: ReactNode }) => {
   const { addToast } = useToast();
+  const { currentUser } = useAuth();
   const [isLoading, setIsLoading] = useState(true);
 
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>([]);
@@ -73,6 +77,16 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
   const [jobOpenings, setJobOpenings] = useState<JobOpening[]>([]);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [activePostComments, setActivePostComments] = useState<BlogComment[]>([]);
+  const previousRepairIdsRef = React.useRef<Set<string>>(new Set());
+  const notificationAudioRef = React.useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    if (!notificationAudioRef.current && typeof Audio !== "undefined") {
+      notificationAudioRef.current = new Audio(
+        "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA="
+      );
+    }
+  }, []);
 
  const fetchData = useCallback(async () => {
   setIsLoading(true);
@@ -247,6 +261,37 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     markNotificationAsRead,
     markAllCurrentUserNotificationsAsRead,
   };
+
+  useEffect(() => {
+    const previousIds = previousRepairIdsRef.current;
+    const currentIds = new Set(repairRequests.map((req) => req.id));
+
+    if (currentUser?.role === "ADMIN" && repairRequests.length > 0) {
+      const newRepairs = repairRequests.filter((req) => !previousIds.has(req.id));
+
+      if (newRepairs.length > 0) {
+        const now = new Date().toISOString();
+        setNotifications((prev) => [
+          ...newRepairs.map((req) => ({
+            id: `${req.id}-${now}`,
+            type: NotificationType.NEW_GUEST_REPAIR_REQUEST_ADMIN,
+            title: "New repair request",
+            message: `${req.userName} reported an issue with ${req.brand}`,
+            link: "#/admin/repairs",
+            timestamp: now,
+            isRead: false,
+            targetUserIds: [NotificationTargetUser.ADMIN_ONLY],
+            actorUserId: req.userId,
+          })),
+          ...prev,
+        ]);
+
+        notificationAudioRef.current?.play().catch(() => {});
+      }
+    }
+
+    previousRepairIdsRef.current = currentIds;
+  }, [repairRequests, currentUser]);
 
   return (
     <DataContext.Provider value={value}>

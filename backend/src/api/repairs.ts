@@ -9,7 +9,9 @@ import { requireAdmin, adminMiddleware } from "../middleware/requireAdmin.js";
 import {
   sendRepairRequestEmail,
   sendAdminRepairAlert,
+  sendRepairStatusUpdateEmail,
 } from "../services/emailService.js";
+import { sendWhatsAppMessage } from "../services/whatsappService.js";
 
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-key";
@@ -111,6 +113,10 @@ router.post("/", async (req, res) => {
     const newRequest = await prisma.repairRequest.create({
       data: {
         ...requestData,
+        customerEmail: requestData.customerEmail,
+        notificationPreference: requestData.notificationPreference || "email",
+        notifyOnUpdates:
+          requestData.notifyOnUpdates === undefined ? true : !!requestData.notifyOnUpdates,
         issueImageUrls: requestData.issueImageUrls ?? [],
         preferredPickupTime: safePreferredPickupTime,
         userId: finalUserId,
@@ -133,16 +139,38 @@ router.post("/", async (req, res) => {
     };
 
     // ========== CUSTOMER EMAIL ==========
-    if (requestData.email) {
-      sendRepairRequestEmail(requestData.email, emailPayload).catch((err) =>
+    const userPrefersWhatsApp = requestData.notificationPreference === "whatsapp";
+
+    if (!userPrefersWhatsApp && requestData.customerEmail) {
+      sendRepairRequestEmail(requestData.customerEmail, emailPayload).catch((err) =>
         console.error("❌ Failed to send repair confirmation email:", err)
       );
+    }
+
+    if (userPrefersWhatsApp && requestData.contactNumber) {
+      const trackLink = `${process.env.FRONTEND_URL?.split(",")[0] || "https://www.rucg.xyz"}/#/track`;
+      sendWhatsAppMessage(
+        requestData.contactNumber,
+        `Hi ${requestData.userName}, we received your repair request for ${requestData.brand}. You can track it here: ${trackLink}`,
+        trackLink
+      ).catch((err) => console.error("❌ Failed to send WhatsApp confirmation:", err));
     }
 
     // ========== ADMIN ALERT ==========
     sendAdminRepairAlert(emailPayload).catch((err) =>
       console.error("❌ Failed to send admin repair alert:", err)
     );
+
+    const adminDashboardLink = `${process.env.FRONTEND_URL?.split(",")[0] || "https://www.rucg.xyz"}/#/admin/repairs`;
+    const adminWhatsappNumber = process.env.ADMIN_WHATSAPP_NUMBER;
+
+    if (adminWhatsappNumber) {
+      sendWhatsAppMessage(
+        adminWhatsappNumber,
+        `New repair from ${requestData.userName} (${requestData.contactNumber}). Issue: ${requestData.issueDescription}`,
+        adminDashboardLink
+      ).catch((err) => console.error("❌ Failed to send admin WhatsApp alert:", err));
+    }
 
     // Response returned immediately (emails continue in background)
     res.status(201).json(newRequest);
@@ -187,10 +215,47 @@ router.put(
   adminMiddleware,
   async (req, res) => {
     try {
+      const existingRequest = await prisma.repairRequest.findUnique({
+        where: { id: req.params.id },
+      });
+
       const updatedRequest = await prisma.repairRequest.update({
         where: { id: req.params.id },
         data: req.body,
       });
+
+      const shouldNotifyUser =
+        updatedRequest.notifyOnUpdates !== false &&
+        (updatedRequest.notificationPreference || "email");
+
+      if (existingRequest && shouldNotifyUser) {
+        const statusChanged = existingRequest.status !== updatedRequest.status;
+        const notesChanged = req.body.adminNotes &&
+          req.body.adminNotes !== existingRequest.adminNotes;
+
+        if (statusChanged || notesChanged) {
+          const userPrefersWhatsApp = updatedRequest.notificationPreference === "whatsapp";
+          const trackLink = `${process.env.FRONTEND_URL?.split(",")[0] || "https://www.rucg.xyz"}/#/track`;
+
+          if (userPrefersWhatsApp && updatedRequest.contactNumber) {
+            sendWhatsAppMessage(
+              updatedRequest.contactNumber,
+              `Hi ${updatedRequest.userName}, your repair is now '${updatedRequest.status}'. ${updatedRequest.adminNotes || ""}`,
+              trackLink
+            ).catch((err) => console.error("❌ Failed to send WhatsApp status update:", err));
+          } else if (updatedRequest.customerEmail) {
+            sendRepairStatusUpdateEmail(updatedRequest.customerEmail, {
+              userName: updatedRequest.userName,
+              status: updatedRequest.status,
+              adminNotes: updatedRequest.adminNotes,
+              brand: updatedRequest.brand,
+              model: updatedRequest.model || undefined,
+              id: updatedRequest.id,
+            }).catch((err) => console.error("❌ Failed to send status email:", err));
+          }
+        }
+      }
+
       res.json(updatedRequest);
     } catch (e: any) {
       res

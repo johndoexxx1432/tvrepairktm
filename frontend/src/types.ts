@@ -61,6 +61,7 @@ export interface RepairRequest {
   id: string;
   userId?: string;
   userName: string;
+  customerEmail?: string;
   tvType: TVType;
   brand: string;
   model?: string;
@@ -75,6 +76,8 @@ export interface RepairRequest {
   pickupAddress?: string;
   pickupCoordinates?: { latitude: number; longitude: number; };
   contactNumber?: string;
+  notificationPreference?: "email" | "whatsapp";
+  notifyOnUpdates?: boolean;
   adminNotes?: string;
   estimatedCost?: number;
   actualCost?: number;
