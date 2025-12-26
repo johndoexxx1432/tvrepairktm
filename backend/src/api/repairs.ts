@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { TVType } from "@prisma/client";
 import jwt from "jsonwebtoken";
 import { prisma } from "../db.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
@@ -24,8 +25,10 @@ const repairRequestSchema = z.object({
     .email()
     .or(z.literal(""))
     .optional()
-    .transform((value) => (value === "" ? undefined : value)),
-  tvType: z.string().min(1),
+    .transform((value: string | undefined) =>
+      value === "" ? undefined : value
+    ),
+  tvType: z.nativeEnum(TVType),
   brand: z.string().min(1),
   model: z.string().optional(),
   issueDescription: z.string().min(1),
