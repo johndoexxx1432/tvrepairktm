@@ -1,10 +1,95 @@
-import React, { useEffect, useState, ChangeEvent, FormEvent } from "react";
+import React, { useEffect, useState, ChangeEvent, FormEvent, useRef, useCallback } from "react";
 import { RepairRequest, TVType } from "../types";
 import { useData } from "@/contexts/DataContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { TV_TYPES_OPTIONS, GUEST_USER_ID } from "../constants";
 import { useToast } from "@/contexts/ToastContext";
-import { uploadToCloudinary } from "../utils/cloudinaryUploader"; 
+import { uploadToCloudinary } from "../utils/cloudinaryUploader";
+
+declare global {
+  interface Window {
+    L?: any;
+  }
+}
+
+const DEFAULT_MAP_CENTER = {
+  latitude: 27.7172,
+  longitude: 85.324,
+};
+
+const loadLeaflet = (() => {
+  let leafletPromise: Promise<any> | null = null;
+
+  return async () => {
+    if (typeof window === "undefined") return null;
+    if (window.L) return window.L;
+
+    if (!leafletPromise) {
+      leafletPromise = new Promise((resolve, reject) => {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+        document.head.appendChild(link);
+
+        const script = document.createElement("script");
+        script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+        script.async = true;
+        script.onload = () => resolve(window.L);
+        script.onerror = reject;
+        document.body.appendChild(script);
+      });
+    }
+
+    return leafletPromise;
+  };
+})();
+
+const reverseGeocode = async (latitude: number, longitude: number) => {
+  try {
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
+      {
+        headers: {
+          "User-Agent": "tvrepairkathmandu-frontend/1.0",
+          "Accept-Language": "en",
+        },
+      }
+    );
+    if (!response.ok) throw new Error("Failed to reverse geocode");
+    const data = await response.json();
+    return data.display_name as string;
+  } catch (error) {
+    console.error("Reverse geocode failed", error);
+    return `Lat: ${latitude.toFixed(5)}, Lon: ${longitude.toFixed(5)} (Please add street/landmark if possible)`;
+  }
+};
+
+const searchLocations = async (query: string, signal?: AbortSignal) => {
+  const response = await fetch(
+    `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&addressdetails=1&limit=5`,
+    {
+      signal,
+      headers: {
+        "User-Agent": "tvrepairkathmandu-frontend/1.0",
+        "Accept-Language": "en",
+      },
+    }
+  );
+
+  if (!response.ok) throw new Error("Search failed");
+  return response.json();
+};
+
+const buildPinIcon = (L: any) =>
+  new L.Icon({
+    iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+    iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+    shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+    iconSize: [25, 41],
+    iconAnchor: [12, 41],
+    popupAnchor: [1, -34],
+    shadowSize: [41, 41],
+  });
 
 interface RepairRequestFormProps {
   onSuccess?: (request: RepairRequest) => void;
@@ -36,6 +121,15 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
+  const [locationSearchTerm, setLocationSearchTerm] = useState("");
+  const [locationSuggestions, setLocationSuggestions] = useState<any[]>([]);
+  const [isSearchingLocation, setIsSearchingLocation] = useState(false);
+  const [mapCenter, setMapCenter] = useState<{ latitude: number; longitude: number }>(DEFAULT_MAP_CENTER);
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const leafletMapRef = useRef<any>(null);
+  const leafletMarkerRef = useRef<any>(null);
+  const mapReadyRef = useRef(false);
+  const [isMapReady, setIsMapReady] = useState(false);
 
   useEffect(() => {
     if (currentUser?.name) {
@@ -86,6 +180,143 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
     });
   };
 
+  useEffect(() => {
+    if (formData.pickupCoordinates) {
+      setMapCenter(formData.pickupCoordinates);
+    }
+  }, [formData.pickupCoordinates]);
+
+  useEffect(() => {
+    if (formData.pickupAddress && !locationSearchTerm) {
+      setLocationSearchTerm(formData.pickupAddress);
+    }
+  }, [formData.pickupAddress, locationSearchTerm]);
+
+  const handleLocationSelection = useCallback(
+    async (latitude: number, longitude: number, presetAddress?: string, toastMessage?: string) => {
+      try {
+        const L = await loadLeaflet();
+        const readableAddress = presetAddress || (await reverseGeocode(latitude, longitude));
+
+        setFormData(prev => ({
+          ...prev,
+          pickupAddress: readableAddress,
+          pickupCoordinates: { latitude, longitude },
+        }));
+        setLocationSearchTerm(readableAddress);
+        setMapCenter({ latitude, longitude });
+
+        if (leafletMapRef.current && L) {
+          leafletMapRef.current.setView([latitude, longitude], 15);
+          if (leafletMarkerRef.current) {
+            leafletMarkerRef.current.setLatLng([latitude, longitude]);
+          } else {
+            leafletMarkerRef.current = L.marker([latitude, longitude], { icon: buildPinIcon(L) }).addTo(leafletMapRef.current);
+          }
+        }
+
+        if (toastMessage) addToast(toastMessage, "success");
+      } catch (error) {
+        console.error("Location selection failed", error);
+        addToast("Could not update the map. Please check your connection and try again.", "warning");
+      }
+    },
+    [addToast]
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const initializeMap = async () => {
+      try {
+        const L = await loadLeaflet();
+        if (!L || !mapContainerRef.current || cancelled) return;
+
+        const map = L.map(mapContainerRef.current).setView(
+          [mapCenter.latitude, mapCenter.longitude],
+          13
+        );
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap contributors",
+        }).addTo(map);
+
+        map.on("click", (event: any) => {
+          const { lat, lng } = event.latlng;
+          handleLocationSelection(lat, lng, undefined, "Pinned location updated");
+        });
+
+        leafletMapRef.current = map;
+        mapReadyRef.current = true;
+        setIsMapReady(true);
+        setTimeout(() => map.invalidateSize(), 300);
+      } catch (error) {
+        console.error("Map initialization failed", error);
+        addToast("Map could not load right now. Please search and enter your address.", "warning");
+      }
+    };
+
+    initializeMap();
+
+    return () => {
+      cancelled = true;
+      if (leafletMapRef.current) {
+        leafletMapRef.current.remove();
+        leafletMapRef.current = null;
+      }
+      setIsMapReady(false);
+    };
+  }, [handleLocationSelection, addToast]);
+
+  useEffect(() => {
+    if (leafletMapRef.current && mapReadyRef.current) {
+      leafletMapRef.current.setView([mapCenter.latitude, mapCenter.longitude], 14);
+      if (leafletMarkerRef.current) {
+        leafletMarkerRef.current.setLatLng([mapCenter.latitude, mapCenter.longitude]);
+      }
+    }
+  }, [mapCenter]);
+
+  useEffect(() => {
+    if (!locationSearchTerm || locationSearchTerm.trim().length < 3) {
+      setLocationSuggestions([]);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(async () => {
+      try {
+        setIsSearchingLocation(true);
+        const results = await searchLocations(locationSearchTerm.trim(), controller.signal);
+        if (!controller.signal.aborted) {
+          setLocationSuggestions(results);
+        }
+      } catch (error: any) {
+        if (!controller.signal.aborted) {
+          console.error("Location search error", error);
+          addToast("Unable to search that location. Please try another landmark.", "warning");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsSearchingLocation(false);
+        }
+      }
+    }, 350);
+
+    return () => {
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [locationSearchTerm, addToast]);
+
+  const handleSuggestionSelect = (suggestion: any) => {
+    const latitude = parseFloat(suggestion.lat);
+    const longitude = parseFloat(suggestion.lon);
+    handleLocationSelection(latitude, longitude, suggestion.display_name, "Location set from search");
+    setLocationSuggestions([]);
+  };
+
+
 
   const handleUseCurrentLocation = () => {
     if (!navigator.geolocation) {
@@ -94,14 +325,9 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
     }
     setIsGettingLocation(true);
     navigator.geolocation.getCurrentPosition(
-      (position) => {
+      async (position) => {
         const { latitude, longitude } = position.coords;
-        setFormData(prev => ({
-          ...prev,
-          pickupCoordinates: { latitude, longitude },
-          pickupAddress: `Lat: ${latitude.toFixed(5)}, Lon: ${longitude.toFixed(5)} (Please add street/landmark if possible)`
-        }));
-        addToast("Location fetched. Please verify the address.", "success");
+        await handleLocationSelection(latitude, longitude, undefined, "Picked your current location");
         setIsGettingLocation(false);
       },
       (error) => {
@@ -181,8 +407,8 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
   const fileInputStyle = "sr-only";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-blue-50 px-4 py-8 sm:py-12">
-      <div className="max-w-5xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-blue-50 px-4 py-6 sm:py-8 text-[clamp(0.95rem,0.35vw+0.95rem,1.05rem)]">
+      <div className="max-w-6xl xl:max-w-7xl mx-auto w-full">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-8 text-center sm:text-left">
           <div>
             <p className="text-sm uppercase tracking-widest text-indigo-500 font-semibold">Step into quick service</p>
@@ -191,11 +417,11 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
           </div>
           <div className="inline-flex items-center gap-2 bg-white shadow-md rounded-full px-4 py-2 border border-indigo-50">
             <span className="h-2 w-2 rounded-full bg-green-500" aria-hidden />
-            <span className="text-sm font-semibold text-gray-700">Typically responds within minutes</span>
+            <span className="text-sm font-semibold text-gray-700">Typically respond within an hour</span>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-8 bg-white/90 backdrop-blur-lg p-6 sm:p-10 rounded-2xl shadow-2xl border border-indigo-50">
+        <form onSubmit={handleSubmit} className="space-y-8 bg-white/90 backdrop-blur-lg p-6 sm:p-10 rounded-2xl shadow-2xl border border-indigo-50 w-full min-h-[70vh]">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <label htmlFor="userName" className="text-sm font-semibold text-gray-700">Full Name</label>
@@ -220,15 +446,23 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
             </div>
           </div>
 
-          <div className="space-y-2">
-            <label htmlFor="model" className="text-sm font-semibold text-gray-700">TV Model (Optional)</label>
-            <input type="text" name="model" id="model" value={formData.model} onChange={handleChange} className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-900 bg-gray-50" />
-          </div>
+            <div className="space-y-2">
+              <label htmlFor="model" className="text-sm font-semibold text-gray-700">TV Model (Optional)</label>
+              <input type="text" name="model" id="model" value={formData.model} onChange={handleChange} className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-900 bg-gray-50" />
+            </div>
 
-          <div className="space-y-2">
-            <label htmlFor="issueDescription" className="text-sm font-semibold text-gray-700">Issue Description</label>
-            <textarea name="issueDescription" id="issueDescription" value={formData.issueDescription} onChange={handleChange} rows={4} required className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-900 bg-gray-50" />
-          </div>
+            <div className="space-y-2">
+              <label htmlFor="issueDescription" className="text-sm font-semibold text-gray-700">Issue Description</label>
+              <textarea
+                name="issueDescription"
+                id="issueDescription"
+                value={formData.issueDescription}
+                onChange={handleChange}
+                rows={5}
+                required
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-900 bg-gray-50 min-h-[150px]"
+              />
+            </div>
 
           <div className="space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -278,17 +512,89 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
             </div>
           </div>
 
-          <div className="space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <label htmlFor="pickupAddress" className="text-sm font-semibold text-gray-700">Pickup Address</label>
-              <button type="button" onClick={handleUseCurrentLocation} disabled={isGettingLocation} className="inline-flex items-center gap-2 text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 px-3 py-2 rounded-full disabled:opacity-60">
-                <span className="text-base">📍</span>
-                {isGettingLocation ? "Fetching..." : "Use Current Location"}
-              </button>
+            <div className="space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <label htmlFor="pickupAddress" className="text-sm font-semibold text-gray-700">Pickup Address & Location</label>
+                <button
+                  type="button"
+                  onClick={handleUseCurrentLocation}
+                  disabled={isGettingLocation}
+                  className="inline-flex items-center gap-2 text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 px-3 py-2 rounded-full disabled:opacity-60"
+                >
+                  <span className="text-base">📍</span>
+                  {isGettingLocation ? "Fetching..." : "Use Current Location"}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 xl:grid-cols-[1fr_1.1fr] gap-4 sm:gap-6">
+                <div className="space-y-3">
+                  <div className="space-y-2">
+                    <label htmlFor="locationSearch" className="text-sm font-semibold text-gray-700">Search your area or landmark</label>
+                    <div className="relative">
+                      <input
+                        id="locationSearch"
+                        type="text"
+                        value={locationSearchTerm}
+                        onChange={(event) => setLocationSearchTerm(event.target.value)}
+                        placeholder="Type a street, chowk, or neighborhood"
+                        className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-900 bg-gray-50"
+                        autoComplete="address-line1"
+                      />
+                      {isSearchingLocation && (
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-indigo-500">Searching...</span>
+                      )}
+                      {locationSuggestions.length > 0 && (
+                        <ul className="absolute z-20 mt-2 w-full max-h-56 overflow-y-auto rounded-xl border border-indigo-100 bg-white shadow-lg">
+                          {locationSuggestions.map((suggestion, index) => (
+                            <li key={suggestion.place_id || index} className="border-b last:border-b-0 border-gray-100">
+                              <button
+                                type="button"
+                                onClick={() => handleSuggestionSelect(suggestion)}
+                                className="w-full text-left px-4 py-3 hover:bg-indigo-50"
+                              >
+                                <p className="font-semibold text-gray-800 truncate">{suggestion.display_name?.split(",")[0]}</p>
+                                <p className="text-xs text-gray-600 overflow-hidden break-words leading-snug">{suggestion.display_name}</p>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label htmlFor="pickupAddress" className="text-sm font-semibold text-gray-700">Address details</label>
+                    <textarea
+                      name="pickupAddress"
+                      id="pickupAddress"
+                      value={formData.pickupAddress}
+                      onChange={handleChange}
+                      required
+                      rows={3}
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-900 bg-gray-50 min-h-[120px]"
+                    />
+                    {formData.pickupCoordinates && (
+                      <p className="text-xs text-gray-500">
+                        Coordinates: Lat: {formData.pickupCoordinates.latitude.toFixed(5)}, Lon: {formData.pickupCoordinates.longitude.toFixed(5)}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-semibold text-gray-700">Pin your location</p>
+                    <span className="text-xs text-gray-500">Tap the map to drop a pin</span>
+                  </div>
+                  <div className="rounded-xl border border-indigo-100 overflow-hidden shadow-sm bg-indigo-50/60">
+                    <div ref={mapContainerRef} className="h-80 w-full" aria-label="Location selector map" />
+                    {!isMapReady && (
+                      <p className="p-3 text-xs text-gray-600">Loading map... please ensure you are online to fine-tune the pin.</p>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
-            <input type="text" name="pickupAddress" id="pickupAddress" value={formData.pickupAddress} onChange={handleChange} required className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-900 bg-gray-50" />
-            {formData.pickupCoordinates && ( <p className="text-xs text-gray-500"> Coordinates: Lat: {formData.pickupCoordinates.latitude.toFixed(5)}, Lon: {formData.pickupCoordinates.longitude.toFixed(5)} </p> )}
-          </div>
 
           <div className="space-y-2">
             <label htmlFor="preferredPickupTime" className="text-sm font-semibold text-gray-700">Preferred Pickup Time</label>
