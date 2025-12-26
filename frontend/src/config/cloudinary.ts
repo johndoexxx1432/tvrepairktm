@@ -1,18 +1,32 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-   export const cloudinaryConfigSchema = z.object({
-     VITE_CLOUDINARY_CLOUD_NAME: z.string().min(1, 'Cloudinary cloud name is required'),
-     VITE_CLOUDINARY_UPLOAD_PRESET: z.string().min(1, 'Cloudinary upload preset is required'),
-   });
+const fallbackConfig = {
+  VITE_CLOUDINARY_CLOUD_NAME: "dco5fyk9f",
+  VITE_CLOUDINARY_UPLOAD_PRESET: "tvrepairkathmandu",
+};
 
-   export const getCloudinaryConfig = () => {
-     try {
-       return cloudinaryConfigSchema.parse(import.meta.env);
-     } catch (error) {
-       console.error('Cloudinary configuration error:', error);
-       return {
-         VITE_CLOUDINARY_CLOUD_NAME: 'dco5fyk9f',
-         VITE_CLOUDINARY_UPLOAD_PRESET: 'tvrepairkathmandu'
-       };
-     }
-   };
+const cloudinaryConfigSchema = z.object({
+  VITE_CLOUDINARY_CLOUD_NAME: z
+    .string()
+    .min(1, "Cloudinary cloud name is required"),
+  VITE_CLOUDINARY_UPLOAD_PRESET: z
+    .string()
+    .min(1, "Cloudinary upload preset is required"),
+});
+
+let hasLoggedFallback = false;
+
+export const getCloudinaryConfig = () => {
+  const parsed = cloudinaryConfigSchema.safeParse(import.meta.env);
+
+  if (parsed.success) return parsed.data;
+
+  if (!hasLoggedFallback) {
+    console.warn(
+      "Cloudinary env vars are missing. Using safe defaults to keep uploads working."
+    );
+    hasLoggedFallback = true;
+  }
+
+  return fallbackConfig;
+};

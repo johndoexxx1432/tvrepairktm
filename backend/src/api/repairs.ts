@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import { prisma } from "../db.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { requireAdmin, adminMiddleware } from "../middleware/requireAdmin.js";
+import { z } from "zod";
 
 
 
@@ -15,6 +16,33 @@ import { sendWhatsAppMessage } from "../services/whatsappService.js";
 
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-key";
+
+const repairRequestSchema = z.object({
+  userName: z.string().min(1),
+  customerEmail: z
+    .string()
+    .email()
+    .or(z.literal(""))
+    .optional()
+    .transform((value) => (value === "" ? undefined : value)),
+  tvType: z.string().min(1),
+  brand: z.string().min(1),
+  model: z.string().optional(),
+  issueDescription: z.string().min(1),
+  issueImageUrls: z.array(z.string().url()).optional(),
+  preferredPickupTime: z.coerce.date().optional(),
+  pickupAddress: z.string().min(1),
+  pickupCoordinates: z
+    .object({ latitude: z.number(), longitude: z.number() })
+    .optional(),
+  contactNumber: z.string().min(1),
+  notificationPreference: z.enum(["email", "whatsapp"]).optional(),
+  notifyOnUpdates: z.boolean().optional(),
+  deliveryOption: z.enum(["pickup", "delivery-requested"]),
+  deliveryCharge: z.number().optional(),
+  isPublic: z.boolean().optional(),
+  customerFeedback: z.string().optional(),
+});
 
 const getRequestUserContext = async (req: any) => {
   const authHeader = req.headers?.["authorization"] as string | undefined;
@@ -105,19 +133,30 @@ router.post("/", async (req, res) => {
     // ================================
     // Save repair request
     // ================================
-    const preferredPickupTime = new Date(requestData.preferredPickupTime);
-    const safePreferredPickupTime = isNaN(preferredPickupTime.getTime())
-      ? new Date()
-      : preferredPickupTime;
+    const parsedResult = repairRequestSchema.safeParse(requestData);
+
+    if (!parsedResult.success) {
+      res.status(400).json({
+        message: "Invalid repair request data",
+        errors: parsedResult.error.flatten().fieldErrors,
+      });
+      return;
+    }
+
+    const { preferredPickupTime, ...sanitizedData } = parsedResult.data;
+    const safePreferredPickupTime =
+      preferredPickupTime && !isNaN(preferredPickupTime.getTime())
+        ? preferredPickupTime
+        : new Date();
 
     const newRequest = await prisma.repairRequest.create({
       data: {
-        ...requestData,
-        customerEmail: requestData.customerEmail,
-        notificationPreference: requestData.notificationPreference || "email",
+        ...sanitizedData,
+        customerEmail: sanitizedData.customerEmail,
+        notificationPreference: sanitizedData.notificationPreference || "email",
         notifyOnUpdates:
-          requestData.notifyOnUpdates === undefined ? true : !!requestData.notifyOnUpdates,
-        issueImageUrls: requestData.issueImageUrls ?? [],
+          sanitizedData.notifyOnUpdates === undefined ? true : !!sanitizedData.notifyOnUpdates,
+        issueImageUrls: sanitizedData.issueImageUrls ?? [],
         preferredPickupTime: safePreferredPickupTime,
         userId: finalUserId,
       },
@@ -130,28 +169,28 @@ router.post("/", async (req, res) => {
     // Build clean object for emails
     const emailPayload = {
       id: newRequest.id,
-      userName: requestData.userName,
-      contactNumber: requestData.contactNumber,
-      tvType: requestData.tvType,
-      brand: requestData.brand,
-      model: requestData.model,
-      issueDescription: requestData.issueDescription,
+      userName: sanitizedData.userName,
+      contactNumber: sanitizedData.contactNumber,
+      tvType: sanitizedData.tvType,
+      brand: sanitizedData.brand,
+      model: sanitizedData.model,
+      issueDescription: sanitizedData.issueDescription,
     };
 
     // ========== CUSTOMER EMAIL ==========
-    const userPrefersWhatsApp = requestData.notificationPreference === "whatsapp";
+    const userPrefersWhatsApp = sanitizedData.notificationPreference === "whatsapp";
 
-    if (!userPrefersWhatsApp && requestData.customerEmail) {
-      sendRepairRequestEmail(requestData.customerEmail, emailPayload).catch((err) =>
+    if (!userPrefersWhatsApp && sanitizedData.customerEmail) {
+      sendRepairRequestEmail(sanitizedData.customerEmail, emailPayload).catch((err) =>
         console.error("❌ Failed to send repair confirmation email:", err)
       );
     }
 
-    if (userPrefersWhatsApp && requestData.contactNumber) {
+    if (userPrefersWhatsApp && sanitizedData.contactNumber) {
       const trackLink = `${process.env.FRONTEND_URL?.split(",")[0] || "https://www.rucg.xyz"}/#/track`;
       sendWhatsAppMessage(
-        requestData.contactNumber,
-        `Hi ${requestData.userName}, we received your repair request for ${requestData.brand}. You can track it here: ${trackLink}`,
+        sanitizedData.contactNumber,
+        `Hi ${sanitizedData.userName}, we received your repair request for ${sanitizedData.brand}. You can track it here: ${trackLink}`,
         trackLink
       ).catch((err) => console.error("❌ Failed to send WhatsApp confirmation:", err));
     }
