@@ -48,6 +48,7 @@ model RepairRequest {
   id                  String       @id @default(cuid())
   userId              String?
   userName            String
+  customerEmail       String?
   tvType              TVType
   brand               String
   model               String?
@@ -60,6 +61,8 @@ model RepairRequest {
   pickupAddress       String
   pickupCoordinates   Json?
   contactNumber       String
+  notificationPreference String   @default("email")
+  notifyOnUpdates        Boolean  @default(true)
   adminNotes          String?      @db.Text
   estimatedCost       Float?
   actualCost          Float?

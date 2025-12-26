@@ -140,6 +140,30 @@ export const sendAdminRepairAlert = async (request: any) => {
 };
 
 // ================================
+//  REPAIR STATUS UPDATE — CUSTOMER EMAIL
+// ================================
+export const sendRepairStatusUpdateEmail = async (
+  email: string,
+  request: { userName?: string; status: string; adminNotes?: string; brand?: string; model?: string; id?: string }
+) => {
+  const trackLink = `${process.env.FRONTEND_URL?.split(",")[0] || "https://www.rucg.xyz"}/#/track`;
+
+  const html = wrapTemplate(
+    "Your Repair Status Was Updated",
+    `
+      <p>Hello ${request.userName || "there"},</p>
+      <p>Your repair request${request.id ? ` (<b>${request.id}</b>)` : ""} has a new status: <b>${request.status}</b>.</p>
+      ${request.brand ? `<p><b>Device:</b> ${request.brand} ${request.model || ""}</p>` : ""}
+      ${request.adminNotes ? `<p><b>Note from technician:</b> ${request.adminNotes}</p>` : ""}
+      <p>You can review the latest details or share updates at the link below.</p>
+      <p><a href="${trackLink}" style="color:#0d6efd;">Track my repair</a></p>
+    `
+  );
+
+  await sendEmail(email, "Your repair status changed", html);
+};
+
+// ================================
 //  CONTACT FORM EMAILS
 // ================================
 export const sendContactConfirmation = async (email: string, name: string) => {
