@@ -219,14 +219,22 @@ router.put(
         where: { id: req.params.id },
       });
 
-      const updatedRequest = await prisma.repairRequest.update({
+      const updatedRequest = (await prisma.repairRequest.update({
         where: { id: req.params.id },
         data: req.body,
-      });
+      })) as any;
+
+      const enrichedUpdatedRequest = {
+        ...updatedRequest,
+        notificationPreference: updatedRequest.notificationPreference ?? "email",
+        notifyOnUpdates: updatedRequest.notifyOnUpdates ?? true,
+        customerEmail: updatedRequest.customerEmail ?? null,
+        adminNotes: updatedRequest.adminNotes ?? null,
+      };
 
       const shouldNotifyUser =
-        updatedRequest.notifyOnUpdates !== false &&
-        (updatedRequest.notificationPreference || "email");
+        enrichedUpdatedRequest.notifyOnUpdates !== false &&
+        (enrichedUpdatedRequest.notificationPreference || "email");
 
       if (existingRequest && shouldNotifyUser) {
         const statusChanged = existingRequest.status !== updatedRequest.status;
@@ -234,23 +242,23 @@ router.put(
           req.body.adminNotes !== existingRequest.adminNotes;
 
         if (statusChanged || notesChanged) {
-          const userPrefersWhatsApp = updatedRequest.notificationPreference === "whatsapp";
+          const userPrefersWhatsApp = enrichedUpdatedRequest.notificationPreference === "whatsapp";
           const trackLink = `${process.env.FRONTEND_URL?.split(",")[0] || "https://www.rucg.xyz"}/#/track`;
 
-          if (userPrefersWhatsApp && updatedRequest.contactNumber) {
+          if (userPrefersWhatsApp && enrichedUpdatedRequest.contactNumber) {
             sendWhatsAppMessage(
-              updatedRequest.contactNumber,
-              `Hi ${updatedRequest.userName}, your repair is now '${updatedRequest.status}'. ${updatedRequest.adminNotes || ""}`,
+              enrichedUpdatedRequest.contactNumber,
+              `Hi ${enrichedUpdatedRequest.userName}, your repair is now '${enrichedUpdatedRequest.status}'. ${enrichedUpdatedRequest.adminNotes || ""}`,
               trackLink
             ).catch((err) => console.error("❌ Failed to send WhatsApp status update:", err));
-          } else if (updatedRequest.customerEmail) {
-            sendRepairStatusUpdateEmail(updatedRequest.customerEmail, {
-              userName: updatedRequest.userName,
-              status: updatedRequest.status,
-              adminNotes: updatedRequest.adminNotes,
-              brand: updatedRequest.brand,
-              model: updatedRequest.model || undefined,
-              id: updatedRequest.id,
+          } else if (enrichedUpdatedRequest.customerEmail) {
+            sendRepairStatusUpdateEmail(enrichedUpdatedRequest.customerEmail, {
+              userName: enrichedUpdatedRequest.userName,
+              status: enrichedUpdatedRequest.status,
+              adminNotes: enrichedUpdatedRequest.adminNotes || undefined,
+              brand: enrichedUpdatedRequest.brand,
+              model: enrichedUpdatedRequest.model || undefined,
+              id: enrichedUpdatedRequest.id,
             }).catch((err) => console.error("❌ Failed to send status email:", err));
           }
         }
