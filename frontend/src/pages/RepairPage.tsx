@@ -12,7 +12,7 @@ const RepairPage: React.FC = () => {
   };
 
   return (
-    <div className="container mx-auto py-12 px-4">
+    <div className="container mx-auto px-4 pt-4 sm:pt-6 pb-10">
       <RepairRequestForm onSuccess={handleSuccess} />
     </div>
   );
