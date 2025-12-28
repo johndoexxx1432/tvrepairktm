@@ -146,19 +146,28 @@ router.post("/", async (req, res) => {
       return;
     }
 
-    const { preferredPickupTime, ...sanitizedData } = parsedResult.data;
-    const { notifyOnUpdates: _notifyOnUpdates, ...sanitizedDataWithoutNotify } =
-      sanitizedData;
+    const {
+      preferredPickupTime,
+      notifyOnUpdates,
+      notificationPreference,
+      ...sanitizedData
+    } = parsedResult.data;
+
     const safePreferredPickupTime =
       preferredPickupTime && !isNaN(preferredPickupTime.getTime())
         ? preferredPickupTime
         : new Date();
 
+    const safeNotificationPreference = notificationPreference ?? "email";
+    const safeNotifyOnUpdates = notifyOnUpdates ?? true;
+
     const newRequest = await prisma.repairRequest.create({
       data: {
-        ...sanitizedDataWithoutNotify,
+        ...sanitizedData,
         issueImageUrls: sanitizedData.issueImageUrls ?? [],
         preferredPickupTime: safePreferredPickupTime,
+        notificationPreference: safeNotificationPreference,
+        notifyOnUpdates: safeNotifyOnUpdates,
         userId: finalUserId,
       },
     });
@@ -179,7 +188,7 @@ router.post("/", async (req, res) => {
     };
 
     // ========== CUSTOMER EMAIL ==========
-    const userPrefersWhatsApp = sanitizedData.notificationPreference === "whatsapp";
+    const userPrefersWhatsApp = safeNotificationPreference === "whatsapp";
 
     if (!userPrefersWhatsApp && sanitizedData.customerEmail) {
       sendRepairRequestEmail(sanitizedData.customerEmail, emailPayload).catch((err) =>
