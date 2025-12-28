@@ -1,7 +1,4 @@
-# Ignore environment files and build artefacts
-.env
-backend/.env
-frontend/.env
+# Ignore build artefacts
 
 # Dependencies
 node_modules/

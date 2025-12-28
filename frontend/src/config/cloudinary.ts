@@ -17,7 +17,18 @@ const cloudinaryConfigSchema = z.object({
 let hasLoggedFallback = false;
 
 export const getCloudinaryConfig = () => {
-  const parsed = cloudinaryConfigSchema.safeParse(import.meta.env);
+  const cloudName =
+    import.meta.env.VITE_CLOUDINARY_CLOUD_NAME ||
+    import.meta.env.CLOUDINARY_CLOUD_NAME;
+
+  const uploadPreset =
+    import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET ||
+    import.meta.env.CLOUDINARY_UPLOAD_PRESET;
+
+  const parsed = cloudinaryConfigSchema.safeParse({
+    VITE_CLOUDINARY_CLOUD_NAME: cloudName,
+    VITE_CLOUDINARY_UPLOAD_PRESET: uploadPreset,
+  });
 
   if (parsed.success) return parsed.data;
 
