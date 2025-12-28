@@ -103,7 +103,12 @@ router.get("/", async (req, res) => {
 
     res.json(sanitizedRepairs);
   } catch (err) {
-    res.status(500).json({ message: "Failed to fetch repairs" });
+    console.error("Failed to fetch repairs list", err);
+
+    // If the database is temporarily unavailable, return a harmless empty
+    // array so the public UI keeps working instead of spamming 500 errors.
+    res.setHeader("X-RUC-Error", "repairs-unavailable");
+    res.status(200).json([]);
   }
 });
 
@@ -224,6 +229,13 @@ router.post("/", async (req, res) => {
     res.status(201).json(newRequest);
   } catch (e: any) {
     console.error("Error creating repair request:", e);
+
+    if (e instanceof Prisma.PrismaClientInitializationError) {
+      res.status(503).json({
+        message: "Database is unavailable. Please try again in a moment.",
+      });
+      return;
+    }
 
     if (e instanceof Prisma.PrismaClientValidationError) {
       res.status(400).json({
