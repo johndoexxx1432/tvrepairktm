@@ -166,7 +166,12 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
       addToast(`Repair request submitted!`, "success");
       return newRequest;
     } catch (error: any) {
-      addToast(error.message, "error");
+      const serverMessage =
+        error?.response?.data?.message ||
+        error?.response?.data?.error ||
+        error.message ||
+        "Failed to submit repair request";
+      addToast(serverMessage, "error");
       return undefined;
     }
   };

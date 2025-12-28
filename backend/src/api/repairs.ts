@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { TVType } from "@prisma/client";
+import { Prisma, TVType } from "@prisma/client";
 import jwt from "jsonwebtoken";
 import { prisma } from "../db.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
@@ -225,6 +225,24 @@ router.post("/", async (req, res) => {
     res.status(201).json(newRequest);
   } catch (e: any) {
     console.error("Error creating repair request:", e);
+
+    if (e instanceof Prisma.PrismaClientValidationError) {
+      res.status(400).json({
+        message: "Invalid repair request data",
+        error: e.message,
+      });
+      return;
+    }
+
+    if (e instanceof Prisma.PrismaClientKnownRequestError) {
+      res.status(400).json({
+        message: "Unable to save repair request",
+        error: e.message,
+        code: e.code,
+      });
+      return;
+    }
+
     res
       .status(500)
       .json({ message: "Failed to create repair request", error: e.message });
