@@ -6,8 +6,8 @@
   "main": "dist/server.js",
   "scripts": {
     "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
-    "build": "tsc",
-    "build:prod": "tsc",
+    "build": "prisma generate && tsc",
+    "build:prod": "prisma generate && tsc",
     "dev:backend": "nodemon --watch src --exec \"node --loader ts-node/esm --experimental-specifier-resolution=node\" src/server.ts",
     "dev:frontend": "vite",
     "start": "node dist/server.js",
