@@ -132,6 +132,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
   const leafletMapRef = useRef<any>(null);
   const leafletMarkerRef = useRef<any>(null);
   const mapReadyRef = useRef(false);
+  const invalidateSizeTimeoutRef = useRef<number | null>(null);
   const [isMapReady, setIsMapReady] = useState(false);
 
   useEffect(() => {
@@ -255,7 +256,11 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
         leafletMapRef.current = map;
         mapReadyRef.current = true;
         setIsMapReady(true);
-        setTimeout(() => map.invalidateSize(), 300);
+        invalidateSizeTimeoutRef.current = window.setTimeout(() => {
+          if (leafletMapRef.current && mapReadyRef.current) {
+            leafletMapRef.current.invalidateSize();
+          }
+        }, 300);
       } catch (error) {
         console.error("Map initialization failed", error);
         addToast("Map could not load right now. Please search and enter your address.", "warning");
@@ -266,10 +271,15 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
 
     return () => {
       cancelled = true;
+      if (invalidateSizeTimeoutRef.current) {
+        clearTimeout(invalidateSizeTimeoutRef.current);
+        invalidateSizeTimeoutRef.current = null;
+      }
       if (leafletMapRef.current) {
         leafletMapRef.current.remove();
         leafletMapRef.current = null;
       }
+      mapReadyRef.current = false;
       setIsMapReady(false);
     };
   }, [handleLocationSelection, addToast]);
