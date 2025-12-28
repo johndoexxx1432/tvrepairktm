@@ -154,14 +154,8 @@ router.post("/", async (req, res) => {
       ...sanitizedData
     } = parsedResult.data;
 
-    if (!preferredPickupTime || isNaN(preferredPickupTime.getTime())) {
-      res.status(400).json({
-        message: "Invalid preferred pickup time",
-      });
-      return;
-    }
-
-    const safePreferredPickupTime = preferredPickupTime;
+    const safePreferredPickupTime =
+      preferredPickupTime ?? new Date(Date.now() + 24 * 60 * 60 * 1000);
     const safeNotificationPreference = notificationPreference ?? "email";
     const safeNotifyOnUpdates = notifyOnUpdates ?? true;
     const safeIssueImages = issueImageUrls ?? [];
