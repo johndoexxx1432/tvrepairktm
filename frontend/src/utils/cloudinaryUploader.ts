@@ -1,6 +1,28 @@
 import { addImageUrlToHistory } from "../services/imageHistoryService";
 import { getCloudinaryConfig } from "../config/cloudinary";
 
+let hasHistoryWarning = false;
+
+const safelyAddImageUrlToHistory = (url: string) => {
+  if (!url) return;
+
+  try {
+    if (typeof addImageUrlToHistory === "function") {
+      addImageUrlToHistory(url);
+      return;
+    }
+  } catch (error) {
+    console.warn("Image history tracking failed:", error);
+  }
+
+  if (!hasHistoryWarning) {
+    console.warn(
+      "Image upload history is unavailable. Uploads will continue without saving history."
+    );
+    hasHistoryWarning = true;
+  }
+};
+
 export const uploadToCloudinary = async (
   file: File,
   resourceType: "image" | "video" | "raw" | "auto" = "auto"
@@ -29,11 +51,15 @@ export const uploadToCloudinary = async (
 
     const data = await response.json();
 
-    if (
-      resourceType === "image" ||
-      (resourceType === "auto" && data.resource_type === "image")
-    ) {
-      addImageUrlToHistory(data.secure_url);
+    if (data?.secure_url) {
+      if (
+        resourceType === "image" ||
+        (resourceType === "auto" && data.resource_type === "image")
+      ) {
+        safelyAddImageUrlToHistory(data.secure_url);
+      }
+    } else {
+      throw new Error("Cloudinary did not return a secure URL");
     }
 
     return data.secure_url;

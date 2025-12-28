@@ -187,6 +187,39 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
     });
   };
 
+  const validateForm = () => {
+    const requiredFields: { key: keyof typeof formData; label: string }[] = [
+      { key: "userName", label: "Full name" },
+      { key: "contactNumber", label: "Contact number" },
+      { key: "brand", label: "TV brand" },
+      { key: "issueDescription", label: "Issue description" },
+      { key: "pickupAddress", label: "Pickup address" },
+    ];
+
+    for (const field of requiredFields) {
+      if (!formData[field.key]?.toString().trim()) {
+        addToast(`${field.label} is required.`, "error");
+        return false;
+      }
+    }
+
+    if (
+      formData.notificationPreference === "email" &&
+      formData.customerEmail &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.customerEmail.trim())
+    ) {
+      addToast("Please enter a valid email address for updates.", "error");
+      return false;
+    }
+
+    if (!formData.preferredPickupTime) {
+      addToast("Please select a preferred pickup time.", "error");
+      return false;
+    }
+
+    return true;
+  };
+
   useEffect(() => {
     if (formData.pickupCoordinates) {
       setMapCenter(formData.pickupCoordinates);
@@ -353,8 +386,14 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
     );
   };
 
+  const overallIsLoading = isSubmitting || isUploadingImages || isGettingLocation;
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (overallIsLoading) return;
+
+    if (!validateForm()) return;
+
     setIsSubmitting(true);
 
     try {
@@ -421,8 +460,6 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
       setIsSubmitting(false);
     }
   };
-
-  const overallIsLoading = isSubmitting || isUploadingImages || isGettingLocation;
 
   const fileInputStyle = "sr-only";
 
