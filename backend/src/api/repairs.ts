@@ -32,17 +32,22 @@ const repairRequestSchema = z.object({
   brand: z.string().min(1),
   model: z.string().optional(),
   issueDescription: z.string().min(1),
-  issueImageUrls: z.array(z.string().url()).optional(),
-  preferredPickupTime: z.coerce.date().optional(),
+  issueImageUrls: z.array(z.string().url()).default([]),
+  preferredPickupTime: z
+    .preprocess((val) => (val instanceof Date || typeof val === "string" ? val : undefined), z.coerce.date())
+    .optional(),
   pickupAddress: z.string().min(1),
   pickupCoordinates: z
-    .object({ latitude: z.number(), longitude: z.number() })
+    .object({
+      latitude: z.coerce.number(),
+      longitude: z.coerce.number(),
+    })
     .optional(),
   contactNumber: z.string().min(1),
-  notificationPreference: z.enum(["email", "whatsapp"]).optional(),
-  notifyOnUpdates: z.boolean().optional(),
+  notificationPreference: z.enum(["email", "whatsapp"]).default("email"),
+  notifyOnUpdates: z.coerce.boolean().default(true),
   deliveryOption: z.enum(["pickup", "delivery-requested"]),
-  deliveryCharge: z.number().optional(),
+  deliveryCharge: z.coerce.number().optional(),
   isPublic: z.boolean().optional(),
   customerFeedback: z.string().optional(),
 });
