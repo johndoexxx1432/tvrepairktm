@@ -14,9 +14,15 @@ const originBase =
   typeof window !== "undefined"
     ? `${window.location.origin.replace(/\/$/, "")}/api`
     : undefined;
+const modeFallback = fallbackBaseByMode[import.meta.env.MODE];
+
+// Prefer explicit env config, then the known per-mode base, and only then fall back
+// to whatever host the browser is currently on. This prevents production builds
+// (served from rucg.xyz) from accidentally calling the apex domain when the API
+// actually lives on www.rucg.xyz.
 const fallbackBase =
+  modeFallback ||
   originBase ||
-  fallbackBaseByMode[import.meta.env.MODE] ||
   "http://localhost:3000/api";
 
 const BASE_URL = resolvedEnvBase || fallbackBase;
