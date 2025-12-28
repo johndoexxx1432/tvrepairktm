@@ -150,21 +150,26 @@ router.post("/", async (req, res) => {
       preferredPickupTime,
       notifyOnUpdates,
       notificationPreference,
+      issueImageUrls,
       ...sanitizedData
     } = parsedResult.data;
 
-    const safePreferredPickupTime =
-      preferredPickupTime && !isNaN(preferredPickupTime.getTime())
-        ? preferredPickupTime
-        : new Date();
+    if (!preferredPickupTime || isNaN(preferredPickupTime.getTime())) {
+      res.status(400).json({
+        message: "Invalid preferred pickup time",
+      });
+      return;
+    }
 
+    const safePreferredPickupTime = preferredPickupTime;
     const safeNotificationPreference = notificationPreference ?? "email";
     const safeNotifyOnUpdates = notifyOnUpdates ?? true;
+    const safeIssueImages = issueImageUrls ?? [];
 
     const newRequest = await prisma.repairRequest.create({
       data: {
         ...sanitizedData,
-        issueImageUrls: sanitizedData.issueImageUrls ?? [],
+        issueImageUrls: safeIssueImages,
         preferredPickupTime: safePreferredPickupTime,
         notificationPreference: safeNotificationPreference,
         notifyOnUpdates: safeNotifyOnUpdates,
