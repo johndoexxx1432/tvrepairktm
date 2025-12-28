@@ -41,6 +41,25 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Normalize API errors so UIs and toasts show meaningful information
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const serverMessage =
+      error?.response?.data?.message || error?.response?.data?.error;
+
+    if (serverMessage || status) {
+      const formattedMessage = `${serverMessage || "Request failed"}${
+        status ? ` (HTTP ${status})` : ""
+      }`;
+      return Promise.reject(new Error(formattedMessage));
+    }
+
+    return Promise.reject(error);
+  }
+);
+
 // Cache buster
 const bust = () => ({ params: { t: Date.now() } });
 
