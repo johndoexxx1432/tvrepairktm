@@ -16,16 +16,20 @@ const originBase =
     : undefined;
 const modeFallback = fallbackBaseByMode[import.meta.env.MODE];
 
-// Prefer explicit env config, then the known per-mode base, and only then fall back
-// to whatever host the browser is currently on. This prevents production builds
-// (served from rucg.xyz) from accidentally calling the apex domain when the API
-// actually lives on www.rucg.xyz.
-const fallbackBase =
-  modeFallback ||
-  originBase ||
-  "http://localhost:3000/api";
+// Prefer explicit env config, then the host that served the frontend, and finally
+// fall back to the per-mode default (or localhost). This ensures we don't silently
+// call production APIs when deploying the frontend to another host without setting
+// VITE_API_BASE_URL.
+const fallbackBase = originBase || modeFallback || "http://localhost:3000/api";
 
 const BASE_URL = resolvedEnvBase || fallbackBase;
+
+if (!resolvedEnvBase) {
+  console.warn(
+    `VITE_API_BASE_URL is not set; falling back to ${BASE_URL}. ` +
+      "Set VITE_API_BASE_URL to explicitly target the correct API host."
+  );
+}
 
 console.log("🌍 API BASE URL:", BASE_URL);
 
