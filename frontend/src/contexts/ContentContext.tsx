@@ -71,6 +71,9 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
   const [repairRequests, setRepairRequests] = useState<any[] | null>(null);
   const [products, setProducts] = useState<any[] | null>(null);
   const [jobOpenings, setJobOpenings] = useState<any[] | null>(null);
+  const pollerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
+  const consecutiveFailuresRef = React.useRef(0);
+  const warningToastShownRef = React.useRef(false);
 
   const safeParseContent = <T,>(page: any, fallback: T): T => {
     if (!page) return fallback;
@@ -167,8 +170,35 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
       setRepairRequests(repairRequestsResponse);
       setProducts(productsResponse);
       setJobOpenings(jobOpeningsResponse);
+
+      // Reset error tracking and restart polling if it was halted after failures.
+      consecutiveFailuresRef.current = 0;
+      warningToastShownRef.current = false;
+      if (!pollerRef.current) {
+        pollerRef.current = setInterval(() => fetchContent(false), 30000);
+      }
     } catch (err: any) {
       addToast("Error loading content: " + err.message, "error");
+
+      consecutiveFailuresRef.current += 1;
+      if (consecutiveFailuresRef.current >= 3) {
+        if (pollerRef.current) {
+          clearInterval(pollerRef.current);
+          pollerRef.current = null;
+        }
+
+        if (!warningToastShownRef.current) {
+          warningToastShownRef.current = true;
+          addToast(
+            "Content refresh paused after repeated API failures. Set VITE_API_BASE_URL to a working backend.",
+            "warning"
+          );
+        }
+
+        console.warn(
+          "Content refresh stopped after 3 consecutive failures. Check your API availability or VITE_API_BASE_URL."
+        );
+      }
     }
 
     if (showLoading || !hasLoadedOnce) {
@@ -179,8 +209,10 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     fetchContent(true);
-    const interval = setInterval(() => fetchContent(false), 30000);
-    return () => clearInterval(interval);
+    pollerRef.current = setInterval(() => fetchContent(false), 30000);
+    return () => {
+      if (pollerRef.current) clearInterval(pollerRef.current);
+    };
   }, [fetchContent]);
 
   const value: ContentContextType = {
