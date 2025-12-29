@@ -7,13 +7,142 @@ import { requireAdmin, adminMiddleware } from "../middleware/requireAdmin.js";
 
 const router = Router();
 
+const fallbackPages: Record<string, any> = {
+    "about-us": {
+        id: "about-us",
+        content: {
+            header: { title: "About TV Repair Kathmandu", subtitle: "Your trusted local experts." },
+            sections: [],
+        },
+    },
+    services: {
+        id: "services",
+        content: {
+            header: { title: "Our Services", subtitle: "Comprehensive repair solutions." },
+            serviceItems: [],
+            supportedBrands: [],
+            supportedBrandsSection: { title: "Brands We Service" },
+            serviceItemsSection: { title: "What We Do" },
+            closingCta: {
+                title: "Get in Touch",
+                description: "Ready for a repair?",
+                ctaText: "Request Repair",
+                ctaLink: "/repair",
+            },
+        },
+    },
+    "why-choose-us": {
+        id: "why-choose-us",
+        content: {
+            header: { title: "Why Choose Us", subtitle: "The best choice for your TV." },
+            benefitItems: [],
+            benefitItemsSection: { title: "Our Benefits" },
+            closingCta: {
+                title: "Get Started",
+                description: "Let's fix it",
+                cta1Text: "Repair Now",
+                cta1Link: "/repair",
+            },
+        },
+    },
+    contact: {
+        id: "contact",
+        content: {
+            header: { title: "Contact Us", subtitle: "Get in touch." },
+            contactInfo: {
+                address: "Ason Chowk, Kathmandu",
+                phones: ["+977-9813350052"],
+                email: "tvrepairkathmandu@gmail.com",
+                hours: "Sun-Fri: 10am-8pm",
+            },
+            locationInfo: {
+                mapPlaceholderText: "Map will be available soon.",
+                accessibilityInfo: "Our shop is located on the ground floor.",
+            },
+            formSection: { title: "Send Us a Message" },
+            detailsSection: { title: "Our Details" },
+        },
+    },
+    faq: {
+        id: "faq",
+        content: {
+            id: "faq",
+            header: { title: "FAQ", subtitle: "Your questions answered." },
+            faqListSection: { title: "Common Questions" },
+            geminiSection: { title: "Ask our AI" },
+        },
+    },
+    "privacy-policy": {
+        id: "privacy-policy",
+        content: {
+            id: "privacy-policy",
+            pageTitle: "Privacy Policy",
+            content: "Default privacy policy content. Please update.",
+            lastUpdated: new Date().toISOString(),
+        },
+    },
+    "terms-of-use": {
+        id: "terms-of-use",
+        content: {
+            id: "terms-of-use",
+            pageTitle: "Terms of Use",
+            content: "Default terms of use. Please update.",
+            lastUpdated: new Date().toISOString(),
+        },
+    },
+    "warranty-info": {
+        id: "warranty-info",
+        content: {
+            id: "warranty-info",
+            pageTitle: "Warranty Information",
+            content: "Default warranty info. Please update.",
+            lastUpdated: new Date().toISOString(),
+        },
+    },
+    careers: {
+        id: "careers",
+        content: {
+            id: "careers",
+            pageTitle: "Careers",
+            introductionText: "Join our team!",
+            whyWorkWithUsSectionTitle: "Why Choose Us ?",
+            whyWorkWithUsContent: "We offer great benefits.",
+            lastUpdated: new Date().toISOString(),
+        },
+    },
+};
+
+const fallbackCollections = {
+    heroSlide: [
+        {
+            id: "fallback-hero-1",
+            title: "Fast & Reliable TV Repair",
+            description: "Expert technicians ready to help.",
+            imageUrl: "/placeholder/hero.jpg",
+            createdAt: new Date().toISOString(),
+        },
+    ],
+    fAQItem: [
+        {
+            id: "fallback-faq-1",
+            question: "How long does a repair take?",
+            answer: "Most repairs are completed within 48 hours.",
+        },
+    ],
+    jobOpening: [],
+};
+
 // GET all of a certain type of content, e.g., /content/hero-slides
 const getContentCollection = async (model: 'heroSlide' | 'fAQItem' | 'jobOpening', res: any) => {
     try {
         // @ts-ignore
         const items = await prisma[model].findMany();
         res.json(items);
-    } catch (e: any) { res.status(500).json({ message: `Failed to fetch ${model}s`, error: e.message }); }
+    } catch (e: any) {
+        console.error(`Failed to fetch ${model}s from database, returning fallback.`, e.message);
+        // @ts-ignore
+        res.json(fallbackCollections[model] || []);
+    }
 };
 
 router.get('/hero-slides', (req, res) => getContentCollection('heroSlide', res));
@@ -37,6 +166,12 @@ router.get('/:pageName', async (req, res) => {
         });
 
     } catch (error: any) {
+        const fallback = fallbackPages[req.params.pageName];
+        if (fallback) {
+            console.error(`Failed to fetch page content for ${req.params.pageName}, returning fallback.`, error.message);
+            return res.json(fallback);
+        }
+
         return res.status(500).json({
             message: "Failed to fetch page content",
             error: error.message
