@@ -74,6 +74,7 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
   const pollerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
   const consecutiveFailuresRef = React.useRef(0);
   const warningToastShownRef = React.useRef(false);
+  const apiAvailableRef = React.useRef(true);
 
   const safeParseContent = <T,>(page: any, fallback: T): T => {
     if (!page) return fallback;
@@ -111,7 +112,32 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
     };
   };
 
+  const fetchWithFallback = useCallback(
+    async <T,>(
+      fn: () => Promise<T>,
+      fallback: T,
+      label: string
+    ): Promise<{ data: T; hadError: boolean }> => {
+      try {
+        const data = await fn();
+        return { data, hadError: false };
+      } catch (err: any) {
+        console.warn(`Falling back for ${label}:`, err?.message || err);
+        return { data: fallback, hadError: true };
+      }
+    },
+    []
+  );
+
   const fetchContent = useCallback(async (showLoading = false) => {
+    if (!apiAvailableRef.current) {
+      if (showLoading || !hasLoadedOnce) {
+        setIsLoading(false);
+        setHasLoadedOnce(true);
+      }
+      return;
+    }
+
     if (showLoading || !hasLoadedOnce) {
       setIsLoading(true);
     }
@@ -135,47 +161,134 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
         productsResponse,
         jobOpeningsResponse,
       ] = await Promise.all([
-        api.fetchPageContent("about-us").catch(() => null),
-        api.fetchPageContent("services").catch(() => null),
-        api.fetchPageContent("why-choose-us").catch(() => null),
-        api.fetchPageContent("contact").catch(() => null),
-        api.fetchPageContent("faq").catch(() => null),
-        api.fetchPageContent("privacy-policy").catch(() => null),
-        api.fetchPageContent("terms-of-use").catch(() => null),
-        api.fetchPageContent("warranty-info").catch(() => null),
-        api.fetchPageContent("careers").catch(() => null),
-        api.fetchFAQItems().catch(() => []),
-        api.fetchHeroSlides().catch(() => []),
-        api.fetchBlogPosts().catch(() => []),
-        api.fetchReviews().catch(() => []),
-        api.fetchRepairRequests().catch(() => []),
-        api.fetchProducts().catch(() => []),
-        api.fetchJobOpenings().catch(() => []),
+        fetchWithFallback(
+          () => api.fetchPageContent("about-us"),
+          null,
+          "about-us"
+        ),
+        fetchWithFallback(
+          () => api.fetchPageContent("services"),
+          null,
+          "services"
+        ),
+        fetchWithFallback(
+          () => api.fetchPageContent("why-choose-us"),
+          null,
+          "why-choose-us"
+        ),
+        fetchWithFallback(
+          () => api.fetchPageContent("contact"),
+          null,
+          "contact"
+        ),
+        fetchWithFallback(() => api.fetchPageContent("faq"), null, "faq"),
+        fetchWithFallback(
+          () => api.fetchPageContent("privacy-policy"),
+          null,
+          "privacy-policy"
+        ),
+        fetchWithFallback(
+          () => api.fetchPageContent("terms-of-use"),
+          null,
+          "terms-of-use"
+        ),
+        fetchWithFallback(
+          () => api.fetchPageContent("warranty-info"),
+          null,
+          "warranty-info"
+        ),
+        fetchWithFallback(
+          () => api.fetchPageContent("careers"),
+          null,
+          "careers"
+        ),
+        fetchWithFallback(() => api.fetchFAQItems(), [], "faq-items"),
+        fetchWithFallback(() => api.fetchHeroSlides(), [], "hero-slides"),
+        fetchWithFallback(() => api.fetchBlogPosts(), [], "blog-posts"),
+        fetchWithFallback(() => api.fetchReviews(), [], "reviews"),
+        fetchWithFallback(() => api.fetchRepairRequests(), [], "repairs"),
+        fetchWithFallback(() => api.fetchProducts(), [], "products"),
+        fetchWithFallback(() => api.fetchJobOpenings(), [], "job-openings"),
       ]);
 
-      setAboutUsContent(safeParseContent(about, { title: "", body: "" }));
-      setServicesContent(safeParseContent(services, { title: "", body: "" }));
-      setWhyChooseUsContent(safeParseContent(whyChoose, { title: "", body: "" }));
-      setContactContent(safeParseContent(contact, { title: "", body: "" }));
-      setPrivacyPolicyContent(safeParseContent(privacy, { content: "" }));
-      setTermsOfUseContent(safeParseContent(terms, { content: "" }));
-      setWarrantyInfoContent(safeParseContent(warranty, { content: "" }));
-      setCareersPageInfo(safeParseContent(careers, { content: "" }));
-      setFaqPageContent(normalizeFaqPage(faq));
+      const failureCount = [
+        about,
+        services,
+        whyChoose,
+        contact,
+        faq,
+        privacy,
+        terms,
+        warranty,
+        careers,
+        faqItemsResponse,
+        heroSlidesResponse,
+        blogPostsResponse,
+        reviewsResponse,
+        repairRequestsResponse,
+        productsResponse,
+        jobOpeningsResponse,
+      ].filter((res) => res.hadError).length;
 
-      setFaqItems(faqItemsResponse);
-      setHeroSlides(heroSlidesResponse);
-      setBlogPosts(blogPostsResponse);
-      setReviews(reviewsResponse);
-      setRepairRequests(repairRequestsResponse);
-      setProducts(productsResponse);
-      setJobOpenings(jobOpeningsResponse);
+      setAboutUsContent(
+        safeParseContent(about.data, { title: "", body: "" })
+      );
+      setServicesContent(
+        safeParseContent(services.data, { title: "", body: "" })
+      );
+      setWhyChooseUsContent(
+        safeParseContent(whyChoose.data, { title: "", body: "" })
+      );
+      setContactContent(
+        safeParseContent(contact.data, { title: "", body: "" })
+      );
+      setPrivacyPolicyContent(
+        safeParseContent(privacy.data, { content: "" })
+      );
+      setTermsOfUseContent(safeParseContent(terms.data, { content: "" }));
+      setWarrantyInfoContent(
+        safeParseContent(warranty.data, { content: "" })
+      );
+      setCareersPageInfo(safeParseContent(careers.data, { content: "" }));
+      setFaqPageContent(normalizeFaqPage(faq.data));
 
-      // Reset error tracking and restart polling if it was halted after failures.
-      consecutiveFailuresRef.current = 0;
-      warningToastShownRef.current = false;
-      if (!pollerRef.current) {
-        pollerRef.current = setInterval(() => fetchContent(false), 30000);
+      setFaqItems(faqItemsResponse.data);
+      setHeroSlides(heroSlidesResponse.data);
+      setBlogPosts(blogPostsResponse.data);
+      setReviews(reviewsResponse.data);
+      setRepairRequests(repairRequestsResponse.data);
+      setProducts(productsResponse.data);
+      setJobOpenings(jobOpeningsResponse.data);
+
+      if (failureCount === 0) {
+        // Reset error tracking and restart polling if it was halted after failures.
+        consecutiveFailuresRef.current = 0;
+        warningToastShownRef.current = false;
+        if (!pollerRef.current) {
+          pollerRef.current = setInterval(() => fetchContent(false), 30000);
+        }
+      } else {
+        consecutiveFailuresRef.current += 1;
+
+        if (consecutiveFailuresRef.current >= 3) {
+          apiAvailableRef.current = false;
+          if (pollerRef.current) {
+            clearInterval(pollerRef.current);
+            pollerRef.current = null;
+          }
+
+          if (!warningToastShownRef.current) {
+            warningToastShownRef.current = true;
+            addToast(
+              "API calls disabled after repeated failures. Set VITE_API_BASE_URL to a healthy backend and reload.",
+              "warning"
+            );
+          }
+
+          console.warn(
+            "API calls paused after 3 consecutive failure rounds to avoid console spam."
+          );
+        }
       }
     } catch (err: any) {
       addToast("Error loading content: " + err.message, "error");
@@ -209,7 +322,9 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     fetchContent(true);
-    pollerRef.current = setInterval(() => fetchContent(false), 30000);
+    if (!pollerRef.current && apiAvailableRef.current) {
+      pollerRef.current = setInterval(() => fetchContent(false), 30000);
+    }
     return () => {
       if (pollerRef.current) clearInterval(pollerRef.current);
     };
