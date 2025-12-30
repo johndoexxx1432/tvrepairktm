@@ -103,6 +103,8 @@ export const fetchProducts = async () =>
 export const fetchJobOpenings = async () =>
   (await api.get(`/content/job-openings`, bust())).data;
 
+export const checkHealth = async () => (await api.get(`/health`, bust())).data;
+
 export const fetchCommentsForPost = async (postId) =>
   (await api.get(`/blog/posts/${postId}/comments`, bust())).data;
 

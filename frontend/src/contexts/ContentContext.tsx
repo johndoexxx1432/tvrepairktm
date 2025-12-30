@@ -10,6 +10,24 @@ import React, {
 import SkeletonPage from "../components/SkeletonPage";
 import * as api from "../services/apiService";
 import { useToast } from "./ToastContext";
+import {
+  offlineAboutUsContent,
+  offlineBlogPosts,
+  offlineCareersInfo,
+  offlineContactContent,
+  offlineFaqItems,
+  offlineFaqPageContent,
+  offlineHeroSlides,
+  offlineJobOpenings,
+  offlinePrivacyPolicy,
+  offlineProducts,
+  offlineRepairRequests,
+  offlineReviews,
+  offlineServicesContent,
+  offlineTermsOfUse,
+  offlineWarrantyInfo,
+  offlineWhyChooseUsContent,
+} from "../services/offlineFallbacks";
 
 import {
   AboutUsPageContent,
@@ -76,6 +94,27 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
   const warningToastShownRef = React.useRef(false);
   const apiAvailableRef = React.useRef(true);
 
+  const applyOfflineFallback = useCallback(() => {
+    setAboutUsContent(offlineAboutUsContent);
+    setServicesContent(offlineServicesContent);
+    setWhyChooseUsContent(offlineWhyChooseUsContent);
+    setContactContent(offlineContactContent);
+    setFaqPageContent(offlineFaqPageContent);
+    setPrivacyPolicyContent(offlinePrivacyPolicy);
+    setTermsOfUseContent(offlineTermsOfUse);
+    setWarrantyInfoContent(offlineWarrantyInfo);
+    setCareersPageInfo(offlineCareersInfo);
+    setFaqItems(offlineFaqItems);
+    setHeroSlides(offlineHeroSlides);
+    setBlogPosts(offlineBlogPosts);
+    setReviews(offlineReviews);
+    setRepairRequests(offlineRepairRequests);
+    setProducts(offlineProducts);
+    setJobOpenings(offlineJobOpenings);
+    setIsLoading(false);
+    setHasLoadedOnce(true);
+  }, []);
+
   const safeParseContent = <T,>(page: any, fallback: T): T => {
     if (!page) return fallback;
     const raw = page.content ?? page;
@@ -131,15 +170,37 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
 
   const fetchContent = useCallback(async (showLoading = false) => {
     if (!apiAvailableRef.current) {
-      if (showLoading || !hasLoadedOnce) {
-        setIsLoading(false);
-        setHasLoadedOnce(true);
-      }
+      applyOfflineFallback();
       return;
     }
 
     if (showLoading || !hasLoadedOnce) {
       setIsLoading(true);
+    }
+
+    try {
+      await api.checkHealth();
+    } catch (err: any) {
+      apiAvailableRef.current = false;
+      if (pollerRef.current) {
+        clearInterval(pollerRef.current);
+        pollerRef.current = null;
+      }
+
+      if (!warningToastShownRef.current) {
+        warningToastShownRef.current = true;
+        addToast(
+          "Backend unreachable. Showing offline demo content until you set VITE_API_BASE_URL to a working API.",
+          "warning"
+        );
+      }
+
+      console.warn(
+        "API health check failed; using offline content to avoid repeated network errors.",
+        err?.message || err
+      );
+      applyOfflineFallback();
+      return;
     }
 
     try {
@@ -163,52 +224,84 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
       ] = await Promise.all([
         fetchWithFallback(
           () => api.fetchPageContent("about-us"),
-          null,
+          offlineAboutUsContent,
           "about-us"
         ),
         fetchWithFallback(
           () => api.fetchPageContent("services"),
-          null,
+          offlineServicesContent,
           "services"
         ),
         fetchWithFallback(
           () => api.fetchPageContent("why-choose-us"),
-          null,
+          offlineWhyChooseUsContent,
           "why-choose-us"
         ),
         fetchWithFallback(
           () => api.fetchPageContent("contact"),
-          null,
+          offlineContactContent,
           "contact"
         ),
-        fetchWithFallback(() => api.fetchPageContent("faq"), null, "faq"),
+        fetchWithFallback(
+          () => api.fetchPageContent("faq"),
+          offlineFaqPageContent,
+          "faq"
+        ),
         fetchWithFallback(
           () => api.fetchPageContent("privacy-policy"),
-          null,
+          offlinePrivacyPolicy,
           "privacy-policy"
         ),
         fetchWithFallback(
           () => api.fetchPageContent("terms-of-use"),
-          null,
+          offlineTermsOfUse,
           "terms-of-use"
         ),
         fetchWithFallback(
           () => api.fetchPageContent("warranty-info"),
-          null,
+          offlineWarrantyInfo,
           "warranty-info"
         ),
         fetchWithFallback(
           () => api.fetchPageContent("careers"),
-          null,
+          offlineCareersInfo,
           "careers"
         ),
-        fetchWithFallback(() => api.fetchFAQItems(), [], "faq-items"),
-        fetchWithFallback(() => api.fetchHeroSlides(), [], "hero-slides"),
-        fetchWithFallback(() => api.fetchBlogPosts(), [], "blog-posts"),
-        fetchWithFallback(() => api.fetchReviews(), [], "reviews"),
-        fetchWithFallback(() => api.fetchRepairRequests(), [], "repairs"),
-        fetchWithFallback(() => api.fetchProducts(), [], "products"),
-        fetchWithFallback(() => api.fetchJobOpenings(), [], "job-openings"),
+        fetchWithFallback(
+          () => api.fetchFAQItems(),
+          offlineFaqItems,
+          "faq-items"
+        ),
+        fetchWithFallback(
+          () => api.fetchHeroSlides(),
+          offlineHeroSlides,
+          "hero-slides"
+        ),
+        fetchWithFallback(
+          () => api.fetchBlogPosts(),
+          offlineBlogPosts,
+          "blog-posts"
+        ),
+        fetchWithFallback(
+          () => api.fetchReviews(),
+          offlineReviews,
+          "reviews"
+        ),
+        fetchWithFallback(
+          () => api.fetchRepairRequests(),
+          offlineRepairRequests,
+          "repairs"
+        ),
+        fetchWithFallback(
+          () => api.fetchProducts(),
+          offlineProducts,
+          "products"
+        ),
+        fetchWithFallback(
+          () => api.fetchJobOpenings(),
+          offlineJobOpenings,
+          "job-openings"
+        ),
       ]);
 
       const failureCount = [
@@ -229,6 +322,7 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
         productsResponse,
         jobOpeningsResponse,
       ].filter((res) => res.hadError).length;
+      const totalRequests = 16;
 
       setAboutUsContent(
         safeParseContent(about.data, { title: "", body: "" })
@@ -269,8 +363,9 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
         }
       } else {
         consecutiveFailuresRef.current += 1;
+        apiAvailableRef.current = true;
 
-        if (consecutiveFailuresRef.current >= 3) {
+        if (failureCount === totalRequests) {
           apiAvailableRef.current = false;
           if (pollerRef.current) {
             clearInterval(pollerRef.current);
@@ -280,13 +375,13 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
           if (!warningToastShownRef.current) {
             warningToastShownRef.current = true;
             addToast(
-              "API calls disabled after repeated failures. Set VITE_API_BASE_URL to a healthy backend and reload.",
+              "Backend unreachable. Showing offline demo content until you set VITE_API_BASE_URL to a working API.",
               "warning"
             );
           }
 
           console.warn(
-            "API calls paused after 3 consecutive failure rounds to avoid console spam."
+            "API calls paused after a full round of failures; offline content is now shown."
           );
         }
       }
@@ -311,6 +406,7 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
         console.warn(
           "Content refresh stopped after 3 consecutive failures. Check your API availability or VITE_API_BASE_URL."
         );
+        applyOfflineFallback();
       }
     }
 
@@ -318,7 +414,7 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
       setIsLoading(false);
       setHasLoadedOnce(true);
     }
-  }, [addToast, hasLoadedOnce]);
+  }, [addToast, applyOfflineFallback, hasLoadedOnce]);
 
   useEffect(() => {
     fetchContent(true);
