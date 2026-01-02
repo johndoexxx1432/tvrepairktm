@@ -1,0 +1,1 @@
+-- Contact messages table already exists. No SQL needed.

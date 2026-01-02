@@ -1,0 +1,131 @@
+import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
+
+
+
+
+import { useParams, useNavigate } from 'react-router-dom';
+import { useData } from '../contexts/DataContext';
+import { useAuth } from '../contexts/AuthContext';
+import RepairStatusCard from '../components/RepairStatusCard';
+import LoadingSpinner from '../components/LoadingSpinner';
+import { RepairRequest, RepairStatus } from '../types';
+import ReviewForm from '../components/ReviewForm';
+import ReviewList from '../components/ReviewList';
+
+const TrackRepairPage: React.FC = () => {
+  const { isLoading, getRepairRequestById, reviews, refetchData } = useData();
+  const { currentUser } = useAuth();
+  const { requestId: paramRequestId } = useParams<{ requestId?: string }>();
+  const navigate = useNavigate(); 
+  
+  const [searchId, setSearchId] = useState<string>(paramRequestId || '');
+  const [trackedRequest, setTrackedRequest] = useState<RepairRequest | null | undefined>(undefined); 
+  const [isSearching, setIsSearching] = useState<boolean>(false);
+
+  const repairReviews = reviews.filter(r => r.targetId === trackedRequest?.id && r.targetType === 'repair');
+  const hasUserReviewed = currentUser && reviews.some(r => r.targetId === trackedRequest?.id && r.targetType === 'repair' && r.userId === currentUser.id);
+
+  const canReview = trackedRequest && (trackedRequest.status === RepairStatus.DELIVERED || trackedRequest.status === RepairStatus.REPAIRED);
+
+  const handleSearchById = async (idToSearch: string) => {
+    if (!idToSearch.trim()) {
+      setTrackedRequest(undefined);
+      return;
+    }
+    setIsSearching(true);
+    setTrackedRequest(undefined);
+
+    const foundRequest = await getRepairRequestById(idToSearch);
+
+    if (foundRequest) {
+      setTrackedRequest(foundRequest);
+      if (paramRequestId !== idToSearch) {
+        navigate(`/track/${idToSearch}`, { replace: true });
+      }
+    } else {
+      setTrackedRequest(null);
+    }
+    
+    setIsSearching(false);
+  };
+  
+  useEffect(() => {
+    if (paramRequestId) {
+        handleSearchById(paramRequestId);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paramRequestId, currentUser]); 
+
+
+  const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setSearchId(e.target.value);
+  };
+  
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchId.trim() !== paramRequestId) {
+        navigate(`/track/${searchId.trim()}`);
+    } else {
+        handleSearchById(searchId);
+    }
+  };
+
+  return (
+    <div className="container mx-auto py-12 px-4">
+      <button onClick={() => navigate(-1)} className="mb-4 flex items-center text-sm text-gray-600 hover:text-gray-800 group">
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1 transition-transform group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        Back
+      </button>
+      <h1 className="text-4xl font-bold text-gray-800 text-center mb-10">Track Your Repair Status</h1>
+      
+      <form onSubmit={handleFormSubmit} className="max-w-xl mx-auto mb-12 bg-white p-6 rounded-lg shadow-md">
+        <label htmlFor="searchId" className="block text-sm font-medium text-gray-700 mb-1">Enter Your Repair ID</label>
+        <div className="flex space-x-2">
+            <input
+            type="text"
+            id="searchId"
+            value={searchId}
+            onChange={handleSearchChange}
+            placeholder={"e.g., 5001"}
+            className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+            />
+            <button type="submit" disabled={isSearching} className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm disabled:opacity-50">
+            {isSearching ? 'Searching...' : 'Search'}
+            </button>
+        </div>
+      </form>
+
+      {isSearching && <LoadingSpinner />}
+      
+      {trackedRequest === null && !isSearching && (
+        <p className="text-center text-red-500 text-lg">{`Repair ID '${searchId}' not found. Please check the ID and try again.`}</p>
+      )}
+
+      {trackedRequest && !isSearching && (
+        <div>
+          <h2 className="text-2xl font-semibold text-gray-700 mb-4">Your Repair Status</h2>
+          <RepairStatusCard request={trackedRequest} />
+
+          {canReview && !hasUserReviewed && (
+            <section className="mt-8 bg-white p-6 rounded-lg shadow">
+              <h3 className="text-xl font-semibold text-gray-800 mb-4">Leave a Review for this Service</h3>
+              <ReviewForm targetId={trackedRequest.id} targetType="repair" onSubmitSuccess={refetchData} />
+            </section>
+          )}
+
+          {repairReviews.length > 0 && (
+            <section className="mt-8">
+              <h3 className="text-xl font-semibold text-gray-800 mb-4">Reviews for this Service</h3>
+              <ReviewList reviews={repairReviews} />
+            </section>
+          )}
+        </div>
+      )}
+
+    </div>
+  );
+};
+
+export default TrackRepairPage;

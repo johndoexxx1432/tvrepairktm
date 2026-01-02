@@ -1,0 +1,69 @@
+     />
+            </div>
+          )}
+
+          {renderVideo()}
+          {renderAudio()}
+          
+          <div className="prose prose-lg lg:prose-xl max-w-none text-gray-700 leading-relaxed">
+            {post.fullContentBlocks && post.fullContentBlocks.map((block, index) => {
+              if (block.type === 'text') {
+                return (
+                  <div key={index} dangerouslySetInnerHTML={createMarkup((block as TextContentBlock).content)} />
+                );
+              }
+              if (block.type === 'image') {
+                const imageBlock = block as ImageContentBlock;
+                const imageUrl = post.imageUrls?.[imageBlock.imageUrlsIndex];
+                if (!imageUrl) return null;
+                return (
+                  <figure key={index} className="my-6">
+                    <img 
+                      src={imageUrl} 
+                      alt={imageBlock.altText || `Blog image ${index + 1} for ${post.title}`} 
+                      className="w-full h-auto object-contain rounded-lg shadow-md max-h-[600px]" 
+                    />
+                    {imageBlock.caption && (
+                      <figcaption className="mt-2 text-sm text-center text-gray-500 italic">
+                        {imageBlock.caption}
+                      </figcaption>
+                    )}
+                  </figure>
+                );
+              }
+              return null;
+            })}
+             {(!post.fullContentBlocks || post.fullContentBlocks.length === 0) && post.snippet && (
+                <p>{post.snippet}</p> 
+            )}
+          </div>
+        </article>
+        
+        {postId && <BlogPostComments postId={postId} />}
+
+        <div className="mt-12 pt-8 border-t border-gray-200 text-center">
+          <Link 
+            to="/blog" 
+            className="text-blue-600 hover:text-blue-700 font-medium transition-colors"
+          >
+            &larr; Back to Blog
+          </Link>
+        </div>
+      </div>
+      <style>{`
+        .prose h2 { margin-top: 2em; margin-bottom: 1em; font-size: 1.875rem; line-height: 2.25rem; font-weight: 700; }
+        .prose h3 { margin-top: 1.6em; margin-bottom: 0.8em; font-size: 1.5rem; line-height: 2rem; font-weight: 600; }
+        .prose p { margin-bottom: 1.25em; }
+        .prose ul, .prose ol { margin-bottom: 1.25em; padding-left: 1.75em; }
+        .prose li { margin-bottom: 0.5em; }
+        .prose a { color: #2563EB; text-decoration: underline; }
+        .prose blockquote { border-left: 0.25rem solid #D1D5DB; padding-left: 1em; margin-left:0; font-style: italic; }
+        .aspect-w-16 { position: relative; padding-bottom: 56.25%; }
+        .aspect-h-9 { /* No specific style needed if aspect-w-16 sets padding-bottom */ }
+        .aspect-w-16 > iframe, .aspect-w-16 > video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+      `}</style>
+    </div>
+  );
+};
+
+export default BlogPostDetailPage;

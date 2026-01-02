@@ -1,0 +1,128 @@
+import React, { useEffect, useState } from "react";
+import { Routes, Route, Navigate, useLocation, Link } from "react-router-dom";
+
+import { subscribeUser } from "./services/pushService";
+
+import { Navbar } from "./components/Navbar";
+import Footer from "./components/Footer";
+import Sidebar from "./components/Sidebar";
+import FooterSidebar from "./components/FooterSidebar";
+import BackToTopButton from "./components/BackToTopButton";
+import GlobalSearchModal from "./components/GlobalSearchModal";
+import ScrollToTop from "./components/ScrollToTop";
+import InstallAppBanner from "./components/InstallAppBanner";
+import PWAInstallPrompt from "./components/PWAInstallPrompt";
+import LoadingSpinner from "./components/LoadingSpinner";
+
+import HomePage from "./pages/HomePage";
+import RepairPage from "./pages/RepairPage";
+import TrackRepairPage from "./pages/TrackRepairPage";
+import AboutUsPage from "./pages/AboutUsPage";
+import ServicesPage from "./pages/ServicesPage";
+import WhyChooseUsPage from "./pages/WhyChooseUsPage";
+import ContactPage from "./pages/ContactPage";
+import FAQPage from "./pages/FAQPage";
+import BlogPage from "./pages/BlogPage";
+import BlogPostDetailPage from "./pages/BlogPostDetailPage";
+import TipsPage from "./pages/TipsPage";
+import RecordsPage from "./pages/RecordsPage";
+import ProductsPage from "./pages/ProductsPage";
+import ProductDetailPage from "./pages/ProductDetailPage";
+import LoginPage from "./pages/LoginPage";
+import NotFoundPage from "./pages/NotFoundPage";
+import AdminLayout from "./pages/admin/AdminLayout";
+
+import { useAuth } from "./contexts/AuthContext";
+import { useContent } from "./contexts/ContentContext";
+import { useData } from "./contexts/DataContext";
+
+const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
+  const { currentUser, isLoading } = useAuth();
+  const location = useLocation();
+
+  if (isLoading) return <LoadingSpinner />;
+  if (!currentUser) {
+    return <Navigate to={`/login?redirect=${location.pathname}`} replace />;
+  }
+  return children;
+};
+
+const App: React.FC = () => {
+  const { isLoading: contentLoading } = useContent();
+  const { isLoading: dataLoading } = useData(); 
+  const [searchOpen, setSearchOpen] = useState(false);
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith("/admin");
+
+  useEffect(() => {
+    subscribeUser();
+  }, []);
+
+  if (contentLoading || dataLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <LoadingSpinner />
+      </div>
+    );
+  }
+  
+  const routedContent = (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/repair" element={<RepairPage />} />
+      <Route path="/track" element={<TrackRepairPage />} />
+      <Route path="/about" element={<AboutUsPage />} />
+      <Route path="/services" element={<ServicesPage />} />
+      <Route path="/why-choose-us" element={<WhyChooseUsPage />} />
+      <Route path="/contact" element={<ContactPage />} />
+      <Route path="/faq" element={<FAQPage />} />
+      <Route path="/blog" element={<BlogPage />} />
+      <Route path="/blog/:postId" element={<BlogPostDetailPage />} />
+      <Route path="/tips" element={<TipsPage />} />
+      <Route path="/records" element={<RecordsPage />} />
+      <Route path="/products" element={<ProductsPage />} />
+      <Route path="/products/:productId" element={<ProductDetailPage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/admin/*"
+        element={
+          <ProtectedRoute>
+            <AdminLayout />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  );
+
+  return (
+    <>
+      <ScrollToTop />
+      <Navbar onSearchClick={() => setSearchOpen(true)} />
+       
+            {isAdminRoute ? (
+        <div className="bg-gray-50">
+          <main className="min-h-screen pt-28 sm:pt-24">{routedContent}</main>
+       </div>
+     ) : (
+        <div className="bg-gray-50">
+          <div className="w-full max-w-screen-2xl mx-auto grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)_340px] gap-8 px-4 sm:px-6 lg:px-8 pt-24 sm:pt-20 lg:pt-16 pb-12 items-start">
+            <FooterSidebar />
+
+            <main className="min-h-screen order-1 lg:order-2 w-full">{routedContent}</main>
+
+            <Sidebar />
+          </div>
+        </div>
+      )}
+
+      <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      <BackToTopButton />
+      <InstallAppBanner />
+      <PWAInstallPrompt />
+      <Footer />
+    </>
+  );
+};
+
+export default App;

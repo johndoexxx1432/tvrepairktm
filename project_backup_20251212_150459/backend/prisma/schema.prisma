@@ -1,0 +1,349 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String          @id @default(uuid())
+  username          String          @unique
+  email             String          @unique
+  password          String?
+  role              UserRole        @default(USER)
+  name              String?
+  contactNumber     String?
+  profilePictureUrl String?
+  socialProvider    String?
+  isVerified        Boolean         @default(false)
+  pointsBalance     Int             @default(0)
+  createdAt         DateTime        @default(now()) @map("created_at")
+  preferences       Json?
+  updatedAt         DateTime?       @updatedAt
+  blogComments      BlogComment[]
+  repairRequests    RepairRequest[]
+  reviews           Review[]
+
+  // 🔥 Password reset fields
+  passwordResetToken   String?    @map("password_reset_token")
+  passwordResetExpires DateTime?  @map("password_reset_expires")
+
+  @@map("users")
+}
+
+model PushSubscription {
+  id        Int      @id @default(autoincrement())
+  endpoint  String
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+}
+
+
+
+
+model RepairRequest {
+  id                  String       @id @default(cuid())
+  userId              String?
+  userName            String
+  tvType              TVType
+  brand               String
+  model               String?
+  issueDescription    String
+  issueImageUrls      Json
+  preferredPickupTime DateTime
+  status              RepairStatus @default(REQUESTED)
+  submissionDate      DateTime     @default(now())
+  lastUpdateDate      DateTime     @updatedAt
+  pickupAddress       String
+  pickupCoordinates   Json?
+  contactNumber       String
+  adminNotes          String?      @db.Text
+  estimatedCost       Float?
+  actualCost          Float?
+  deliveryOption      String
+  deliveryCharge      Float?
+  isPublic            Boolean      @default(false)
+  customerFeedback    String?      @db.Text
+  user                User?        @relation(fields: [userId], references: [id])
+
+  @@index([userId], map: "repair_requests_userId_fkey")
+  @@map("repair_requests")
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  message   String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@map("contact_messages")
+}
+
+
+model PageContent {
+  id        String   @id
+  content   String?
+  updatedAt DateTime @updatedAt
+
+  @@map("page_content")
+}
+
+model HeroSlide {
+  id              String  @id @default(cuid())
+  title           String
+  subtitle        String
+  imageUrl        String
+  videoUrl        String?
+  ctaText         String
+  ctaLink         String
+  order           Int
+  isActive        Boolean @default(true)
+  backgroundColor String?
+  textColor       String?
+
+  @@map("hero_slides")
+}
+
+model BlogPost {
+  id                String        @id @default(cuid())
+  title             String
+  author            String
+  snippet           String        @db.Text
+  fullContentBlocks Json?
+  imageUrls         Json
+  videoUrl          String?
+  audioUrl          String?
+  category          String?
+  status            PostStatus    @default(Draft)
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+  comments          BlogComment[]
+
+  @@map("blog_posts")
+}
+
+model BlogComment {
+  id                  String    @id @default(cuid())
+  content             String    @db.Text
+  timestamp           DateTime  @default(now())
+  isApproved          Boolean   @default(false)
+  adminReply          String?   @db.Text
+  replyTimestamp      DateTime?
+  postId              String
+  userId              String?
+  authorName          String
+  authorEmailOrPhone  String?
+  authorProfilePicUrl String?
+  post                BlogPost  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user                User?     @relation(fields: [userId], references: [id])
+
+  @@index([postId], map: "blog_comments_postId_fkey")
+  @@index([userId], map: "blog_comments_userId_fkey")
+  @@map("blog_comments")
+}
+
+model FAQItem {
+  id       String  @id @default(cuid())
+  question String
+  answer   String  @db.Text
+  category String?
+  order    Int
+
+  @@map("faq_items")
+}
+
+model Product {
+  id          String           @id @default(cuid())
+  name        String
+  description String           @db.Text
+  price       Float
+  category    ProductCategory
+  condition   ProductCondition
+  imageUrls   Json
+  isPublished Boolean          @default(false)
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  @@map("products")
+}
+
+model Review {
+  id          String       @id @default(cuid())
+  targetId    String
+  targetType  ReviewTarget
+  userId      String?
+  authorName  String
+  authorEmail String?
+  rating      Int
+  title       String?
+  comment     String?      @db.Text
+  subject     String?
+  timestamp   DateTime     @default(now())
+  isApproved  Boolean      @default(false)
+  user        User?        @relation(fields: [userId], references: [id])
+
+  @@index([userId], map: "reviews_userId_fkey")
+  @@map("reviews")
+}
+
+model JobOpening {
+  id               String   @id @default(cuid())
+  title            String
+  location         String
+  type             JobType
+  summary          String   @db.Text
+  responsibilities Json
+  qualifications   Json
+  postedDate       DateTime @default(now())
+  isActive         Boolean  @default(true)
+
+  @@map("job_openings")
+}
+
+model ActivityLogEntry {
+  id          String             @id @default(cuid())
+  timestamp   DateTime           @default(now())
+  userId      String
+  userEmail   String?
+  actionType  ActivityActionType
+  description String
+  targetId    String?
+  details     Json?
+
+  @@map("activity_logs")
+}
+
+model NewsletterSubscription {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+  isActive  Boolean  @default(true)
+
+  @@map("newsletter_subscriptions")
+}
+
+model EmailCampaign {
+  id             String         @id @default(cuid())
+  subject        String
+  body           String         @db.Text
+  status         CampaignStatus
+  sentAt         DateTime?
+  createdAt      DateTime       @default(now())
+  recipientCount Int
+
+  @@map("email_campaigns")
+}
+
+enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum RepairStatus {
+  REQUESTED
+  PICKED_UP
+  DIAGNOSING
+  DIAGNOSED
+  QUOTE_APPROVED
+  QUOTE_REJECTED
+  REPAIRING
+  REPAIRED
+  DELIVERED
+  CANCELLED
+}
+
+enum TVType {
+  LED
+  LCD
+  OLED
+  QLED
+  PLASMA
+  CRT
+  OTHER
+}
+
+enum PostStatus {
+  Draft
+  Published
+}
+
+enum JobType {
+  FullTime
+  PartTime
+  Internship
+  Contract
+  Apprenticeship
+}
+
+enum ProductCategory {
+  TV
+  Accessory
+  Part
+  Other
+}
+
+enum ProductCondition {
+  New
+  UsedLikeNew
+  UsedGood
+  ForParts
+}
+
+enum ReviewTarget {
+  product
+  repair
+  general
+}
+
+enum CampaignStatus {
+  Draft
+  Sent
+}
+
+enum ActivityActionType {
+  USER_LOGIN
+  USER_LOGOUT
+  USER_REGISTER
+  USER_PROFILE_UPDATE
+  USER_PREFERENCES_UPDATE
+  USER_PASSWORD_CHANGE
+  USER_SOCIAL_LOGIN
+  REPAIR_REQUEST_CREATE
+  REPAIR_STATUS_UPDATE
+  REPAIR_VISIBILITY_TOGGLE
+  REPAIR_REQUEST_DELETE
+  HERO_SLIDE_CREATE
+  HERO_SLIDE_UPDATE
+  HERO_SLIDE_DELETE
+  BLOG_POST_CREATE
+  BLOG_POST_UPDATE
+  BLOG_POST_DELETE
+  BLOG_COMMENT_CREATE
+  BLOG_COMMENT_APPROVE
+  BLOG_COMMENT_REPLY
+  BLOG_COMMENT_DELETE
+  FAQ_ITEM_CREATE
+  FAQ_ITEM_UPDATE
+  FAQ_ITEM_DELETE
+  PAGE_CONTENT_UPDATE
+  POLICY_CONTENT_UPDATE
+  CAREERS_PAGE_INFO_UPDATE
+  JOB_OPENING_CREATE
+  JOB_OPENING_UPDATE
+  JOB_OPENING_DELETE
+  USER_CREATE_BY_ADMIN
+  USER_UPDATE_BY_ADMIN
+  USER_DELETE_BY_ADMIN
+  GEMINI_QUERY
+  NOTIFICATION_READ
+  ALL_NOTIFICATIONS_READ
+  APP_SETTINGS_UPDATE
+  NEWSLETTER_SUBSCRIBE
+  EMAIL_CAMPAIGN_SEND
+}

@@ -1,0 +1,6 @@
+project/backend/.env
+project/frontend/.env
+project/env/*
+project/backend/node_modules
+project/frontend/node_modules
+*.log

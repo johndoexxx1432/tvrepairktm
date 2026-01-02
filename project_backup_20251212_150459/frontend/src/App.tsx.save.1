@@ -1,0 +1,175 @@
+notification.link ? "block" : "block pointer-events-none"}
+              >
+                <div className="flex items-start space-x-3">
+                  {!notification.isRead && (
+                    <span
+                      className="mt-1 flex-shrink-0 h-2.5 w-2.5 rounded-full bg-blue-500"
+                      aria-hidden="true"
+                    ></span>
+                  )}
+                  <div
+                    className={`flex-1 ${
+                      notification.isRead ? "pl-[1.25rem]" : ""
+                    }`}
+                  >
+                    <p
+                      className={`text-md font-semibold ${
+                        !notification.isRead ? "text-blue-700" : "text-gray-800"
+                      }`}
+                    >
+                      {notification.title}
+                    </p>
+                    <p className="text-sm text-gray-600 mt-1">{notification.message}</p>
+                    <p className="text-xs text-gray-400 mt-2">
+                      {formatTimeAgo(notification.timestamp)}
+                    </p>
+                  </div>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
+
+const AppContent: React.FC = () => {
+  const { isLoading: isContentLoading } = useContent();
+  const { isLoading: isDataLoading } = useData();
+  const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
+
+  const handleToggleSearchModal = () => {
+    setIsSearchModalOpen((prev) => !prev);
+  };
+
+  if (isContentLoading || isDataLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <LoadingSpinner />
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-gray-100 min-h-screen flex flex-col">
+      <Navbar onSearchClick={handleToggleSearchModal} />
+      <div className="max-w-screen-2xl mx-auto flex-grow w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-[192px_1fr_320px] gap-8">
+        <FooterSidebar />
+
+        <main className="flex-1 min-w-0 order-1 lg:order-2">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutUsPage />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/why-choose-us" element={<WhyChooseUsPage />} />
+            <Route path="/repair" element={<RepairPage />} />
+            <Route path="/track" element={<TrackRepairPage />} />
+            <Route path="/track/:requestId" element={<TrackRepairPage />} />
+            <Route path="/blog" element={<BlogPage />} />
+            <Route path="/blog/:postId" element={<BlogPostDetailPage />} />
+            <Route path="/tips" element={<TipsPage />} />
+            <Route path="/faq" element={<FAQPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/warranty" element={<WarrantyInfoPage />} />
+            <Route path="/careers" element={<CareersPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/terms-of-use" element={<TermsOfUsePage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+
+            <Route path="/records" element={<RecordsPage />} />
+            <Route path="/leave-review" element={<LeaveReviewPage />} />
+            <Route path="/reviews" element={<AllReviewsPage />} />
+            <Route path="/products" element={<ProductsPage />} />
+            <Route path="/products/:productId" element={<ProductDetailPage />} />
+
+            <Route
+              path="/settings"
+              element={
+                <ProtectedUserRoute>
+                  <SettingsPage />
+                </ProtectedUserRoute>
+              }
+            />
+
+            <Route
+              path="/change-password"
+              element={
+                <ProtectedUserRoute>
+                  <ChangePasswordPage />
+                </ProtectedUserRoute>
+              }
+            />
+
+            <Route
+              path="/admin/*"
+              element={
+                <ProtectedAdminRoute>
+                  <AdminLayout />
+                </ProtectedAdminRoute>
+              }
+            />
+
+            <Route
+              path="/all-notifications"
+              element={
+                <ProtectedUserRoute>
+                  <AllNotificationsPage />
+                </ProtectedUserRoute>
+              }
+            />
+
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </main>
+
+        <Sidebar />
+      </div>
+
+      <GlobalSearchModal isOpen={isSearchModalOpen} onClose={handleToggleSearchModal} />
+      <BackToTopButton />
+      <InstallAppBanner />
+      <PWAInstallPrompt />
+      <Footer />
+    </div>
+  );
+};
+
+const App: React.FC = () => {
+  useEffect(() => {
+    subscribeUser();
+  }, []);
+
+  return (
+    <HashRouter>
+      <ToastProvider>
+        <AuthProvider>
+          <SettingsProvider>
+            <PWAProvider>
+              <ContentProvider>
+                <DataProvider>
+                  <AdminProvider>
+
+                    <ScrollToTop />
+
+                    {/* ❗ These must be inside providers but OUTSIDE AppContent */}
+                    <InstallAppBanner />
+                    <PWAInstallPrompt />
+
+                    <AppContent />
+
+                  </AdminProvider>
+                </DataProvider>
+              </ContentProvider>
+            </PWAProvider>
+          </SettingsProvider>
+        </AuthProvider>
+      </ToastProvider>
+    </HashRouter>
+  );
+};
+ 
+
+export default App;

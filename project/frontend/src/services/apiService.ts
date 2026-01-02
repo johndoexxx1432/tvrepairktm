@@ -1,0 +1,267 @@
+import axios from "axios";
+
+// ===============================================
+// BASE URL
+// ===============================================
+const fallbackBaseByMode: Record<string, string> = {
+  development: "http://localhost:3000/api",
+  staging: "https://staging.rucg.xyz/api",
+  production: "https://www.rucg.xyz/api",
+};
+
+const resolvedEnvBase = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "");
+const originBase =
+  typeof window !== "undefined"
+    ? `${window.location.origin.replace(/\/$/, "")}/api`
+    : undefined;
+const modeFallback = fallbackBaseByMode[import.meta.env.MODE];
+
+// Prefer explicit env config, then the host that served the frontend, and finally
+// fall back to the per-mode default (or localhost). This ensures we don't silently
+// call production APIs when deploying the frontend to another host without setting
+// VITE_API_BASE_URL.
+const fallbackBase = originBase || modeFallback || "http://localhost:3000/api";
+
+const BASE_URL = resolvedEnvBase || fallbackBase;
+if (!resolvedEnvBase) {
+  console.warn(
+    `VITE_API_BASE_URL is not set; falling back to ${BASE_URL}. ` +
+      "Set VITE_API_BASE_URL to explicitly target the correct API host."
+  );
+}
+
+console.log("🌍 API BASE URL:", BASE_URL);
+
+// ===============================================
+// Axios Instance
+// ===============================================
+const api = axios.create({
+  baseURL: BASE_URL,
+  withCredentials: true,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+// Inject JWT
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token) config.headers["Authorization"] = `Bearer ${token}`;
+  return config;
+});
+// Normalize API errors so UIs and toasts show meaningful information
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const serverMessage =
+      error?.response?.data?.message || error?.response?.data?.error;
+
+    if (serverMessage || status) {
+      const formattedMessage = `${serverMessage || "Request failed"}${
+        status ? ` (HTTP ${status})` : ""
+      }`;
+      return Promise.reject(new Error(formattedMessage));
+    }
+
+    return Promise.reject(error);
+  }
+);
+// Cache buster
+const bust = () => ({ params: { t: Date.now() } });
+
+// ===================================================
+// CONTENT FETCHERS
+// ===================================================
+   export const fetchPageContent = async (slug) =>
+  (await api.get(`/content/${slug}`, bust())).data;
+
+export const updatePageContent = async (slug, content) =>
+  (await api.put(`/content/${slug}`, { content })).data;
+
+export const fetchFAQItems = async () =>
+  (await api.get(`/content/faq-items`, bust())).data;
+
+export const fetchHeroSlides = async () =>
+  (await api.get(`/content/hero-slides`, bust())).data;
+
+export const fetchBlogPosts = async () =>
+  (await api.get(`/blog/posts`, bust())).data;
+
+export const fetchReviews = async () =>
+  (await api.get(`/reviews`, bust())).data;
+
+export const fetchRepairRequests = async () =>
+  (await api.get(`/repairs`, bust())).data;
+
+export const fetchProducts = async () =>
+  (await api.get(`/products`, bust())).data;
+
+export const fetchJobOpenings = async () =>
+  (await api.get(`/content/job-openings`, bust())).data;
+
+export const checkHealth = async () => (await api.get(`/health`, bust())).data;
+
+export const fetchCommentsForPost = async (postId) =>
+  (await api.get(`/blog/posts/${postId}/comments`, bust())).data;
+
+export const submitComment = async (commentData) =>
+  (await api.post(`/blog/posts/${commentData.postId}/comments`, commentData)).data;
+
+export const subscribeToNewsletter = async (email) =>
+  (await api.post(`/newsletter/subscribe`, { email })).data;
+
+export const submitRepairRequest = async (data) =>
+  (await api.post(`/repairs`, data)).data;
+
+export const submitReview = async (data) =>
+  (await api.post(`/reviews`, data)).data;
+
+export const logActivity = async (data) =>
+  (await api.post(`/activity`, data)).data;
+
+
+
+// ===================================================
+// AUTH
+// ===================================================
+export const getMe = async () =>
+  (await api.get(`/auth/me`)).data;
+
+export const login = async (credentials) =>
+  (await api.post(`/auth/login`, credentials)).data;
+
+export const register = async (data) =>
+  (await api.post(`/auth/register`, data)).data;
+
+export const socialLogin = async (provider, token) =>
+  (await api.post(`/auth/social/${provider}`, { token })).data;
+
+export const updateMyProfile = async (data) =>
+  (await api.put(`/auth/profile`, data)).data;
+
+export const changeMyPassword = async (data) =>
+  (await api.put(`/auth/password`, data)).data;
+
+export const requestPasswordReset = async (email) =>
+  (await api.post(`/auth/forgot-password`, { email })).data;
+
+export const resetPassword = async (token, newPassword) =>
+  (await api.post(`/auth/reset-password`, { token, newPassword })).data;
+
+export const updateMyPreferences = async (prefs) =>
+  (await api.put(`/auth/preferences`, prefs)).data;
+
+
+// ===================================================
+// ADMIN — FAQ / Hero / Blog / Jobs / Products
+// ===================================================
+export const adminCreateFaqItem = async (data) =>
+  (await api.post(`/content/faq-items`, data)).data;
+
+export const adminUpdateFaqItem = async (id, data) =>
+  (await api.put(`/content/faq-items/${id}`, data)).data;
+
+export const adminDeleteFaqItem = async (id) =>
+  (await api.delete(`/content/faq-items/${id}`)).data;
+
+export const adminCreateHeroSlide = async (data) =>
+  (await api.post(`/content/hero-slides`, data)).data;
+
+export const adminUpdateHeroSlide = async (id, data) =>
+  (await api.put(`/content/hero-slides/${id}`, data)).data;
+
+export const adminDeleteHeroSlide = async (id) =>
+  (await api.delete(`/content/hero-slides/${id}`)).data;
+
+export const adminCreateBlogPost = async (data) =>
+  (await api.post(`/blog/posts`, data)).data;
+
+export const adminUpdateBlogPost = async (id, data) =>
+  (await api.put(`/blog/posts/${id}`, data)).data;
+
+export const adminDeleteBlogPost = async (id) =>
+  (await api.delete(`/blog/posts/${id}`)).data;
+
+export const adminCreateJobOpening = async (data) =>
+  (await api.post(`/content/job-openings`, data)).data;
+
+export const adminUpdateJobOpening = async (id, data) =>
+  (await api.put(`/content/job-openings/${id}`, data)).data;
+
+export const adminDeleteJobOpening = async (id) =>
+  (await api.delete(`/content/job-openings/${id}`)).data;
+
+export const adminCreateProduct = async (data) =>
+  (await api.post(`/products`, data)).data;
+
+export const adminUpdateProduct = async (id, data) =>
+  (await api.put(`/products/${id}`, data)).data;
+
+export const adminDeleteProduct = async (id) =>
+  (await api.delete(`/products/${id}`)).data;
+
+export const adminDeleteReview = async (id) =>
+  (await api.delete(`/reviews/${id}`)).data;
+
+// ===================================================
+// ADMIN — USERS
+// ===================================================
+export const adminFetchAllUsers = async () =>
+  (await api.get(`/users`)).data;
+
+export const adminCreateUser = async (data) =>
+  (await api.post(`/users`, data)).data;
+
+export const adminUpdateUser = async (id, data) =>
+  (await api.put(`/users/${id}`, data)).data;
+
+export const adminDeleteUser = async (id) =>
+  (await api.delete(`/users/${id}`)).data;
+
+// ===================================================
+// ADMIN — COMMENTS
+// ===================================================
+export const adminFetchAllComments = async () =>
+  (await api.get(`/blog/comments/all`)).data;
+
+export const adminReplyToComment = async (commentId, replyData) =>
+  (await api.put(`/blog/comments/${commentId}/reply`, replyData)).data;
+
+export const adminDeleteComment = async (commentId) =>
+  (await api.delete(`/blog/comments/${commentId}`)).data;
+
+
+
+// ===================================================
+// ADMIN — REPAIR REQUESTS
+// ===================================================
+export const adminCreateRepairRequest = async (data) =>
+  (await api.post(`/repairs/admin`, data)).data;
+
+export const adminUpdateRepairRequest = async (id, data) =>
+  (await api.put(`/repairs/${id}`, data)).data;
+
+export const adminDeleteRepairRequest = async (id) =>
+  (await api.delete(`/repairs/${id}`)).data;
+
+// ===================================================
+// ADMIN — SYSTEM LOGS / EMAIL CAMPAIGNS
+// ===================================================
+export const adminFetchActivityLog = async () =>
+  (await api.get(`/activity`)).data;
+
+export const adminFetchNewsletterSubscriptions = async () =>
+  (await api.get(`/newsletter`)).data;
+
+export const adminDeleteNewsletterSubscription = async (id) =>
+  (await api.delete(`/newsletter/${id}`)).data;
+
+export const adminFetchEmailCampaigns = async () =>
+  (await api.get(`/emails`)).data;
+
+export const adminSendNewsletterEmail = async (subject: string, body: string) =>
+  (await api.post(`/emails/send`, { subject, body })).data;
+
+export const adminDeleteEmailCampaign = async (id) =>
+  (await api.delete(`/emails/${id}`)).data;

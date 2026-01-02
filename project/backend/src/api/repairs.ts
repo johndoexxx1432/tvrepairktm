@@ -1,0 +1,373 @@
+import { Router } from "express";
+import { Prisma, TVType } from "@prisma/client";
+import jwt from "jsonwebtoken";
+import { prisma } from "../db.js";
+import { authMiddleware } from "../middleware/authMiddleware.js";
+import { requireAdmin, adminMiddleware } from "../middleware/requireAdmin.js";
+import { z } from "zod";
+
+
+import {
+  sendRepairRequestEmail,
+  sendAdminRepairAlert,
+  sendRepairStatusUpdateEmail,
+} from "../services/emailService.js";
+import { sendWhatsAppMessage } from "../services/whatsappService.js";
+
+const router = Router();
+const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-key";
+
+const repairRequestSchema = z.object({
+  userName: z.string().min(1),
+  customerEmail: z
+    .string()
+    .email()
+    .or(z.literal(""))
+    .optional()
+     .transform((value: string | undefined) =>
+      value === "" ? undefined : value
+    ),
+  tvType: z.nativeEnum(TVType),
+  brand: z.string().min(1),
+  model: z.string().optional(),
+  issueDescription: z.string().min(1),
+  issueImageUrls: z.array(z.string().url()).default([]),
+  preferredPickupTime: z
+    .preprocess((val) => (val instanceof Date || typeof val === "string" ? val : undefined), z.coerce.date())
+    .optional(),
+  pickupAddress: z.string().min(1),
+  pickupCoordinates: z
+    .object({
+      latitude: z.coerce.number(),
+      longitude: z.coerce.number(),
+    })
+    .optional(),
+  contactNumber: z.string().min(1),
+  notificationPreference: z.enum(["email", "whatsapp"]).default("email"),
+  notifyOnUpdates: z.coerce.boolean().default(true),
+  deliveryOption: z.enum(["pickup", "delivery-requested"]),
+  deliveryCharge: z.coerce.number().optional(),
+  isPublic: z.boolean().optional(),
+  customerFeedback: z.string().optional(),
+});
+
+
+const getRequestUserContext = async (req: any) => {
+  const authHeader = req.headers?.["authorization"] as string | undefined;
+  const token = authHeader?.split(" ")[1];
+
+  if (!token) return { isAdmin: false, userId: null };
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as {
+      id?: string;
+      role?: string;
+    };
+
+    return {
+      isAdmin: decoded.role === "ADMIN",
+      userId: decoded.id ?? null,
+    };
+  } catch (error) {
+    console.warn("Failed to decode JWT for repairs list", error);
+    return { isAdmin: false, userId: null };
+  }
+};	
+
+// ================================
+// GET ALL REPAIR REQUESTS
+// ================================
+
+// PUBLIC GET — no middleware!
+router.get("/", async (req, res) => {
+  try {
+    const { isAdmin } = await getRequestUserContext(req);
+    const repairs = await prisma.repairRequest.findMany({
+     orderBy: { id: "desc" },
+    });
+   
+    if (isAdmin) {
+      res.json(repairs);
+      return;
+    }
+
+    const sanitizedRepairs = repairs.map((repair) => ({
+      id: repair.id,
+      userId: repair.userId,
+      userName: repair.userName,
+      tvType: repair.tvType,
+      brand: repair.brand,
+      model: repair.model,
+      issueDescription: repair.issueDescription,
+      status: repair.status,
+      submissionDate: repair.submissionDate,
+      lastUpdateDate: repair.lastUpdateDate,
+      isPublic: repair.isPublic,
+    }));
+
+    res.json(sanitizedRepairs);
+  } catch (err) {
+    console.error("Failed to fetch repairs list", err);
+
+    // If the database is temporarily unavailable, return a harmless empty
+    // array so the public UI keeps working instead of spamming 500 errors.
+    res.setHeader("X-RUC-Error", "repairs-unavailable");
+    res.status(200).json([]);
+  }
+});
+
+
+
+// ================================
+// CREATE NEW REPAIR REQUEST
+// ================================
+router.post("/", async (req, res) => {
+  try {
+    const { userId, ...requestData } = req.body;
+
+    let finalUserId: string | null = null;
+
+    // ================================
+    // Extract JWT user ID if available
+    // ================================
+    const authHeader = req.headers["authorization"];
+    const token = authHeader && authHeader.split(" ")[1];
+
+    if (token) {
+      try {
+        const decoded = jwt.verify(token, JWT_SECRET) as { id: string };
+        finalUserId = decoded.id;
+      } catch {
+        finalUserId = null;
+      }
+    }
+
+    // ================================
+    // Save repair request
+    // ================================
+    const parsedResult = repairRequestSchema.safeParse(requestData);
+
+    if (!parsedResult.success) {
+      res.status(400).json({
+        message: "Invalid repair request data",
+        errors: parsedResult.error.flatten().fieldErrors,
+      });
+      return;
+    }
+
+    const {
+      preferredPickupTime,
+      notifyOnUpdates,
+      notificationPreference,
+      issueImageUrls,
+      ...sanitizedData
+    } = parsedResult.data;
+
+    const safePreferredPickupTime =
+      preferredPickupTime ?? new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const safeNotificationPreference = notificationPreference ?? "email";
+    const safeNotifyOnUpdates = notifyOnUpdates ?? true;
+    const safeIssueImages = issueImageUrls ?? [];
+    const newRequest = await prisma.repairRequest.create({
+      data: {
+        ...sanitizedData,
+        issueImageUrls: safeIssueImages,
+        preferredPickupTime: safePreferredPickupTime,
+        notificationPreference: safeNotificationPreference,
+        notifyOnUpdates: safeNotifyOnUpdates,
+        userId: finalUserId,
+      },
+    });
+
+    // ===============================================================
+    // 📧 EMAIL NOTIFICATIONS (NON-BLOCKING — server response is instant)
+    // ===============================================================
+
+    // Build clean object for emails
+    const emailPayload = {
+      id: newRequest.id,
+      userName: sanitizedData.userName,
+      contactNumber: sanitizedData.contactNumber,
+      tvType: sanitizedData.tvType,
+      brand: sanitizedData.brand,
+      model: sanitizedData.model,
+      issueDescription: sanitizedData.issueDescription,
+    };
+
+    // ========== CUSTOMER EMAIL ==========
+    const userPrefersWhatsApp = safeNotificationPreference === "whatsapp";
+
+    if (!userPrefersWhatsApp && sanitizedData.customerEmail) {
+      sendRepairRequestEmail(sanitizedData.customerEmail, emailPayload).catch((err) =>
+        console.error("❌ Failed to send repair confirmation email:", err),
+      );
+    }
+
+    if (userPrefersWhatsApp && sanitizedData.contactNumber) {
+      const trackLink = `${process.env.FRONTEND_URL?.split(",")[0] || "https://www.rucg.xyz"}/#/track`;
+      sendWhatsAppMessage(
+        sanitizedData.contactNumber,
+        `Hi ${sanitizedData.userName}, we received your repair request for ${sanitizedData.brand}. You can track it here: ${trackLink}`,
+        trackLink
+      ).catch((err) => console.error("❌ Failed to send WhatsApp confirmation:", err));
+    }
+
+    // ========== ADMIN ALERT ==========
+    sendAdminRepairAlert(emailPayload).catch((err) =>
+      console.error("❌ Failed to send admin repair alert:", err)
+    );
+
+    const adminDashboardLink = `${process.env.FRONTEND_URL?.split(",")[0] || "https://www.rucg.xyz"}/#/admin/repairs`;
+    const adminWhatsappNumber = process.env.ADMIN_WHATSAPP_NUMBER;
+
+    if (adminWhatsappNumber) {
+      sendWhatsAppMessage(
+        adminWhatsappNumber,
+        `New repair from ${requestData.userName} (${requestData.contactNumber}). Issue: ${requestData.issueDescription}`,
+        adminDashboardLink
+      ).catch((err) => console.error("❌ Failed to send admin WhatsApp alert:", err));
+    }
+    
+
+    // Response returned immediately (emails continue in background)
+    res.status(201).json(newRequest);
+  } catch (e: any) {
+    console.error("Error creating repair request:", e);
+    if (e instanceof Prisma.PrismaClientInitializationError) {
+      res.status(503).json({
+        message: "Database is unavailable. Please try again in a moment.",
+      });
+      return;
+    }
+    if (e instanceof Prisma.PrismaClientValidationError) {
+      res.status(400).json({
+        message: "Invalid repair request data",
+        error: e.message,
+      });
+      return;
+    }
+
+    if (e instanceof Prisma.PrismaClientKnownRequestError) {
+      res.status(400).json({
+        message: "Unable to save repair request",
+        error: e.message,
+        code: e.code,
+      });
+      return;
+    }
+    res
+      .status(500)
+      .json({ message: "Failed to create repair request", error: e.message });
+  }
+});
+
+// ================================
+// ADMIN: CREATE REPAIR
+// ================================
+router.post(
+  "/admin",
+  authMiddleware,
+  adminMiddleware,
+  async (req, res) => {
+    try {
+      const newRequest = await prisma.repairRequest.create({
+        data: {
+          ...req.body,
+          issueImageUrls: req.body.issueImageUrls ?? [],
+        },
+      });
+      res.status(201).json(newRequest);
+    } catch (e: any) {
+      res
+        .status(500)
+        .json({ message: "Failed to create repair request", error: e.message });
+    }
+  }
+);
+
+// ================================
+// ADMIN: UPDATE REPAIR
+// ================================
+router.put(
+  "/:id",
+  authMiddleware,
+  adminMiddleware,
+  async (req, res) => {
+    try {
+      const existingRequest = await prisma.repairRequest.findUnique({
+        where: { id: req.params.id },
+      });
+      const updatedRequest = (await prisma.repairRequest.update({
+        where: { id: req.params.id },
+        data: req.body,
+      })) as any;
+
+      const enrichedUpdatedRequest = {
+        ...updatedRequest,
+        notificationPreference: updatedRequest.notificationPreference ?? "email",
+        notifyOnUpdates: updatedRequest.notifyOnUpdates ?? true,
+        customerEmail: updatedRequest.customerEmail ?? null,
+        adminNotes: updatedRequest.adminNotes ?? null,
+      };
+      const shouldNotifyUser =
+        enrichedUpdatedRequest.notifyOnUpdates !== false &&
+        (enrichedUpdatedRequest.notificationPreference || "email");
+
+      if (existingRequest && shouldNotifyUser) {
+        const statusChanged = existingRequest.status !== updatedRequest.status;
+        const notesChanged = req.body.adminNotes &&
+          req.body.adminNotes !== existingRequest.adminNotes;
+
+        if (statusChanged || notesChanged) {
+          const userPrefersWhatsApp = enrichedUpdatedRequest.notificationPreference === "whatsapp";
+          const trackLink = `${process.env.FRONTEND_URL?.split(",")[0] || "https://www.rucg.xyz"}/#/track`;
+
+          if (userPrefersWhatsApp && enrichedUpdatedRequest.contactNumber) {
+            sendWhatsAppMessage(
+               enrichedUpdatedRequest.contactNumber,
+              `Hi ${enrichedUpdatedRequest.userName}, your repair is now '${enrichedUpdatedRequest.status}'. ${enrichedUpdatedRequest.adminNotes || ""}`,
+              trackLink
+            ).catch((err) => console.error("❌ Failed to send WhatsApp status update:", err));
+          } else if (enrichedUpdatedRequest.customerEmail) {
+            sendRepairStatusUpdateEmail(enrichedUpdatedRequest.customerEmail, {
+              userName: enrichedUpdatedRequest.userName,
+              status: enrichedUpdatedRequest.status,
+              adminNotes: enrichedUpdatedRequest.adminNotes || undefined,
+              brand: enrichedUpdatedRequest.brand,
+              model: enrichedUpdatedRequest.model || undefined,
+              id: enrichedUpdatedRequest.id,
+            }).catch((err) => console.error("❌ Failed to send status email:", err));
+          }
+        }
+      }
+      res.json(updatedRequest);
+    } catch (e: any) {
+      res
+        .status(500)
+        .json({ message: "Failed to update repair request", error: e.message });
+    }
+  }
+);
+
+// ================================
+// ADMIN: DELETE REPAIR
+// ================================
+router.delete(
+  "/:id",
+  authMiddleware,
+  adminMiddleware,
+  async (req, res) => {
+    try {
+      await prisma.repairRequest.delete({
+        where: { id: req.params.id },
+      });
+      res.status(204).send();
+    } catch (e: any) {
+      res
+        .status(500)
+        .json({ message: "Failed to delete repair request", error: e.message });
+    }
+  }
+);
+
+export default router;
