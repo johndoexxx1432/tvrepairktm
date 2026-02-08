@@ -20,7 +20,9 @@ const modeFallback = fallbackBaseByMode[import.meta.env.MODE];
 // fall back to the per-mode default (or localhost). This ensures we don't silently
 // call production APIs when deploying the frontend to another host without setting
 // VITE_API_BASE_URL.
-const fallbackBase = originBase || modeFallback || "http://localhost:3000/api";
+const fallbackBase = import.meta.env.PROD
+  ? originBase || modeFallback || "http://localhost:3000/api"
+  : modeFallback || originBase || "http://localhost:3000/api";
 
 const BASE_URL = resolvedEnvBase || fallbackBase;
 if (!resolvedEnvBase) {
