@@ -67,6 +67,11 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
   const { addToast } = useToast();
   const { currentUser } = useAuth();
   const [isLoading, setIsLoading] = useState(true);
+  const legacyImagePattern = /(?:^|\/)images\/(?:prod[1-2]|repair[1-3])\.jpg$/i;
+  const sanitizeImageUrls = (urls?: string[]) => {
+    if (!urls?.length) return urls;
+    return urls.filter((url) => !legacyImagePattern.test(url.trim()));
+  };
 
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>([]);
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
@@ -127,12 +132,20 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
 
     setRepairRequests(
       repairRequestsResult.status === "fulfilled"
-        ? repairRequestsResult.value
+        ? repairRequestsResult.value.map((request) => ({
+            ...request,
+            issueImageUrls: sanitizeImageUrls(request.issueImageUrls),
+          }))
         : []
     );
 
     setProducts(
-      productsResult.status === "fulfilled" ? productsResult.value : []
+      productsResult.status === "fulfilled"
+        ? productsResult.value.map((product) => ({
+            ...product,
+            imageUrls: sanitizeImageUrls(product.imageUrls),
+          }))
+        : []
     );
 
     setJobOpenings(
