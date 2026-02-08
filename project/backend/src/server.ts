@@ -147,6 +147,11 @@ if (process.env.NODE_ENV === "production") {
   app.use(express.static(frontendBuildPath));
 
   app.use("/api/*", (req, res) => {
+// Health check (used by frontend to verify API is reachable)
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ ok: true, service: "tv-repair-backend", time: new Date().toISOString() });
+});
+
     res.status(404).json({ message: "API endpoint not found" });
   });
 

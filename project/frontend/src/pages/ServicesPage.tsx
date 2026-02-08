@@ -77,6 +77,13 @@ const ErrorBoundary: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 const ServicesPage: React.FC = () => {
   const { servicesContent, contactContent, isLoading: isContentLoading } = useContent();
   const { reviews, isLoading: isDataLoading } = useData();
+  
+  const sanitizeImageUrl = (url?: string) => {
+    if (!url) return undefined;
+    const normalizedUrl = url.trim();
+    const legacyRepairImagePattern = /(?:^|\/)images\/repair[1-3]\.jpg$/i;
+    return legacyRepairImagePattern.test(normalizedUrl) ? undefined : normalizedUrl;
+  };
 
   const businessReviews = reviews.filter(r => (r.targetType === "repair" || r.targetType === "general") && r.isApproved);
   const reviewCount = businessReviews.length;
@@ -84,9 +91,21 @@ const ServicesPage: React.FC = () => {
     ? (businessReviews.reduce((sum, review) => sum + (review.rating || 0), 0) / reviewCount).toFixed(1)
     : "0";
 
+  const sanitizedServiceItems = (servicesContent?.serviceItems || []).map((item) => ({
+    ...item,
+    imageUrl: sanitizeImageUrl(item.imageUrl),
+  }));
+
+  const sanitizedServiceItemsImageSection = servicesContent?.serviceItemsImageSection
+    ? {
+        ...servicesContent.serviceItemsImageSection,
+        imageUrl: sanitizeImageUrl(servicesContent.serviceItemsImageSection.imageUrl),
+      }
+    : undefined;
+
   const adaptedServicesContent = {
     ...servicesContent,
-    serviceItems: servicesContent?.serviceItems || [],
+    serviceItems: sanitizedServiceItems,
     header: {
       title: servicesContent?.header?.title || servicesContent?.title || "Our Services",
       subtitle: servicesContent?.header?.subtitle || (servicesContent?.body ? servicesContent.body.substring(0, 150) + "..." : "Professional TV Repair Services in Kathmandu")
@@ -95,6 +114,7 @@ const ServicesPage: React.FC = () => {
       title: servicesContent?.serviceItemsSection?.title || "Our Services",
       backgroundImageUrl: servicesContent?.serviceItemsSection?.backgroundImageUrl || ""
     },
+    serviceItemsImageSection: sanitizedServiceItemsImageSection,
     closingCta: {
       title: servicesContent?.closingCta?.title || "Ready to Get Your TV Fixed?",
       description: servicesContent?.closingCta?.description || "Contact us today for fast, reliable service.",
@@ -281,7 +301,9 @@ const ServicesPage: React.FC = () => {
                 {serviceItemsImageSection && (
                   <div className="lg:col-span-1 sticky top-24">
                     <div className="bg-white rounded-lg shadow-lg overflow-hidden border">
-                      <img src={serviceItemsImageSection.imageUrl} alt={serviceItemsImageSection.title} className="w-full h-60 object-cover" onError={(e) => console.error(`Failed to load serviceItemsImageSection image:`, e)} />
+                      {serviceItemsImageSection.imageUrl && (
+                        <img src={serviceItemsImageSection.imageUrl} alt={serviceItemsImageSection.title} className="w-full h-60 object-cover" onError={(e) => console.error(`Failed to load serviceItemsImageSection image:`, e)} />
+                      )}
                       <div className="p-3 xs:p-4">
                         <h3 className="text-sm xs:text-[clamp(0.875rem,2.5vw,1rem)] sm:text-[clamp(1rem,2vw,1.125rem)] font-semibold mt-0.5 mb-0.5 text-gray-800">
                           {serviceItemsImageSection.title}

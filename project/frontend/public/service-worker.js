@@ -2,7 +2,7 @@
 //  TV Repair Kathmandu PWA — Enhanced Service Worker
 // =====================================================
 
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const CACHE_NAME = `tv-repair-ktm-${CACHE_VERSION}`;
 
 const STATIC_ASSETS = [
