@@ -5,20 +5,15 @@ import axios from "axios";
 // ===============================================
 const fallbackBaseByMode: Record<string, string> = {
   development: "http://localhost:3000/api",
-  staging: "https://staging.rucg.xyz/api",
-  production: "https://www.rucg.xyz/api",
+  
 };
 
 const resolvedEnvBase = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "");
-const normalizeRucgBase = (baseUrl?: string) => {
+const normalizeBaseUrl = (baseUrl?: string) => {
   if (!baseUrl) return baseUrl;
 
   try {
-    const parsed = new URL(baseUrl);
-    if (parsed.hostname === "rucg.xyz") {
-      parsed.hostname = "www.rucg.xyz";
-      return parsed.toString().replace(/\/$/, "");
-    }
+    return new URL(baseUrl).toString().replace(/\/$/, "");
   } catch (error) {
     console.warn("Invalid VITE_API_BASE_URL; using raw value.", error);
   }
@@ -30,14 +25,6 @@ const resolveOriginBase = () => {
 
   const { host, origin } = window.location;
   const normalizedOrigin = origin.replace(/\/$/, "");
-
-  if (host === "rucg.xyz" || host === "www.rucg.xyz") {
-    return "https://www.rucg.xyz/api";
-  }
-
-  if (host === "staging.rucg.xyz") {
-    return "https://staging.rucg.xyz/api";
-  }
 
   return `${normalizedOrigin}/api`;
 };
@@ -53,15 +40,13 @@ const fallbackBase = import.meta.env.PROD
   ? originBase || modeFallback || "http://localhost:3000/api"
   : modeFallback || originBase || "http://localhost:3000/api";
 
-const BASE_URL = normalizeRucgBase(resolvedEnvBase) || fallbackBase;
+const BASE_URL = normalizeBaseUrl(resolvedEnvBase) || fallbackBase;
 if (!resolvedEnvBase) {
   console.warn(
     `VITE_API_BASE_URL is not set; falling back to ${BASE_URL}. ` +
       "Set VITE_API_BASE_URL to explicitly target the correct API host."
   );
 }
-
-console.log("🌍 API BASE URL:", BASE_URL);
 
 // ===============================================
 // Axios Instance
