@@ -10,10 +10,24 @@ const fallbackBaseByMode: Record<string, string> = {
 };
 
 const resolvedEnvBase = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "");
-const originBase =
-  typeof window !== "undefined"
-    ? `${window.location.origin.replace(/\/$/, "")}/api`
-    : undefined;
+const resolveOriginBase = () => {
+  if (typeof window === "undefined") return undefined;
+
+  const { host, origin } = window.location;
+  const normalizedOrigin = origin.replace(/\/$/, "");
+
+  if (host === "rucg.xyz" || host === "www.rucg.xyz") {
+    return "https://www.rucg.xyz/api";
+  }
+
+  if (host === "staging.rucg.xyz") {
+    return "https://staging.rucg.xyz/api";
+  }
+
+  return `${normalizedOrigin}/api`;
+};
+
+const originBase = resolveOriginBase();
 const modeFallback = fallbackBaseByMode[import.meta.env.MODE];
 
 // Prefer explicit env config, then the host that served the frontend, and finally
