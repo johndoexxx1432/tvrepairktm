@@ -10,19 +10,50 @@ const fallbackBaseByMode: Record<string, string> = {
 };
 
 const resolvedEnvBase = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "");
-const originBase =
-  typeof window !== "undefined"
-    ? `${window.location.origin.replace(/\/$/, "")}/api`
-    : undefined;
+const normalizeRucgBase = (baseUrl?: string) => {
+  if (!baseUrl) return baseUrl;
+
+  try {
+    const parsed = new URL(baseUrl);
+    if (parsed.hostname === "rucg.xyz") {
+      parsed.hostname = "www.rucg.xyz";
+      return parsed.toString().replace(/\/$/, "");
+    }
+  } catch (error) {
+    console.warn("Invalid VITE_API_BASE_URL; using raw value.", error);
+  }
+
+  return baseUrl;
+};	
+const resolveOriginBase = () => {
+  if (typeof window === "undefined") return undefined;
+
+  const { host, origin } = window.location;
+  const normalizedOrigin = origin.replace(/\/$/, "");
+
+  if (host === "rucg.xyz" || host === "www.rucg.xyz") {
+    return "https://www.rucg.xyz/api";
+  }
+
+  if (host === "staging.rucg.xyz") {
+    return "https://staging.rucg.xyz/api";
+  }
+
+  return `${normalizedOrigin}/api`;
+};
+
+const originBase = resolveOriginBase();
 const modeFallback = fallbackBaseByMode[import.meta.env.MODE];
 
 // Prefer explicit env config, then the host that served the frontend, and finally
 // fall back to the per-mode default (or localhost). This ensures we don't silently
 // call production APIs when deploying the frontend to another host without setting
 // VITE_API_BASE_URL.
-const fallbackBase = originBase || modeFallback || "http://localhost:3000/api";
+const fallbackBase = import.meta.env.PROD
+  ? originBase || modeFallback || "http://localhost:3000/api"
+  : modeFallback || originBase || "http://localhost:3000/api";
 
-const BASE_URL = resolvedEnvBase || fallbackBase;
+const BASE_URL = normalizeRucgBase(resolvedEnvBase) || fallbackBase;
 if (!resolvedEnvBase) {
   console.warn(
     `VITE_API_BASE_URL is not set; falling back to ${BASE_URL}. ` +
