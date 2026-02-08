@@ -142,27 +142,19 @@ app.use(errorMiddleware);
 // 📦 STATIC FILES (PRODUCTION)
 // -------------------------------------
 if (process.env.NODE_ENV === "production") {
-  const frontendBuildPath = path.resolve(
-    "/var/www/rucg.xyz/project/frontend/dist"
-  );
-
+  const frontendBuildPath = path.resolve(__dirname, "../../frontend/dist");
 
   app.use(express.static(frontendBuildPath));
 
-  // API fallback
   app.use("/api/*", (req, res) => {
     res.status(404).json({ message: "API endpoint not found" });
   });
 
-  // Serve frontend
   app.get("*", (req: Request, res: Response) => {
     res.sendFile(path.join(frontendBuildPath, "index.html"));
   });
-} else {
-  app.get("/", (req, res) => {
-    res.send("API running in development mode.");
-  });
 }
+
 
 // -------------------------------------
 // 🚀 START SERVER
