@@ -13,6 +13,7 @@ import activityRouter from './activity.js';
 import newsletterRouter from './newsletter.js';
 import emailsRouter from './emails.js';
 import contactRouter from "./contact.js";
+import healthRouter from "../routes/health.js";
 
 
 // Import middlewares
@@ -28,6 +29,7 @@ const router = Router();
 -------------------------------- */
 router.use('/auth', authRouter);
 router.use('/contact', contactRouter);
+router.use('/health', healthRouter);
 //router.use("/push", pushRouter);
 // Public GET routes
 router.use('/content', contentRouter);
