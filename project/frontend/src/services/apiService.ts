@@ -10,6 +10,21 @@ const fallbackBaseByMode: Record<string, string> = {
 };
 
 const resolvedEnvBase = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "");
+const normalizeRucgBase = (baseUrl?: string) => {
+  if (!baseUrl) return baseUrl;
+
+  try {
+    const parsed = new URL(baseUrl);
+    if (parsed.hostname === "rucg.xyz") {
+      parsed.hostname = "www.rucg.xyz";
+      return parsed.toString().replace(/\/$/, "");
+    }
+  } catch (error) {
+    console.warn("Invalid VITE_API_BASE_URL; using raw value.", error);
+  }
+
+  return baseUrl;
+};
 const resolveOriginBase = () => {
   if (typeof window === "undefined") return undefined;
 
@@ -38,7 +53,7 @@ const fallbackBase = import.meta.env.PROD
   ? originBase || modeFallback || "http://localhost:3000/api"
   : modeFallback || originBase || "http://localhost:3000/api";
 
-const BASE_URL = resolvedEnvBase || fallbackBase;
+const BASE_URL = normalizeRucgBase(resolvedEnvBase) || fallbackBase;
 if (!resolvedEnvBase) {
   console.warn(
     `VITE_API_BASE_URL is not set; falling back to ${BASE_URL}. ` +
@@ -89,7 +104,7 @@ const bust = () => ({ params: { t: Date.now() } });
 // ===================================================
 // CONTENT FETCHERS
 // ===================================================
-   export const fetchPageContent = async (slug) =>
+export const fetchPageContent = async (slug) =>
   (await api.get(`/content/${slug}`, bust())).data;
 
 export const updatePageContent = async (slug, content) =>
