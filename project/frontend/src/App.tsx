@@ -100,13 +100,13 @@ const App: React.FC = () => {
       <ScrollToTop />
       <Navbar onSearchClick={() => setSearchOpen(true)} />
        
-            {isAdminRoute ? (
+      {isAdminRoute ? (
         <div className="bg-gray-50">
-          <main className="min-h-screen pt-28 sm:pt-24">{routedContent}</main>
-       </div>
-     ) : (
+          <main className="min-h-screen pt-32 sm:pt-28 lg:pt-24">{routedContent}</main>
+        </div>
+      ) : (
         <div className="bg-gray-50">
-          <div className="w-full max-w-screen-2xl mx-auto grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)_340px] gap-8 px-4 sm:px-6 lg:px-8 pt-24 sm:pt-20 lg:pt-16 pb-12 items-start">
+          <div className="w-full max-w-screen-2xl mx-auto grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_240px] xl:grid-cols-[280px_minmax(0,1fr)_280px] gap-8 px-4 sm:px-6 lg:px-8 pt-28 sm:pt-24 lg:pt-24 pb-12 items-start">
             <FooterSidebar />
 
             <main className="min-h-screen order-1 lg:order-2 w-full">{routedContent}</main>
