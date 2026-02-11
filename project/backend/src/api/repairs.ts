@@ -5,6 +5,7 @@ import { prisma } from "../db.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { requireAdmin, adminMiddleware } from "../middleware/requireAdmin.js";
 import { z } from "zod";
+import { notifyAdmins } from "../services/notificationService.js";
 
 
 import {
@@ -178,6 +179,60 @@ router.post("/", async (req, res) => {
         userId: finalUserId,
       },
     });
+ 
+        // ================================
+    // 🎟️ Generate ticket number (if missing)
+    // ================================
+    let ticketNo = newRequest.ticketNo;
+    if (!ticketNo) {
+      const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+      ticketNo = `TVKTM-${datePart}-${newRequest.id.slice(-6).toUpperCase()}`;
+
+      await prisma.repairRequest.update({
+        where: { id: newRequest.id },
+        data: { ticketNo },
+      });
+    }
+
+    // ================================
+    // 🧭 Create initial status history
+    // ================================
+    await prisma.repairStatusHistory.create({
+      data: {
+        repairId: newRequest.id,
+        fromStatus: null,
+        toStatus: "SUBMITTED",
+        note: "Repair request submitted",
+      },
+    });
+
+    // ================================
+    // 🔔 Notify admins (bell notification)
+    // ================================
+    await notifyAdmins({
+      type: "REPAIR_SUBMITTED",
+      title: "New repair request",
+      message: `New repair request received (Ticket ${ticketNo})`,
+      link: "/#/admin",
+      metadata: {
+        repairId: newRequest.id,
+        ticketNo,
+      },
+    });
+   
+        // 🔔 Notify customer (only if logged-in user submitted)
+    if (finalUserId && safeNotifyOnUpdates) {
+      const { notifyUser } = await import("../services/notificationService.js");
+      await notifyUser({
+        userId: finalUserId,
+        type: "REPAIR_SUBMITTED",
+        title: "Repair request submitted",
+        message: `Your repair request was submitted (Ticket ${ticketNo})`,
+        link: "/#/track", // or your customer repair detail page if you have it
+        metadata: { repairId: newRequest.id, ticketNo },
+      });
+    }
+
 
     // ===============================================================
     // 📧 EMAIL NOTIFICATIONS (NON-BLOCKING — server response is instant)

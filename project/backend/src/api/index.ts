@@ -14,6 +14,7 @@ import newsletterRouter from './newsletter.js';
 import emailsRouter from './emails.js';
 import contactRouter from "./contact.js";
 import healthRouter from "../routes/health.js";
+import notificationsRouter from "./notifications.js";
 
 
 // Import middlewares
@@ -36,6 +37,11 @@ router.use('/content', contentRouter);
 router.use('/blog', blogRouter);
 router.use('/products', productsRouter);
 router.use('/reviews', reviewsRouter);
+
+/* -------------------------------
+   USER NOTIFICATIONS
+-------------------------------- */
+router.use('/notifications', authMiddleware, notificationsRouter);
 
 /* -------------------------------
    PUBLIC REPAIR ROUTES

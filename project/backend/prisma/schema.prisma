@@ -8,27 +8,33 @@ datasource db {
 }
 
 model User {
-  id                String          @id @default(uuid())
-  username          String          @unique
-  email             String          @unique
-  password          String?
-  role              UserRole        @default(USER)
-  name              String?
-  contactNumber     String?
-  profilePictureUrl String?
-  socialProvider    String?
-  isVerified        Boolean         @default(false)
-  pointsBalance     Int             @default(0)
-  createdAt         DateTime        @default(now()) @map("created_at")
-  preferences       Json?
-  updatedAt         DateTime?       @updatedAt
-  blogComments      BlogComment[]
-  repairRequests    RepairRequest[]
-  reviews           Review[]
+  id                     String                @id @default(uuid())
+  username               String                @unique
+  email                  String                @unique
+  password               String?
+  role                   UserRole              @default(USER)
+  name                   String?
+  contactNumber          String?
+  profilePictureUrl      String?
+  socialProvider         String?
+  isVerified             Boolean               @default(false)
+  pointsBalance          Int                   @default(0)
+  createdAt              DateTime              @default(now()) @map("created_at")
+  preferences            Json?
+  updatedAt              DateTime?             @updatedAt
+  blogComments           BlogComment[]
+  repairRequests         RepairRequest[]       @relation("RepairRequestedBy")
+  repairsAssigned        RepairRequest[]       @relation("RepairAssignedTo")
+  notifications          Notification[]
+  statusChanges          RepairStatusHistory[] @relation("RepairStatusChangedBy")
+  quotesCreated          RepairQuote[]         @relation("RepairQuoteCreatedBy")
+  pickupDeliveryAssigned PickupDelivery[]      @relation("PickupDeliveryAssignedDriver")
+  reviews                Review[]
 
   // 🔥 Password reset fields
-  passwordResetToken   String?    @map("password_reset_token")
-  passwordResetExpires DateTime?  @map("password_reset_expires")
+  passwordResetToken   String?         @map("password_reset_token")
+  passwordResetExpires DateTime?       @map("password_reset_expires")
+  warrantyClaims       WarrantyClaim[]
 
   @@map("users")
 }
@@ -41,39 +47,155 @@ model PushSubscription {
   createdAt DateTime @default(now())
 }
 
-
-
-
 model RepairRequest {
-  id                  String       @id @default(cuid())
-  userId              String?
-  userName            String
-  customerEmail       String?
-  tvType              TVType
-  brand               String
-  model               String?
-  issueDescription    String
-  issueImageUrls      Json
-  preferredPickupTime DateTime
-  status              RepairStatus @default(REQUESTED)
-  submissionDate      DateTime     @default(now())
-  lastUpdateDate      DateTime     @updatedAt
-  pickupAddress       String
-  pickupCoordinates   Json?
-  contactNumber       String
-  notificationPreference String   @default("email")
-  notifyOnUpdates        Boolean  @default(true)
-  adminNotes          String?      @db.Text
-  estimatedCost       Float?
-  actualCost          Float?
-  deliveryOption      String
-  deliveryCharge      Float?
-  isPublic            Boolean      @default(false)
-  customerFeedback    String?      @db.Text
-  user                User?        @relation(fields: [userId], references: [id])
+  id                     String                @id @default(cuid())
+  ticketNo               String?               @unique
+  userId                 String?
+  assignedToId           String?
+  userName               String
+  customerEmail          String?
+  tvType                 TVType
+  brand                  String
+  model                  String?
+  issueDescription       String
+  issueImageUrls         Json
+  preferredPickupTime    DateTime
+  status                 RepairStatus          @default(SUBMITTED)
+  priority               RepairPriority        @default(NORMAL)
+  submissionDate         DateTime              @default(now())
+  lastUpdateDate         DateTime              @updatedAt
+  pickupAddress          String
+  pickupCoordinates      Json?
+  contactNumber          String
+  notificationPreference String                @default("email")
+  notifyOnUpdates        Boolean               @default(true)
+  adminNotes             String?               @db.Text
+  internalNotes          String?               @db.Text
+  customerNotes          String?               @db.Text
+  estimatedCost          Float?
+  actualCost             Float?
+  deliveryOption         String
+  deliveryCharge         Float?
+  isPublic               Boolean               @default(false)
+  customerFeedback       String?               @db.Text
+  warrantyDays           Int                   @default(0)
+  warrantyUntil          DateTime?
+  user                   User?                 @relation("RepairRequestedBy", fields: [userId], references: [id])
+  assignedTo             User?                 @relation("RepairAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+  statusHistory          RepairStatusHistory[]
+  quote                  RepairQuote?
+  pickupDelivery         PickupDelivery[]
+  warrantyClaims         WarrantyClaim[]
 
   @@index([userId], map: "repair_requests_userId_fkey")
+  @@index([status, submissionDate])
+  @@index([assignedToId])
   @@map("repair_requests")
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  link      String?
+  metadata  Json?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+}
+
+model RepairStatusHistory {
+  id          String        @id @default(cuid())
+  repairId    String
+  fromStatus  RepairStatus?
+  toStatus    RepairStatus
+  changedById String?
+  note        String?
+  createdAt   DateTime      @default(now())
+
+  repair    RepairRequest @relation(fields: [repairId], references: [id], onDelete: Cascade)
+  changedBy User?         @relation("RepairStatusChangedBy", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([repairId, createdAt])
+}
+
+model RepairQuote {
+  id               String      @id @default(cuid())
+  repairId         String      @unique
+  minCost          Int?
+  maxCost          Int?
+  diagnosisSummary String
+  partsSummary     String?
+  laborCost        Int?
+  expiresAt        DateTime?
+  status           QuoteStatus @default(PENDING)
+  createdById      String?
+  approvedAt       DateTime?
+  declinedAt       DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  repair    RepairRequest @relation(fields: [repairId], references: [id], onDelete: Cascade)
+  createdBy User?         @relation("RepairQuoteCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([status, expiresAt])
+}
+
+model ServiceZone {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  baseFee   Int      @default(0)
+  perKmFee  Int?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  jobs PickupDelivery[]
+}
+
+model PickupDelivery {
+  id               String               @id @default(cuid())
+  repairId         String
+  type             PickupDeliveryType
+  status           PickupDeliveryStatus @default(REQUESTED)
+  scheduledAt      DateTime?
+  address          String
+  googleMapLink    String?
+  zoneId           String?
+  fee              Int                  @default(0)
+  assignedDriverId String?
+  notes            String?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  repair         RepairRequest @relation(fields: [repairId], references: [id], onDelete: Cascade)
+  zone           ServiceZone?  @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  assignedDriver User?         @relation("PickupDeliveryAssignedDriver", fields: [assignedDriverId], references: [id], onDelete: SetNull)
+
+  @@index([type, status, scheduledAt])
+  @@index([repairId])
+}
+
+model WarrantyClaim {
+  id               String              @id @default(cuid())
+  repairId         String
+  userId           String
+  issueDescription String
+  status           WarrantyClaimStatus @default(SUBMITTED)
+  adminNotes       String?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  repair RepairRequest @relation(fields: [repairId], references: [id], onDelete: Cascade)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
 }
 
 model ContactMessage {
@@ -86,7 +208,6 @@ model ContactMessage {
 
   @@map("contact_messages")
 }
-
 
 model PageContent {
   id        String   @id
@@ -249,16 +370,64 @@ enum UserRole {
 }
 
 enum RepairStatus {
-  REQUESTED
-  PICKED_UP
+  SUBMITTED
+  RECEIVED
   DIAGNOSING
-  DIAGNOSED
-  QUOTE_APPROVED
-  QUOTE_REJECTED
+  WAITING_PARTS
   REPAIRING
-  REPAIRED
+  READY
   DELIVERED
   CANCELLED
+}
+
+enum RepairPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum QuoteStatus {
+  NOT_SET
+  PENDING
+  APPROVED
+  DECLINED
+  EXPIRED
+}
+
+enum PickupDeliveryType {
+  PICKUP
+  DELIVERY
+}
+
+enum PickupDeliveryStatus {
+  REQUESTED
+  SCHEDULED
+  PICKED_UP
+  OUT_FOR_DELIVERY
+  DELIVERED
+  FAILED
+  CANCELLED
+}
+
+enum WarrantyClaimStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  RESOLVED
+}
+
+enum NotificationType {
+  REPAIR_SUBMITTED
+  REPAIR_STATUS_CHANGED
+  QUOTE_CREATED
+  QUOTE_APPROVED
+  QUOTE_DECLINED
+  PICKUP_SCHEDULED
+  DELIVERY_SCHEDULED
+  WARRANTY_CLAIM_SUBMITTED
+  WARRANTY_CLAIM_UPDATED
 }
 
 enum TVType {
