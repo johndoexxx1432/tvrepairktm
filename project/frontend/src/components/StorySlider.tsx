@@ -1,5 +1,4 @@
-import React, { useEffect, useState, useCallback, useContext, createContext, useMemo, useRef } from "react";
-
+import React, { useMemo, useRef } from "react";
 
 import { Link } from "react-router-dom";
 import { useData } from "@/contexts/DataContext";
@@ -33,15 +32,18 @@ interface Story {
     };
 }
 
+interface StorySliderProps {
+    fullBleed?: boolean;
+}
 
-const StorySlider: React.FC = () => {
-   const {
-  blogPosts = [],
-  products = [],
-  repairRequests = [],
-  faqItems = [],
-  servicesContent = []
-} = useData();
+const StorySlider: React.FC<StorySliderProps> = ({ fullBleed = false }) => {
+    const {
+        blogPosts = [],
+        products = [],
+        repairRequests = [],
+        faqItems = [],
+        servicesContent = []
+    } = useData();
 
     const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -51,8 +53,8 @@ const StorySlider: React.FC = () => {
 
         // 1. Products
         products
-            .filter(p => p.isPublished)
-            .forEach(p => {
+            .filter((p) => p.isPublished)
+            .forEach((p) => {
                 datedStories.push({
                     id: `prod-${p.id}`,
                     type: "product",
@@ -66,8 +68,8 @@ const StorySlider: React.FC = () => {
 
         // 2. Repair Records
         repairRequests
-            .filter(r => r.isPublic)
-            .forEach(r => {
+            .filter((r) => r.isPublic)
+            .forEach((r) => {
                 datedStories.push({
                     id: `repair-${r.id}`,
                     type: "repair",
@@ -81,13 +83,13 @@ const StorySlider: React.FC = () => {
 
         // 3. Blog Posts & Tips
         blogPosts
-            .filter(p => p.status === "Published")
-            .forEach(p => {
+            .filter((p) => p.status === "Published")
+            .forEach((p) => {
                 const isVideo = !!p.videoUrl;
                 const thumbnail = isVideo
                     ? getYouTubeThumbnail(p.videoUrl!) || p.imageUrls?.[0] || `https://picsum.photos/seed/blog-${p.id}/300/400`
                     : p.imageUrls?.[0] || `https://picsum.photos/seed/blog-${p.id}/300/400`;
-                
+
                 datedStories.push({
                     id: `blog-${p.id}`,
                     type: p.category === "TV Care Tip" ? "tip" : "blog",
@@ -95,7 +97,7 @@ const StorySlider: React.FC = () => {
                     thumbnailUrl: thumbnail,
                     link: `/blog/${p.id}`,
                     sortDate: new Date(p.createdAt),
-                    metadata: { isVideo: isVideo }
+                    metadata: { isVideo }
                 });
             });
 
@@ -103,14 +105,14 @@ const StorySlider: React.FC = () => {
         if (faqItems) {
             faqItems
                 .sort((a, b) => a.order - b.order)
-                .slice(0, 3) 
-                .forEach(f => {
+                .slice(0, 3)
+                .forEach((f) => {
                     undatedStories.push({
                         id: `faq-${f.id}`,
                         type: "faq",
                         title: f.question,
                         thumbnailUrl: `https://picsum.photos/seed/faq-${f.id}/300/400`,
-                        link: "/faq",
+                        link: "/faq"
                     });
                 });
         }
@@ -118,23 +120,22 @@ const StorySlider: React.FC = () => {
         // 5. Services (take a few featured ones)
         if (servicesContent?.serviceItems) {
             servicesContent.serviceItems
-                .sort((a,b) => a.order - b.order)
+                .sort((a, b) => a.order - b.order)
                 .slice(0, 3)
-                .forEach(s => {
+                .forEach((s) => {
                     undatedStories.push({
                         id: `service-${s.id}`,
                         type: "service",
                         title: s.title,
                         thumbnailUrl: `https://picsum.photos/seed/service-${s.id}/300/400`,
-                        link: "/services",
+                        link: "/services"
                     });
                 });
         }
-        
+
         datedStories.sort((a, b) => b.sortDate!.getTime() - a.sortDate!.getTime());
 
         return [...datedStories, ...undatedStories].slice(0, 20);
-
     }, [blogPosts, products, repairRequests, faqItems, servicesContent]);
 
     const scroll = (direction: "left" | "right") => {
@@ -142,7 +143,7 @@ const StorySlider: React.FC = () => {
             const scrollAmount = scrollContainerRef.current.clientWidth * 0.8;
             scrollContainerRef.current.scrollBy({
                 left: direction === "left" ? -scrollAmount : scrollAmount,
-                behavior: "smooth",
+                behavior: "smooth"
             });
         }
     };
@@ -151,7 +152,7 @@ const StorySlider: React.FC = () => {
         return null;
     }
 
-    const typeInfo: Record<Story["type"], { label: string, color: string }> = {
+    const typeInfo: Record<Story["type"], { label: string; color: string }> = {
         product: { label: "Product", color: "bg-blue-500" },
         repair: { label: "Repair", color: "bg-yellow-600" },
         blog: { label: "Blog", color: "bg-green-500" },
@@ -162,9 +163,8 @@ const StorySlider: React.FC = () => {
 
     return (
         <section className="bg-white">
-            <div className="container mx-auto px-4">
-               
-                <div className="relative group border-t-[3px] border-b-[3px] border-gray-200">
+            <div className={fullBleed ? "w-full" : "container mx-auto px-4"}>
+                <div className="relative group border-y-[3px] border-gray-200">
                     <div
                         ref={scrollContainerRef}
                         className="flex space-x-2 overflow-x-auto py-4 scrollbar-hide"
@@ -173,7 +173,7 @@ const StorySlider: React.FC = () => {
                             <Link to={story.link} key={story.id} className="block flex-shrink-0 w-24 h-40 rounded-xl shadow-lg overflow-hidden relative group/item transform transition-transform duration-300 hover:scale-105">
                                 <img src={story.thumbnailUrl} alt={story.title} className="w-full h-full object-cover transition-transform duration-300 group-hover/item:scale-110" />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-                                
+
                                 <span className={`absolute top-2 left-2 text-white text-[10px] font-bold px-2 py-0.5 rounded-full ${typeInfo[story.type].color}`}>
                                     {typeInfo[story.type].label}
                                 </span>
@@ -183,7 +183,7 @@ const StorySlider: React.FC = () => {
                                         <VideoIcon />
                                     </div>
                                 )}
-                                
+
                                 <div className="absolute bottom-2 left-2 right-2">
                                     <p className="text-white text-sm font-semibold leading-tight drop-shadow-md line-clamp-3">
                                         {story.title}
@@ -207,7 +207,6 @@ const StorySlider: React.FC = () => {
                     </button>
                 </div>
             </div>
-            <style>{`.scrollbar-hide::-webkit-scrollbar { display: none; } .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }`}</style>
         </section>
     );
 };
