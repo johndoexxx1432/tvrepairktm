@@ -71,6 +71,7 @@ const App: React.FC = () => {
       <Route path="/" element={<HomePage />} />
       <Route path="/repair" element={<RepairPage />} />
       <Route path="/track" element={<TrackRepairPage />} />
+      <Route path="/track/:id" element={<TrackRepairPage />} />
       <Route path="/about" element={<AboutUsPage />} />
       <Route path="/services" element={<ServicesPage />} />
       <Route path="/why-choose-us" element={<WhyChooseUsPage />} />
