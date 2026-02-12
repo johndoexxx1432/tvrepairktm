@@ -25,6 +25,7 @@ import FAQPage from "./pages/FAQPage";
 import BlogPage from "./pages/BlogPage";
 import BlogPostDetailPage from "./pages/BlogPostDetailPage";
 import TipsPage from "./pages/TipsPage";
+import WorksPage from "./pages/WorksPage";
 import RecordsPage from "./pages/RecordsPage";
 import ProductsPage from "./pages/ProductsPage";
 import ProductDetailPage from "./pages/ProductDetailPage";
@@ -80,6 +81,7 @@ const App: React.FC = () => {
       <Route path="/blog" element={<BlogPage />} />
       <Route path="/blog/:postId" element={<BlogPostDetailPage />} />
       <Route path="/tips" element={<TipsPage />} />
+      <Route path="/works" element={<WorksPage />} />
       <Route path="/records" element={<RecordsPage />} />
       <Route path="/products" element={<ProductsPage />} />
       <Route path="/products/:productId" element={<ProductDetailPage />} />
@@ -102,12 +104,12 @@ const App: React.FC = () => {
       <Navbar onSearchClick={() => setSearchOpen(true)} />
        
             {isAdminRoute ? (
-        <div className="bg-gray-50">
-         <main className="min-h-screen pt-32 sm:pt-28 lg:pt-24">{routedContent}</main>
+        <div className="bg-gray-50" style={{ paddingTop: "var(--navbar-height, 112px)" }}>
+         <main className="min-h-screen">{routedContent}</main>
         </div>
       ) : (
-        <div className="bg-gray-50">
-          <div className="w-full max-w-screen-2xl mx-auto grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_240px] xl:grid-cols-[280px_minmax(0,1fr)_280px] gap-8 px-4 sm:px-6 lg:px-8 pt-28 sm:pt-24 lg:pt-24 pb-12 items-start">
+        <div className="bg-gray-50 overflow-x-hidden" style={{ paddingTop: "var(--navbar-height, 112px)" }}>
+          <div className="w-full max-w-screen-2xl mx-auto grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_240px] xl:grid-cols-[280px_minmax(0,1fr)_280px] gap-8 px-4 sm:px-6 lg:px-8 pb-12 items-start">
             <FooterSidebar />
 
             <main className="min-h-screen order-1 lg:order-2 w-full">{routedContent}</main>
