@@ -25,6 +25,7 @@ import {
   Product,
   SimplePolicyContent,
   CareersPageInfo,
+  WorksPageContent,
   JobOpening,
   Review,
   RepairRequest,
@@ -57,6 +58,7 @@ interface AdminContextType {
   termsOfUseContent: SimplePolicyContent | null;
   warrantyInfoContent: SimplePolicyContent | null;
   careersPageInfo: CareersPageInfo | null;
+  worksPageContent: WorksPageContent | null; 
   isLoading: boolean;
 
   refetchAdminData: () => Promise<void>;
@@ -71,6 +73,7 @@ interface AdminContextType {
   updateTermsOfUseContentAsAdmin: (content: SimplePolicyContent) => Promise<boolean>;
   updateWarrantyInfoContentAsAdmin: (content: SimplePolicyContent) => Promise<boolean>;
   updateCareersPageInfoAsAdmin: (content: CareersPageInfo) => Promise<boolean>;
+  updateWorksPageContentAsAdmin: (content: WorksPageContent) => Promise<boolean>;
 
   addHeroSlideAsAdmin: (slideData: Omit<HeroSlide, "id">) => Promise<boolean>;
   updateHeroSlideAsAdmin: (id: string, slideData: Omit<HeroSlide, "id">) => Promise<boolean>;
@@ -133,6 +136,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     termsOfUseContent,
     warrantyInfoContent,
     careersPageInfo,
+    worksPageContent,
     refetchContent,
   } = useContent();
   const {
@@ -238,6 +242,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     termsOfUseContent: termsOfUseContent || null,
     warrantyInfoContent: warrantyInfoContent || null,
     careersPageInfo: careersPageInfo || null,
+    worksPageContent: worksPageContent || null,
     isLoading,
     refetchAdminData,
     refetchContent,
@@ -251,6 +256,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     updateTermsOfUseContentAsAdmin: (c) => updateContentAction("terms-of-use", c),
     updateWarrantyInfoContentAsAdmin: (c) => updateContentAction("warranty-info", c),
     updateCareersPageInfoAsAdmin: (c) => updateContentAction("careers", c),
+    updateWorksPageContentAsAdmin: (c) => updateContentAction("our-works", c),
 
     addHeroSlideAsAdmin: async (d) => {
       const success = await adminAction(api.adminCreateHeroSlide(d), "Hero slide added.");

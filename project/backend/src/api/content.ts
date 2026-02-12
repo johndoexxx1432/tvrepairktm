@@ -145,6 +145,19 @@ const fallbackPages: Record<string, any> = {
             lastUpdated: new Date().toISOString(),
         },
     },
+   "our-works": {
+        id: "our-works",
+        content: {
+            header: {
+                title: "Our Works",
+                subtitle: "Public completed repairs from our workshop. Explore recent fixes and track individual jobs.",
+            },
+            labels: {
+                badge: "Our Work",
+                emptyState: "No completed public repair works available yet.",
+            },
+        },
+    },
 };
 
 const fallbackCollections = {

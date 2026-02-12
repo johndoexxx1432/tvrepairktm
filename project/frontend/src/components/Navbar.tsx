@@ -87,6 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
     const profileDropdownRef = useRef<HTMLDivElement>(null);
+    const headerRef = useRef<HTMLElement>(null);
 
     const topBarPhone = contactContent?.contactInfo?.phones?.[0];
     const topBarEmail = contactContent?.contactInfo?.email;
@@ -121,6 +122,27 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
         document.addEventListener("mousedown", handleClickOutside);
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
+    
+    useEffect(() => {
+        const updateNavbarHeight = () => {
+            const navbarHeight = headerRef.current?.offsetHeight ?? 112;
+            document.documentElement.style.setProperty("--navbar-height", `${navbarHeight}px`);
+        };
+
+        updateNavbarHeight();
+        window.addEventListener("resize", updateNavbarHeight);
+
+        let resizeObserver: ResizeObserver | null = null;
+        if (typeof ResizeObserver !== "undefined" && headerRef.current) {
+            resizeObserver = new ResizeObserver(updateNavbarHeight);
+            resizeObserver.observe(headerRef.current);
+        }
+
+        return () => {
+            window.removeEventListener("resize", updateNavbarHeight);
+            resizeObserver?.disconnect();
+        };
+    }, []);
 
     const getInitials = (name?: string, username?: string): string => {
         if (name) {
@@ -136,6 +158,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
         { to: "/about", text: "About", icon: <InformationCircleIcon className="h-5 w-5" /> },
         { to: "/services", text: "Services", icon: <WrenchScrewdriverIcon className="h-5 w-5" /> },
         { to: "/records", text: "Records", icon: <DocumentTextIcon className="h-5 w-5" /> },
+        { to: "/works", text: "Our Works", icon: <WrenchScrewdriverIcon className="h-5 w-5" /> },
         { to: "/blog", text: "Blog", icon: <BookOpenIcon className="h-5 w-5" /> },
         { to: "/tips", text: "Tips", icon: <LightBulbIcon className="h-5 w-5" /> },
         { to: "/faq", text: "FAQ", icon: <QuestionMarkCircleIcon className="h-5 w-5" /> },
@@ -148,9 +171,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
     const mobileIconActive = "text-blue-600 bg-gray-100";
     const sidebarLinkClasses = "block px-3 py-2 rounded-md text-base font-medium text-gray-800 hover:bg-gray-100 w-full flex items-center";
     const dropdownLinkClasses = "block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-600";
-
+   
     return (
-        <header className="fixed top-0 left-0 right-0 bg-white shadow-md z-50">
+        <header ref={headerRef} className="fixed top-0 left-0 right-0 bg-white shadow-md z-50">
             <style>
                 {`
                     .brand-name {

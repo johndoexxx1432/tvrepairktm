@@ -15,7 +15,6 @@ import {
 } from "@heroicons/react/24/outline";
 import { Link } from "react-router-dom";
 import { useData } from "@/contexts/DataContext";
-import HeroSlider from "../components/HeroSlider";
 import LoadingSpinner from "../components/LoadingSpinner";
 import TestimonialsSection from "../components/TestimonialsSection";
 import StorySlider from "../components/StorySlider";
@@ -34,6 +33,16 @@ const StatCard: React.FC<{ icon: JSX.Element; value: number; label: string }> = 
   </div>
 );
 
+type FeedItem = {
+  type: "work" | "blog" | "tip" | "news";
+  id: string;
+  title: string;
+  date: string;
+  imageUrl?: string;
+  excerpt?: string;
+  linkTo: string;
+};
+
 const getStatusColor = (status: string): string => {
   switch (status) {
     case "REQUESTED":
@@ -51,7 +60,7 @@ const getStatusColor = (status: string): string => {
 };
 
 const HomePage: React.FC = () => {
-  const { blogPosts, heroSlides, repairRequests, isLoading } = useData();
+  const { blogPosts, repairRequests, isLoading } = useData();
 
   const completedRepairs =
     HISTORICAL_REPAIR_COUNT +
@@ -67,14 +76,60 @@ const HomePage: React.FC = () => {
     .sort((a, b) => new Date(b.lastUpdateDate).getTime() - new Date(a.lastUpdateDate).getTime())
     .slice(0, 3);
 
-  if (isLoading && !heroSlides.length) {
+  if (isLoading) {
     return <div className="min-h-screen flex justify-center items-center"><LoadingSpinner /></div>;
   }
+
+  const publishedPosts = blogPosts.filter((post) => post.status === PostStatus.Published);
+  const completedWorks = repairRequests.filter((request) => ["REPAIRED", "DELIVERED"].includes(request.status));
+  const publicCompletedWorks = completedWorks.filter((request) => request.isPublic === true);
+  const feedWorksSource = publicCompletedWorks.length > 0 ? publicCompletedWorks : completedWorks;
+
+  const blogFeedItems: FeedItem[] = publishedPosts.map((post) => {
+    const normalizedCategory = post.category?.trim().toLowerCase();
+    const itemType: FeedItem["type"] = normalizedCategory === "tv care tip"
+      ? "tip"
+      : normalizedCategory === "news"
+        ? "news"
+        : "blog";
+
+    return {
+      type: itemType,
+      id: post.id,
+      title: post.title,
+      date: post.createdAt,
+      imageUrl: post.imageUrls?.[0],
+      excerpt: post.snippet,
+      linkTo: `/blog/${post.id}`,
+    };
+  });
+
+  const workFeedItems: FeedItem[] = feedWorksSource
+    .sort((a, b) => {
+      const publicBoost = Number(b.isPublic === true) - Number(a.isPublic === true);
+      if (publicBoost !== 0) return publicBoost;
+      const imageBoost = Number((b.issueImageUrls?.length ?? 0) > 0) - Number((a.issueImageUrls?.length ?? 0) > 0);
+      if (imageBoost !== 0) return imageBoost;
+      return new Date(b.lastUpdateDate).getTime() - new Date(a.lastUpdateDate).getTime();
+    })
+    .map((request) => ({
+      type: "work" as const,
+      id: request.id,
+      title: `${request.brand} ${request.tvType} Repair`,
+      date: request.lastUpdateDate,
+      imageUrl: request.issueImageUrls?.[0],
+      excerpt: request.issueDescription || "Completed repair work by our technicians.",
+      linkTo: `/track/${request.id}`,
+    }));
+
+  const feedItems = [...blogFeedItems, ...workFeedItems]
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   const platformLinks = [
     { to: "/repair", title: "Request Repair", icon: <WrenchScrewdriverIcon className="h-5 w-5" /> },
     { to: "/track", title: "Track Repair", icon: <MagnifyingGlassIcon className="h-5 w-5" /> },
     { to: "/records", title: "Repair Records", icon: <DocumentTextIcon className="h-5 w-5" /> },
+    { to: "/works", title: "Our Works", icon: <WrenchScrewdriverIcon className="h-5 w-5" /> },
     { to: "/services", title: "Our Services", icon: <StarIcon className="h-5 w-5" /> },
     { to: "/blog", title: "Read Blog", icon: <BookOpenIcon className="h-5 w-5" /> },
     { to: "/leave-review", title: "Leave a Review", icon: <StarIcon className="h-5 w-5" /> },
@@ -85,21 +140,50 @@ const HomePage: React.FC = () => {
     { to: "/careers", title: "Careers", icon: <BriefcaseIcon className="h-5 w-5" /> },
   ];
 
+  const feedTypeLabel: Record<FeedItem["type"], string> = {
+    work: "Our Work",
+    blog: "Blog",
+    tip: "TV Care Tip",
+    news: "News",
+  };
+
   return (
-    <div className="bg-gray-100 text-gray-800 space-y-10 sm:space-y-12 w-full mx-auto">
-      {/* Story Slider Section */}
-      <div className="w-full">
-        <div className="rounded-2xl overflow-hidden shadow-lg bg-white/80 backdrop-blur-sm border border-gray-100">
-          <StorySlider />
+    <div className="bg-gray-100 text-gray-800 space-y-10 sm:space-y-12 w-full mx-auto overflow-x-hidden">
+      <section className="relative left-1/2 right-1/2 w-screen -ml-[50vw] -mr-[50vw] bg-white">
+        <StorySlider fullBleed />
+        <div className="h-px bg-gray-200 w-full" />
+
+        <div className="bg-gray-100 px-3 py-3 sm:px-4">
+          <div className="max-h-[70vh] sm:max-h-[68vh] lg:max-h-[60vh] overflow-y-auto scrollbar-hide space-y-3">
+            {feedItems.length > 0 ? (
+              feedItems.map((item) => (
+                <article key={`${item.type}-${item.id}`} className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+                  <div className="px-4 pt-3 pb-2">
+                    <p className="text-[11px] uppercase tracking-wide font-semibold text-gray-500">
+                      {feedTypeLabel[item.type]} • {new Date(item.date).toLocaleDateString()}
+                    </p>
+                    <h3 className="text-base font-semibold text-gray-900 mt-1">{item.title}</h3>
+                  </div>
+                  {item.imageUrl && (
+                    <img src={item.imageUrl} alt={item.title} className="w-full h-44 object-cover" />
+                  )}
+                  <div className="px-4 py-3">
+                    {item.excerpt && <p className="text-sm text-gray-600 line-clamp-2">{item.excerpt}</p>}
+                    <Link to={item.linkTo} className="inline-block mt-2 text-sm font-semibold text-blue-600 hover:underline">
+                      {item.type === "work" ? "View Work" : "Read"} &rarr;
+                    </Link>
+                  </div>
+                </article>
+              ))
+            ) : (
+              <div className="bg-white rounded-lg border border-gray-100 text-sm text-gray-500 p-4 text-center">
+                No feed content available yet.
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-      {/* Hero Slider Section */}
-      <div className="w-full">
-         <div className="rounded-2xl overflow-hidden shadow-lg bg-white/80 backdrop-blur-sm border border-gray-100">
-          <HeroSlider slides={heroSlides} />
-        </div>
-      </div>
-      {/* TODO: Adjust HeroSlider.tsx with text-4xl sm:text-5xl md:text-6xl for headings, text-xs sm:text-sm for subtext, p-3 sm:p-4 */}
+      </section>
+
       {/* About Us Summary Section (Dedication Section) */}
       <section className="py-10 bg-gray-50 px-4 rounded-2xl shadow-sm border border-gray-100">
         <div className="container mx-auto text-center max-w-3xl">
