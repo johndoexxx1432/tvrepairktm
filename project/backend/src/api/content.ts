@@ -7,16 +7,25 @@ import { requireAdmin, adminMiddleware } from "../middleware/requireAdmin.js";
 
 const router = Router();
 
-const parsePageContent = (rawContent: string | null): Record<string, any> | null => {
-    if (!rawContent) return null;
+const parsePageContent = (rawContent: any): Record<string, any> | null => {
+  if (rawContent === null || rawContent === undefined) return null;
 
+  // If DB returns JSON object (Prisma Json), return as-is
+  if (typeof rawContent === "object") return rawContent;
+
+  // If DB returns string, try to JSON.parse
+  if (typeof rawContent === "string") {
     try {
-        const parsed = JSON.parse(rawContent);
-        return parsed && typeof parsed === 'object' ? parsed : null;
+      const parsed = JSON.parse(rawContent);
+      return parsed && typeof parsed === "object" ? parsed : null;
     } catch {
-        return null;
+      return null;
     }
+  }
+
+  return null;
 };
+
 
 const sanitizeJsonValue = (value: any): any => {
     if (Array.isArray(value)) {
@@ -208,24 +217,30 @@ router.get('/:pageName', async (req, res) => {
 
 // Admin: Update specific page content
 router.put('/:pageName', authMiddleware, adminMiddleware, async (req, res) => {
-    const hasContentKey = Object.prototype.hasOwnProperty.call(req.body || {}, 'content');
-    const incomingContent = hasContentKey ? req.body.content : req.body;
+  const hasContentKey = Object.prototype.hasOwnProperty.call(req.body || {}, 'content');
+  const incomingContent = hasContentKey ? req.body.content : req.body;
 
-    if (incomingContent === null || incomingContent === undefined || typeof incomingContent !== 'object') {
-        return res.status(400).json({ message: 'Invalid page content payload.' });
-    }
+  if (incomingContent === null || incomingContent === undefined || typeof incomingContent !== 'object') {
+    return res.status(400).json({ message: 'Invalid page content payload.' });
+  }
 
-    const content = sanitizeJsonValue(incomingContent);
-    const serializedContent = JSON.stringify(content);
+  const content = sanitizeJsonValue(incomingContent);
 
-    try {
-        const updatedContent = await prisma.pageContent.upsert({
-            where: { id: req.params.pageName },
-            update: { content: serializedContent },
-            create: { id: req.params.pageName, content: serializedContent },
-        });
-        res.json(parsePageContent(updatedContent.content));
-    } catch (e: any) { res.status(500).json({ message: 'Failed to update page content', error: e.message }); }
+  try {
+    const updatedContent = await prisma.pageContent.upsert({
+      where: { id: req.params.pageName },
+      update: { content },
+      create: { id: req.params.pageName, content },
+    });
+
+    return res.json({
+      id: req.params.pageName,
+      content: parsePageContent(updatedContent.content),
+      updatedAt: updatedContent.updatedAt,
+    });
+  } catch (e: any) {
+    return res.status(500).json({ message: 'Failed to update page content', error: e.message });
+  }
 });
 
 // Admin: CRUD for Hero Slides
