@@ -140,7 +140,7 @@ const AdminTopBarSettings: React.FC = () => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormState(prev => prev ? { ...prev, [name]: value } : null);
-  11};
+  };
 
   const handleIconChange = (fieldName: keyof ContactInfo, value: string) => {
     setFormState(prev => prev ? { ...prev, [fieldName]: value } : null);

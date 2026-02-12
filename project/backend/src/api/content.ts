@@ -6,6 +6,33 @@ import { requireAdmin, adminMiddleware } from "../middleware/requireAdmin.js";
 
 
 const router = Router();
+
+const parsePageContent = (rawContent: string | null): Record<string, any> | null => {
+    if (!rawContent) return null;
+
+    try {
+        const parsed = JSON.parse(rawContent);
+        return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+        return null;
+    }
+};
+
+const sanitizeJsonValue = (value: any): any => {
+    if (Array.isArray(value)) {
+        return value.map((item) => sanitizeJsonValue(item));
+    }
+
+    if (value && typeof value === 'object') {
+        return Object.entries(value).reduce<Record<string, any>>((acc, [key, nestedValue]) => {
+            if (nestedValue === undefined) return acc;
+            acc[key] = sanitizeJsonValue(nestedValue);
+            return acc;
+        }, {});
+    }
+
+    return value;
+};
 const fallbackPages: Record<string, any> = {
     "about-us": {
         id: "about-us",
@@ -160,7 +187,7 @@ router.get('/:pageName', async (req, res) => {
         // Always return a consistent JSON structure
         return res.json({
             id: req.params.pageName,
-            content: page?.content || null,
+            content: parsePageContent(page?.content || null),
             updatedAt: page?.updatedAt || null
         });
 
@@ -181,14 +208,23 @@ router.get('/:pageName', async (req, res) => {
 
 // Admin: Update specific page content
 router.put('/:pageName', authMiddleware, adminMiddleware, async (req, res) => {
-    const { content } = req.body;
+    const hasContentKey = Object.prototype.hasOwnProperty.call(req.body || {}, 'content');
+    const incomingContent = hasContentKey ? req.body.content : req.body;
+
+    if (incomingContent === null || incomingContent === undefined || typeof incomingContent !== 'object') {
+        return res.status(400).json({ message: 'Invalid page content payload.' });
+    }
+
+    const content = sanitizeJsonValue(incomingContent);
+    const serializedContent = JSON.stringify(content);
+
     try {
         const updatedContent = await prisma.pageContent.upsert({
             where: { id: req.params.pageName },
-            update: { content },
-            create: { id: req.params.pageName, content },
+            update: { content: serializedContent },
+            create: { id: req.params.pageName, content: serializedContent },
         });
-        res.json(updatedContent.content);
+        res.json(parsePageContent(updatedContent.content));
     } catch (e: any) { res.status(500).json({ message: 'Failed to update page content', error: e.message }); }
 });
 

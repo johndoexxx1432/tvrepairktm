@@ -211,7 +211,7 @@ model ContactMessage {
 
 model PageContent {
   id        String   @id
-  content   String?
+  content   String?  @db.LongText
   updatedAt DateTime @updatedAt
 
   @@map("page_content")
