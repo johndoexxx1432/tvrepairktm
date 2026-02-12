@@ -569,6 +569,17 @@ export interface CareersPageInfo {
   //lastUpdated: string;
 }
 
+export interface WorksPageContent {
+  header: {
+    title: string;
+    subtitle: string;
+  };
+  labels?: {
+    badge?: string;
+    emptyState?: string;
+  };
+}
+
 export enum JobType {
   FullTime = "FullTime",
   PartTime = "PartTime",

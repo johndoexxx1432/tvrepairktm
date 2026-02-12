@@ -1,9 +1,16 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useData } from "@/contexts/DataContext";
+import { useContent } from "@/contexts/ContentContext";
 
 const WorksPage: React.FC = () => {
   const { repairRequests } = useData();
+  const { worksPageContent } = useContent();
+
+  const worksTitle = worksPageContent?.header?.title || "Our Works";
+  const worksSubtitle = worksPageContent?.header?.subtitle || "Public completed repairs from our workshop. Explore recent fixes and track individual jobs.";
+  const worksBadge = worksPageContent?.labels?.badge || "Our Work";
+  const worksEmptyState = worksPageContent?.labels?.emptyState || "No completed public repair works available yet.";
 
   const completedRepairs = repairRequests.filter((request) => ["REPAIRED", "DELIVERED"].includes(request.status));
   const publicRepairs = completedRepairs.filter((request) => request.isPublic === true);
@@ -17,9 +24,9 @@ const WorksPage: React.FC = () => {
   return (
     <section className="w-full space-y-4">
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-        <h1 className="text-2xl font-bold text-gray-900">Our Works</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{worksTitle}</h1>
         <p className="text-sm text-gray-600 mt-2">
-          Public completed repairs from our workshop. Explore recent fixes and track individual jobs.
+          {worksSubtitle}
         </p>
       </div>
 
@@ -29,7 +36,7 @@ const WorksPage: React.FC = () => {
             <article key={work.id} className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
               <div className="px-4 pt-3 pb-2">
                 <p className="text-[11px] uppercase tracking-wide font-semibold text-gray-500">
-                  Our Work • {new Date(work.lastUpdateDate).toLocaleDateString()} • {work.status.replace(/_/g, " ")}
+                  {worksBadge} • {new Date(work.lastUpdateDate).toLocaleDateString()} • {work.status.replace(/_/g, " ")}
                 </p>
                 <h2 className="text-base font-semibold text-gray-900 mt-1">{work.brand} {work.tvType}</h2>
               </div>
@@ -54,7 +61,7 @@ const WorksPage: React.FC = () => {
           ))
         ) : (
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 text-center text-sm text-gray-500">
-            No completed public repair works available yet.
+            {worksEmptyState}
           </div>
         )}
       </div>

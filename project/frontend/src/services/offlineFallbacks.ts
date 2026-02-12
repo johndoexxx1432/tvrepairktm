@@ -17,6 +17,7 @@ import {
   WhyChooseUsPageContent,
   JobOpening,
   JobType,
+  WorksPageContent,
 } from "../types";
 
 export const offlineAboutUsContent: AboutUsPageContent = {
@@ -130,6 +131,18 @@ export const offlineCareersInfo: CareersPageInfo = {
   whyWorkWithUsContent:
     "Send us your CV and we will reach out when a matching role opens.",
   lastUpdated: nowIso(),
+};
+
+
+export const offlineWorksPageContent: WorksPageContent = {
+  header: {
+    title: "Our Works",
+    subtitle: "Public completed repairs from our workshop. Explore recent fixes and track individual jobs.",
+  },
+  labels: {
+    badge: "Our Work",
+    emptyState: "No completed public repair works available yet.",
+  },
 };
 
 export const offlineHeroSlides: HeroSlide[] = [

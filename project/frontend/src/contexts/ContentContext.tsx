@@ -27,6 +27,7 @@ import {
   offlineTermsOfUse,
   offlineWarrantyInfo,
   offlineWhyChooseUsContent,
+  offlineWorksPageContent,
 } from "../services/offlineFallbacks";
 import {
   AboutUsPageContent,
@@ -36,6 +37,7 @@ import {
   FAQPageContent,
   SimplePolicyContent,
   CareersPageInfo,
+  WorksPageContent,
 } from "../types";
 
 interface ContentContextType {
@@ -48,6 +50,7 @@ interface ContentContextType {
   termsOfUseContent: SimplePolicyContent | null;
   warrantyInfoContent: SimplePolicyContent | null;
   careersPageInfo: CareersPageInfo | null;
+  worksPageContent: WorksPageContent | null;
   faqItems: any[] | null;
   heroSlides: any[] | null;
   blogPosts: any[] | null;
@@ -81,6 +84,7 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
   const [termsOfUseContent, setTermsOfUseContent] = useState<SimplePolicyContent | null>(null);
   const [warrantyInfoContent, setWarrantyInfoContent] = useState<SimplePolicyContent | null>(null);
   const [careersPageInfo, setCareersPageInfo] = useState<CareersPageInfo | null>(null);
+  const [worksPageContent, setWorksPageContent] = useState<WorksPageContent | null>(null);
   const [faqItems, setFaqItems] = useState<any[] | null>(null);
   const [heroSlides, setHeroSlides] = useState<any[] | null>(null);
   const [blogPosts, setBlogPosts] = useState<any[] | null>(null);
@@ -102,6 +106,7 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
     setTermsOfUseContent(offlineTermsOfUse);
     setWarrantyInfoContent(offlineWarrantyInfo);
     setCareersPageInfo(offlineCareersInfo);
+    setWorksPageContent(offlineWorksPageContent);
     setFaqItems(offlineFaqItems);
     setHeroSlides(offlineHeroSlides);
     setBlogPosts(offlineBlogPosts);
@@ -215,6 +220,7 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
         repairRequestsResponse,
         productsResponse,
         jobOpeningsResponse,
+        worksPageResponse,
       ] = await Promise.all([
         fetchWithFallback(
           () => api.fetchPageContent("about-us"),
@@ -296,6 +302,11 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
           offlineJobOpenings,
           "job-openings"
         ),
+        fetchWithFallback(
+          () => api.fetchPageContent("our-works"),
+          offlineWorksPageContent,
+          "our-works"
+        ),
       ]);
 
       const failureCount = [
@@ -315,8 +326,9 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
         repairRequestsResponse,
         productsResponse,
         jobOpeningsResponse,
+        worksPageResponse,
       ].filter((res) => res.hadError).length;
-        const totalRequests = 16;
+        const totalRequests = 17;
 
       setAboutUsContent(
         safeParseContent(about.data, { title: "", body: "" })
@@ -338,6 +350,7 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
         safeParseContent(warranty.data, { content: "" })
       );
       setCareersPageInfo(safeParseContent(careers.data, { content: "" }));
+      setWorksPageContent(safeParseContent(worksPageResponse.data, offlineWorksPageContent));
       setFaqPageContent(normalizeFaqPage(faq.data));
 
       setFaqItems(faqItemsResponse.data);
@@ -429,6 +442,7 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
     termsOfUseContent,
     warrantyInfoContent,
     careersPageInfo,
+    worksPageContent,
     faqItems,
     heroSlides,
     blogPosts,
