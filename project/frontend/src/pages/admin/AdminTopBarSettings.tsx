@@ -1,7 +1,4 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
-
-
-
+import React, { useEffect, useState } from "react";
 import { useAdmin } from "@/contexts/AdminContext";
 import { useToast } from "@/contexts/ToastContext";
 import { ContactInfo } from "../../types";
@@ -17,6 +14,31 @@ interface IconFieldProps {
   iconValue: string | undefined;
   onIconChange: (value: string) => void;
 }
+
+const defaultTopBarContactInfo: ContactInfo = {
+  address: "",
+  phones: [""],
+  email: "",
+  hours: "",
+  whatsapp: "",
+  messenger: "",
+  phoneIcon: "default",
+  emailIcon: "default",
+  whatsappIcon: "default",
+  messengerIcon: "default",
+};
+
+const getTopBarContactInfo = (contactInfo?: Partial<ContactInfo> | null): ContactInfo => {
+  const normalizedPhones = Array.isArray(contactInfo?.phones)
+    ? contactInfo.phones.filter((phone) => typeof phone === "string" && phone.trim().length > 0)
+    : [];
+
+  return {
+    ...defaultTopBarContactInfo,
+    ...contactInfo,
+    phones: normalizedPhones.length > 0 ? normalizedPhones : defaultTopBarContactInfo.phones,
+  };
+};
 
 const IconCustomizer: React.FC<IconFieldProps> = ({ label, iconValue, onIconChange }) => {
     const getIconType = (val: string | undefined): "default" | "url" | "svg" => {
@@ -111,14 +133,14 @@ const AdminTopBarSettings: React.FC = () => {
 
   useEffect(() => {
     if (contactContent) {
-      setFormState(contactContent.contactInfo);
+      setFormState(getTopBarContactInfo(contactContent.contactInfo));
     }
   }, [contactContent]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormState(prev => prev ? { ...prev, [name]: value } : null);
-  };
+  11};
 
   const handleIconChange = (fieldName: keyof ContactInfo, value: string) => {
     setFormState(prev => prev ? { ...prev, [fieldName]: value } : null);
@@ -129,7 +151,7 @@ const AdminTopBarSettings: React.FC = () => {
       setFormState(prev => prev ? { ...prev, phones: value.split(",").map(p => p.trim()) } : null);
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!contactContent || !formState) {
       addToast("Content not loaded yet.", "error");
@@ -138,13 +160,16 @@ const AdminTopBarSettings: React.FC = () => {
     setIsSaving(true);
     const updatedContent = {
       ...contactContent,
-      contactInfo: formState,
+      contactInfo: {
+        ...getTopBarContactInfo(contactContent.contactInfo),
+        ...formState,
+      },
     };
     await updateContactContentAsAdmin(updatedContent);
     setIsSaving(false);
   };
 
-  if (isLoading || !formState) {
+  if (isLoading || !contactContent || !formState) {
     return <LoadingSpinner />;
   }
 
