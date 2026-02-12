@@ -6,6 +6,22 @@ import { requireAdmin, adminMiddleware } from "../middleware/requireAdmin.js";
 
 
 const router = Router();
+
+const sanitizeJsonValue = (value: any): any => {
+    if (Array.isArray(value)) {
+        return value.map((item) => sanitizeJsonValue(item));
+    }
+
+    if (value && typeof value === 'object') {
+        return Object.entries(value).reduce<Record<string, any>>((acc, [key, nestedValue]) => {
+            if (nestedValue === undefined) return acc;
+            acc[key] = sanitizeJsonValue(nestedValue);
+            return acc;
+        }, {});
+    }
+
+    return value;
+};
 const fallbackPages: Record<string, any> = {
     "about-us": {
         id: "about-us",
@@ -181,7 +197,15 @@ router.get('/:pageName', async (req, res) => {
 
 // Admin: Update specific page content
 router.put('/:pageName', authMiddleware, adminMiddleware, async (req, res) => {
-    const { content } = req.body;
+    const hasContentKey = Object.prototype.hasOwnProperty.call(req.body || {}, 'content');
+    const incomingContent = hasContentKey ? req.body.content : req.body;
+
+    if (incomingContent === null || incomingContent === undefined || typeof incomingContent !== 'object') {
+        return res.status(400).json({ message: 'Invalid page content payload.' });
+    }
+
+    const content = sanitizeJsonValue(incomingContent);
+
     try {
         const updatedContent = await prisma.pageContent.upsert({
             where: { id: req.params.pageName },
