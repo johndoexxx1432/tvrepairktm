@@ -148,8 +148,8 @@ const HomePage: React.FC = () => {
   };
 
   return (
-    <div className="bg-gray-100 text-gray-800 space-y-10 sm:space-y-12 w-full mx-auto overflow-x-hidden">
-      <section className="relative left-1/2 right-1/2 w-screen -ml-[50vw] -mr-[50vw] bg-white overflow-x-hidden">
+    <div className="bg-gray-100 text-gray-800 w-full mx-auto overflow-x-hidden">
+      <section className="relative left-1/2 right-1/2 w-screen -ml-[50vw] -mr-[50vw] bg-white overflow-x-hidden mb-2">
         <div className="max-h-[70vh] md:max-h-[75vh] overflow-y-auto overflow-x-hidden scrollbar-hide">
           <StorySlider fullBleed />
           <div className="h-px bg-gray-200 w-full" />
@@ -184,6 +184,9 @@ const HomePage: React.FC = () => {
         </div>
       </section>
 
+      <div className="h-px bg-gray-200" />
+
+      <div className="space-y-10 sm:space-y-12 mt-2">
       {/* About Us Summary Section (Dedication Section) */}
       <section className="py-10 bg-gray-50 px-4 rounded-2xl shadow-sm border border-gray-100">
         <div className="container mx-auto text-center max-w-3xl">
@@ -352,6 +355,7 @@ const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
+      </div>
     </div>
   );
 };
