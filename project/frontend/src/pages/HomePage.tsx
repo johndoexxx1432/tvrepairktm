@@ -149,12 +149,12 @@ const HomePage: React.FC = () => {
 
   return (
     <div className="bg-gray-100 text-gray-800 space-y-10 sm:space-y-12 w-full mx-auto overflow-x-hidden">
-      <section className="relative left-1/2 right-1/2 w-screen -ml-[50vw] -mr-[50vw] bg-white">
-        <StorySlider fullBleed />
-        <div className="h-px bg-gray-200 w-full" />
+      <section className="relative left-1/2 right-1/2 w-screen -ml-[50vw] -mr-[50vw] bg-white overflow-x-hidden">
+        <div className="max-h-[70vh] md:max-h-[75vh] overflow-y-auto overflow-x-hidden scrollbar-hide">
+          <StorySlider fullBleed />
+          <div className="h-px bg-gray-200 w-full" />
 
-        <div className="bg-gray-100 px-3 py-3 sm:px-4">
-          <div className="max-h-[70vh] sm:max-h-[68vh] lg:max-h-[60vh] overflow-y-auto scrollbar-hide space-y-3">
+          <div className="bg-gray-100 px-3 py-3 sm:px-4 space-y-3">
             {feedItems.length > 0 ? (
               feedItems.map((item) => (
                 <article key={`${item.type}-${item.id}`} className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
