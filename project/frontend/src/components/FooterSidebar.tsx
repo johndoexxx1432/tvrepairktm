@@ -9,7 +9,7 @@ const FooterSidebar: React.FC = () => {
 
   return (
     <aside className="w-full flex-shrink-0 order-3 lg:order-1 lg:w-52">
-        <div className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto custom-scrollbar space-y-6 pr-1">
+        <div className="lg:sticky lg:top-[var(--navbar-height,112px)] lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto custom-scrollbar space-y-6 pr-1">
             <Widget title="Quick Links">
                 <ul className="space-y-2 text-sm">
                     <li><Link to="/" className={linkClasses}>Home</Link></li>

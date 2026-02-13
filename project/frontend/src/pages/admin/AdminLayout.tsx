@@ -356,7 +356,7 @@ const AdminLayout: React.FC = () => {
       </div>
 
       <aside
-        className={`fixed left-0 top-24 bottom-0 z-30 w-80 transform border-r border-slate-200 bg-white/95 backdrop-blur transition-transform duration-200 lg:static lg:top-auto lg:bottom-auto lg:h-full lg:translate-x-0 ${
+        className={`fixed left-0 top-[var(--navbar-height,112px)] bottom-0 z-30 w-80 transform border-r border-slate-200 bg-white/95 backdrop-blur transition-transform duration-200 lg:static lg:top-auto lg:bottom-auto lg:h-full lg:translate-x-0 ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         aria-label="Admin navigation"
@@ -412,14 +412,14 @@ const AdminLayout: React.FC = () => {
 
       {isSidebarOpen && (
         <div
-          className="fixed inset-x-0 top-24 bottom-0 z-20 bg-slate-900/30 backdrop-blur-sm lg:hidden"
+          className="fixed inset-x-0 top-[var(--navbar-height,112px)] bottom-0 z-20 bg-slate-900/30 backdrop-blur-sm lg:hidden"
           onClick={() => setIsSidebarOpen(false)}
           aria-hidden
         />
       )}
 
       {isMobileFocus && (
-        <div className="lg:hidden fixed inset-x-0 top-24 bottom-0 z-40 overflow-y-auto bg-slate-50 pt-2">
+        <div className="lg:hidden fixed inset-x-0 top-[var(--navbar-height,112px)] bottom-0 z-40 overflow-y-auto bg-slate-50 pt-2">
           <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 pb-2 pt-2 shadow-sm">
             <button
               onClick={exitMobileFocus}

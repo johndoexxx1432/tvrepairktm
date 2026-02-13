@@ -104,11 +104,11 @@ const App: React.FC = () => {
       <Navbar onSearchClick={() => setSearchOpen(true)} />
        
             {isAdminRoute ? (
-        <div className="bg-gray-50" style={{ paddingTop: "var(--navbar-height, 112px)" }}>
+        <div className="bg-gray-50" style={{ paddingTop: "calc(var(--navbar-height, 112px) + 12px)" }}>
          <main className="min-h-screen">{routedContent}</main>
         </div>
       ) : (
-        <div className="bg-gray-50 overflow-x-hidden" style={{ paddingTop: "var(--navbar-height, 112px)" }}>
+        <div className="bg-gray-50 overflow-x-hidden" style={{ paddingTop: "calc(var(--navbar-height, 112px) + 12px)" }}>
           <div className="w-full max-w-screen-2xl mx-auto grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_240px] xl:grid-cols-[280px_minmax(0,1fr)_280px] gap-8 px-4 sm:px-6 lg:px-8 pb-12 items-start">
             <FooterSidebar />
 

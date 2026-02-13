@@ -350,14 +350,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
             {/* Mobile Sidebar */}
             {isMenuOpen && (
                 <div
-                    className="fixed top-16 inset-x-0 bottom-0 bg-black bg-opacity-50 z-40 sm:hidden"
+                    className="fixed top-[var(--navbar-height,112px)] inset-x-0 bottom-0 bg-black bg-opacity-50 z-40 sm:hidden"
                     onClick={toggleMenu}
                     aria-label="Close menu"
                 />
             )}
             <div
                 id="mobile-menu"
-                className={`fixed top-16 right-0 h-[calc(100vh-4rem)] bg-white text-gray-800 shadow-xl z-50 transform transition-transform duration-300 ease-in-out w-64 max-w-xs overflow-y-auto sm:hidden ${isMenuOpen ? "translate-x-0" : "translate-x-full"}`}
+                className={`fixed top-[var(--navbar-height,112px)] right-0 h-[calc(100vh-var(--navbar-height,112px))] bg-white text-gray-800 shadow-xl z-50 transform transition-transform duration-300 ease-in-out w-64 max-w-xs overflow-y-auto sm:hidden ${isMenuOpen ? "translate-x-0" : "translate-x-full"}`}
                 aria-hidden={!isMenuOpen}
             >
                 <div className="px-2 pt-5 pb-3 space-y-1">

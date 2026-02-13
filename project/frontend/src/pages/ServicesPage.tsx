@@ -299,7 +299,7 @@ const ServicesPage: React.FC = () => {
                 </div>
                 
                 {serviceItemsImageSection && (
-                  <div className="lg:col-span-1 sticky top-24">
+                  <div className="lg:col-span-1 sticky top-[var(--navbar-height,112px)]">
                     <div className="bg-white rounded-lg shadow-lg overflow-hidden border">
                       {serviceItemsImageSection.imageUrl && (
                         <img src={serviceItemsImageSection.imageUrl} alt={serviceItemsImageSection.title} className="w-full h-60 object-cover" onError={(e) => console.error(`Failed to load serviceItemsImageSection image:`, e)} />
