@@ -4,6 +4,7 @@ import { HashRouter } from "react-router-dom";
 
 import App from "./App";
 import ProviderGate from "./components/ProviderGate";
+import { registerServiceWorker } from "./services/pwaService";
 import "./index.css";
 
 const rootElement = document.getElementById("root");
@@ -21,3 +22,5 @@ ReactDOM.createRoot(rootElement).render(
     </HashRouter>
   </React.StrictMode>
 );
+
+registerServiceWorker();

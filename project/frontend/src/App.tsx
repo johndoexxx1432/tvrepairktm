@@ -13,6 +13,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import InstallAppBanner from "./components/InstallAppBanner";
 import PWAInstallPrompt from "./components/PWAInstallPrompt";
 import LoadingSpinner from "./components/LoadingSpinner";
+import OfflineBanner from "./components/OfflineBanner";
 
 import HomePage from "./pages/HomePage";
 import RepairPage from "./pages/RepairPage";
@@ -123,6 +124,7 @@ const App: React.FC = () => {
       <BackToTopButton />
       <InstallAppBanner />
       <PWAInstallPrompt />
+      <OfflineBanner />
       <Footer />
     </>
   );
