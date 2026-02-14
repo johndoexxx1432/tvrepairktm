@@ -15,6 +15,8 @@ import emailsRouter from './emails.js';
 import contactRouter from "./contact.js";
 import healthRouter from "../routes/health.js";
 import notificationsRouter from "./notifications.js";
+import socialFeedRouter from "./socialFeed.js";
+import socialMediaRouter from "./socialMedia.js";
 
 
 // Import middlewares
@@ -37,6 +39,8 @@ router.use('/content', contentRouter);
 router.use('/blog', blogRouter);
 router.use('/products', productsRouter);
 router.use('/reviews', reviewsRouter);
+router.use('/social-feed', socialFeedRouter);
+router.use('/social-media', socialMediaRouter);
 
 /* -------------------------------
    USER NOTIFICATIONS

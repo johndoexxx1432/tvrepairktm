@@ -15,6 +15,7 @@ import { PrismaClient } from "@prisma/client";
 import errorMiddleware from "./error-middleware.js";
 import { sendEmail } from "./services/emailService.js";
 import contactRouter from "./api/contact.js";
+import { startSocialFeedRefreshJob } from "./services/socialFeedService.js";
 
 dotenv.config();
 
@@ -164,6 +165,8 @@ app.get("/api/health", (req, res) => {
 // -------------------------------------
 // 🚀 START SERVER
 // -------------------------------------
+startSocialFeedRefreshJob();
+
 app.listen(PORT, () => {
   console.log(`Backend running on port ${PORT}`);
   console.log("Allowed CORS origins:", allowedOrigins);

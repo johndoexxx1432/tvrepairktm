@@ -109,10 +109,10 @@ const App: React.FC = () => {
         </div>
       ) : (
         <div className="bg-gray-50 overflow-x-hidden" style={{ paddingTop: "calc(var(--navbar-height, 112px) + 12px)" }}>
-          <div className="w-full max-w-screen-2xl mx-auto grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_240px] xl:grid-cols-[280px_minmax(0,1fr)_280px] gap-8 px-4 sm:px-6 lg:px-8 pb-12 items-start">
+          <div className="w-full max-w-screen-2xl mx-auto grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_240px] xl:grid-cols-[280px_minmax(0,1fr)_280px] gap-8 px-4 sm:px-6 lg:px-8 pb-12 items-start lg:h-[calc(100vh-112px)] lg:overflow-hidden">
             <FooterSidebar />
 
-            <main className="min-h-screen order-1 lg:order-2 w-full">{routedContent}</main>
+            <main className="min-h-screen order-1 lg:order-2 w-full lg:h-full lg:overflow-y-auto">{routedContent}</main>
 
             <Sidebar />
           </div>
