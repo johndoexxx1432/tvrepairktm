@@ -148,13 +148,13 @@ const HomePage: React.FC = () => {
   };
 
   return (
-    <div className="bg-gray-100 text-gray-800 space-y-10 sm:space-y-12 w-full mx-auto overflow-x-hidden">
-      <section className="relative left-1/2 right-1/2 w-screen -ml-[50vw] -mr-[50vw] bg-white">
-        <StorySlider fullBleed />
-        <div className="h-px bg-gray-200 w-full" />
+    <div className="bg-gray-100 text-gray-800 w-full mx-auto overflow-x-hidden">
+      <section className="relative left-1/2 right-1/2 w-screen -ml-[50vw] -mr-[50vw] bg-white overflow-x-hidden mb-2">
+        <div className="max-h-[70vh] md:max-h-[75vh] overflow-y-auto overflow-x-hidden scrollbar-hide">
+          <StorySlider fullBleed />
+          <div className="h-px bg-gray-200 w-full" />
 
-        <div className="bg-gray-100 px-3 py-3 sm:px-4">
-          <div className="max-h-[70vh] sm:max-h-[68vh] lg:max-h-[60vh] overflow-y-auto scrollbar-hide space-y-3">
+        <div className="bg-gray-100 px-3 py-3 sm:px-4 space-y-3">
             {feedItems.length > 0 ? (
               feedItems.map((item) => (
                 <article key={`${item.type}-${item.id}`} className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
@@ -184,13 +184,19 @@ const HomePage: React.FC = () => {
         </div>
       </section>
 
+      <div className="h-px bg-gray-200" />
+
+      <div className="space-y-10 sm:space-y-12 mt-2">
       {/* About Us Summary Section (Dedication Section) */}
-      <section className="py-10 bg-gray-50 px-4 rounded-2xl shadow-sm border border-gray-100">
+      <section className="py-10 sm:py-12 bg-gray-50 px-4 sm:px-6 rounded-2xl shadow-sm border border-gray-100">
         <div className="container mx-auto text-center max-w-3xl">
-          <h2 className="text-2xl sm:text-3xl font-bold mb-4">
+          <h2
+            className="mx-auto max-w-[22ch] text-[clamp(1.5rem,4.5vw,2.375rem)] font-bold leading-[1.15] tracking-tight text-gray-900 mb-4 sm:mb-5"
+            style={{ textWrap: "balance" }}
+          >
             Your Trusted Local TV Repair Experts
           </h2>
-          <p className="text-sm sm:text-base text-gray-600 mb-6">
+          <p className="mx-auto max-w-[68ch] text-sm sm:text-base leading-relaxed text-gray-600 mb-6">
             With over 10+ years of dedicated experience, TV Repair Kathmandu is your go-to source for professional repairs on all major TV types, including LED, OLED, and Plasma. We pride ourselves on honest, reliable service for the Kathmandu community.
           </p>
           <Link to="/about" className="text-blue-600 font-semibold hover:underline text-sm sm:text-base">
@@ -352,6 +358,7 @@ const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
+      </div>
     </div>
   );
 };
