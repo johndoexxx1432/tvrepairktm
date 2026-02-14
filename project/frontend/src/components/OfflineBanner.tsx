@@ -21,7 +21,11 @@ const OfflineBanner: React.FC = () => {
   }
 
   return (
-    <div className="fixed bottom-4 left-1/2 z-[9999] -translate-x-1/2 rounded-full bg-amber-500 px-4 py-2 text-sm font-semibold text-white shadow-lg">
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed bottom-4 left-1/2 z-[9999] -translate-x-1/2 rounded-full bg-amber-500 px-4 py-2 text-sm font-semibold text-white shadow-lg"
+    >
       Offline mode: showing saved content
     </div>
   );
