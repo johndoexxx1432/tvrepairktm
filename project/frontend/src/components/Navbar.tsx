@@ -171,14 +171,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
     const mobileIconActive = "text-blue-600 bg-gray-100";
     const sidebarLinkClasses = "block px-3 py-2 rounded-md text-base font-medium text-gray-800 hover:bg-gray-100 w-full flex items-center";
     const dropdownLinkClasses = "block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-600";
+    const actionIconButtonClasses = "h-9 w-9 min-w-[36px] flex items-center justify-center rounded-full text-black hover:bg-gray-100 hover:text-blue-600 shadow-md shadow-gray-300";
    
     return (
         <header ref={headerRef} className="fixed top-0 left-0 right-0 bg-white shadow-md z-50">
             <style>
                 {`
                     .brand-name {
-                        font-size: clamp(0.875rem, 4vw, 1.25rem);
+                        font-size: clamp(0.75rem, 2.7vw, 1.2rem);
                         white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
                     }
                     .bottom-icon {
                         width: clamp(12px, 5vw, 20px);
@@ -226,11 +229,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
             </div>
             {/* Middle Line: Brand, NavLinks (Desktop), Actions */}
             <div className="bg-white">
-                <div className="container mx-auto px-4 flex items-center justify-between h-14">
-                    <Link to="/" className="font-bold text-blue-600 brand-name" onClick={handleLinkClick} aria-label="Home">
+                <div className="container mx-auto px-3 sm:px-4 flex items-center justify-between gap-2 h-14">
+                    <Link to="/" className="font-bold text-blue-600 brand-name flex-1 min-w-0 max-w-[calc(100%-210px)] sm:max-w-none sm:flex-none" onClick={handleLinkClick} aria-label="Home">
                         TV Repair Kathmandu
                     </Link>
-                    <div className="hidden sm:flex items-center space-x-1 flex-wrap">
+                    <div className="hidden sm:flex items-center space-x-1 flex-wrap justify-center flex-1 min-w-0">
                         {navLinks.map(link => (
                             <NavLink
                                 key={link.to}
@@ -244,10 +247,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
                             </NavLink>
                         ))}
                     </div>
-                    <div className="flex items-center space-x-1.5">
+                    <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
                         <Link
                             to="/repair"
-                            className="p-2 rounded-full text-black hover:bg-gray-100 hover:text-blue-600 shadow-md shadow-gray-300 min-w-[40px] flex justify-center"
+                            className={actionIconButtonClasses}
                             title="Repair Request"
                             aria-label="Request a repair"
                             onClick={handleLinkClick}
@@ -256,14 +259,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
                         </Link>
                         <button
                             onClick={onSearchClick}
-                            className="p-2 rounded-full text-black hover:bg-gray-100 hover:text-blue-600 shadow-md shadow-gray-300 min-w-[40px] flex justify-center"
+                            className={actionIconButtonClasses}
                             title="Easy Search"
                             aria-label="Search"
                         >
                             <MagnifyingGlassIcon className="h-4 w-4" />
                         </button>
                         {currentUser && (
-                            <NotificationBell className="text-black shadow-md shadow-gray-300 h-4 w-4 p-2 rounded-full min-w-[40px] flex justify-center" />
+                            <NotificationBell className={actionIconButtonClasses} iconClassName="h-4 w-4 text-black" />
                         )}
                         {isInstallable && (
                             <button
@@ -282,7 +285,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
                             <div className="relative" ref={profileDropdownRef}>
                                 <button
                                     type="button"
-                                    className="flex items-center text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-blue-600 focus:ring-white shadow-md shadow-gray-300 min-w-[40px]"
+                                    className="h-9 w-9 min-w-[36px] flex items-center justify-center text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-blue-600 focus:ring-white shadow-md shadow-gray-300"
                                     onClick={toggleProfileDropdown}
                                     aria-expanded={isProfileDropdownOpen}
                                     aria-haspopup="true"
@@ -319,7 +322,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
                         )}
                         <button
                             onClick={toggleMenu}
-                            className="sm:hidden p-2 rounded-full text-black hover:bg-gray-100 hover:text-blue-600 shadow-md shadow-gray-300 min-w-[40px] flex justify-center"
+                            className={`${actionIconButtonClasses} sm:hidden`}
                             aria-controls="mobile-menu"
                             aria-expanded={isMenuOpen}
                             aria-label="Open menu"
