@@ -1,63 +1,462 @@
-// sw.js - basic PWA caching for TV Repair Kathmandu
+/*
+  TV Repair Kathmandu Service Worker
+  ---------------------------------
+  Offline/caching infrastructure only (no business-logic changes).
 
-const CACHE_NAME = "tv-repair-kathmandu-v1";
-const OFFLINE_URLS = [
+  Implemented strategies:
+  - Navigation requests: NetworkFirst + cached /index.html fallback
+  - API GET (/api/**): Stale-While-Revalidate (cache only successful JSON 200)
+  - API mutations (POST/PUT/PATCH/DELETE /api/**): queue offline in IndexedDB + Background Sync replay
+  - Images: CacheFirst + bounded cache (max entries + max age)
+  - Static assets: CacheFirst with app shell precache
+*/
+
+const SW_VERSION = "v3";
+const APP_SHELL_CACHE = `app-shell-${SW_VERSION}`;
+const API_CACHE = "api-cache-v1";
+const IMAGE_CACHE = "image-cache-v1";
+const META_CACHE = `runtime-meta-${SW_VERSION}`;
+
+const OFFLINE_DB_NAME = "offline-mutation-queue";
+const OFFLINE_DB_VERSION = 1;
+const OFFLINE_STORE = "offline-requests";
+const SYNC_TAG = "offline-api-mutation-sync";
+
+const APP_SHELL_URLS = [
   "/",
-  "/index.html"
+  "/index.html",
+  "/manifest.json",
+  "/icons/icon-192x192.png",
+  "/icons/icon-512x512.png",
 ];
 
-// Install: cache core assets
+const API_MAX_ENTRIES = 100;
+const API_MAX_AGE_SECONDS = 60 * 60 * 24; // 1 day
+const IMAGE_MAX_ENTRIES = 200;
+const IMAGE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(OFFLINE_URLS);
-    })
-  );
-  self.skipWaiting();
+  event.waitUntil(precacheAppShell());
 });
 
-// Activate: clean old caches
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    await cleanupOldCaches();
+    await self.clients.claim();
+    // Best-effort replay for browsers without Background Sync support.
+    await replayQueuedMutations();
+  })());
 });
 
-// Fetch: cache-first for same-origin GET requests
 self.addEventListener("fetch", (event) => {
-  const { request } = event;
+  const request = event.request;
+  const url = new URL(request.url);
 
-  // Only handle same-origin GET
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) {
+  if (request.mode === "navigate") {
+    event.respondWith(handleNavigationRequest(request));
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
+  if (isApiRequest(url) && request.method === "GET") {
+    event.respondWith(handleApiGetRequest(event, request));
+    return;
+  }
 
-      return fetch(request)
-        .then((response) => {
-          // Clone and store in cache in background
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(request, responseClone);
-          });
-          return response;
-        })
-        .catch(() => {
-          // Offline fallback
-          if (request.mode === "navigate") {
-            return caches.match("/index.html");
-          }
-        });
-    })
-  );
+  if (isApiRequest(url) && isMutationMethod(request.method)) {
+    event.respondWith(handleApiMutationRequest(event, request));
+    return;
+  }
+
+  if (isImageRequest(url, request)) {
+    event.respondWith(handleImageRequest(request));
+    return;
+  }
+
+  if (isStaticAssetRequest(url, request)) {
+    event.respondWith(handleStaticAssetRequest(request));
+  }
 });
+
+self.addEventListener("sync", (event) => {
+  if (event.tag === SYNC_TAG) {
+    event.waitUntil(replayQueuedMutations());
+  }
+});
+
+async function precacheAppShell() {
+  const cache = await caches.open(APP_SHELL_CACHE);
+  await cache.addAll(APP_SHELL_URLS);
+
+  try {
+    // Parse current HTML to also precache built JS/CSS chunks.
+    const response = await fetch("/index.html", { cache: "no-store" });
+    const html = await response.text();
+    const assetUrls = extractAssetUrlsFromHtml(html);
+    if (assetUrls.length > 0) {
+      await cache.addAll(assetUrls);
+    }
+  } catch (error) {
+    console.warn("[SW] Could not precache dynamic assets:", error);
+  }
+}
+
+function extractAssetUrlsFromHtml(html) {
+  const assetSet = new Set();
+  const assetPattern = /(?:src|href)=["']([^"']+)["']/g;
+
+  let match = assetPattern.exec(html);
+  while (match) {
+    const assetPath = match[1];
+    if (assetPath.startsWith("/") && !assetPath.startsWith("//")) {
+      assetSet.add(assetPath);
+    }
+    match = assetPattern.exec(html);
+  }
+
+  return Array.from(assetSet);
+}
+
+async function cleanupOldCaches() {
+  const expectedCaches = new Set([APP_SHELL_CACHE, API_CACHE, IMAGE_CACHE, META_CACHE]);
+  const keys = await caches.keys();
+
+  await Promise.all(
+    keys.map((key) => (expectedCaches.has(key) ? Promise.resolve() : caches.delete(key)))
+  );
+}
+
+// 1) SPA route strategy: NetworkFirst with /index.html fallback.
+async function handleNavigationRequest(request) {
+  try {
+    const networkResponse = await fetch(request);
+
+    if (networkResponse.ok) {
+      const cache = await caches.open(APP_SHELL_CACHE);
+      await cache.put("/index.html", networkResponse.clone());
+    }
+
+    return networkResponse;
+  } catch {
+    const cache = await caches.open(APP_SHELL_CACHE);
+    const cachedIndex = await cache.match("/index.html");
+
+    if (cachedIndex) {
+      return cachedIndex;
+    }
+
+    return new Response("Offline and no cached app shell available.", {
+      status: 503,
+      headers: { "Content-Type": "text/plain" },
+    });
+  }
+}
+
+// Static assets strategy: CacheFirst.
+async function handleStaticAssetRequest(request) {
+  const cached = await caches.match(request);
+  if (cached) {
+    return cached;
+  }
+
+  const response = await fetch(request);
+  if (response.ok) {
+    const cache = await caches.open(APP_SHELL_CACHE);
+    await cache.put(request, response.clone());
+  }
+  return response;
+}
+
+// 2) API GET strategy: Stale-While-Revalidate.
+async function handleApiGetRequest(event, request) {
+  const cache = await caches.open(API_CACHE);
+  const cached = await cache.match(request);
+
+  const revalidate = fetch(request)
+    .then(async (networkResponse) => {
+      if (shouldCacheApiResponse(networkResponse)) {
+        await cache.put(request, networkResponse.clone());
+        await writeMetadata(API_CACHE, request, Date.now());
+        await trimCache(API_CACHE, API_MAX_ENTRIES, API_MAX_AGE_SECONDS);
+      }
+      return networkResponse;
+    })
+    .catch(() => undefined);
+
+  if (cached) {
+    event.waitUntil(revalidate);
+    return cached;
+  }
+
+  const networkResponse = await revalidate;
+  if (networkResponse) {
+    return networkResponse;
+  }
+
+  return new Response(JSON.stringify({ message: "Offline and no cached data available." }), {
+    status: 503,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+// 5) API mutation strategy: online pass-through, offline queue + sync.
+async function handleApiMutationRequest(event, request) {
+  try {
+    return await fetch(request.clone());
+  } catch {
+    await queueOfflineRequest(request);
+    event.waitUntil(registerBackgroundSync());
+
+    return new Response(JSON.stringify({ success: true, offlineQueued: true }), {
+      status: 202,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+}
+
+// 3) Image strategy: CacheFirst with bounded cache.
+async function handleImageRequest(request) {
+  const cache = await caches.open(IMAGE_CACHE);
+  const cached = await cache.match(request);
+
+  if (cached) {
+    return cached;
+  }
+
+  try {
+    const response = await fetch(request);
+    if (response.ok || response.type === "opaque") {
+      await cache.put(request, response.clone());
+      await writeMetadata(IMAGE_CACHE, request, Date.now());
+      await trimCache(IMAGE_CACHE, IMAGE_MAX_ENTRIES, IMAGE_MAX_AGE_SECONDS);
+    }
+    return response;
+  } catch {
+    return new Response("Image unavailable offline.", {
+      status: 503,
+      headers: { "Content-Type": "text/plain" },
+    });
+  }
+}
+
+function isApiRequest(url) {
+  return url.pathname.startsWith("/api/");
+}
+
+function isMutationMethod(method) {
+  return method === "POST" || method === "PUT" || method === "PATCH" || method === "DELETE";
+}
+
+function isStaticAssetRequest(url, request) {
+  return (
+    url.origin === self.location.origin &&
+    ["script", "style", "font", "worker"].includes(request.destination)
+  );
+}
+
+function isImageRequest(url, request) {
+  if (request.destination === "image") {
+    return true;
+  }
+
+  const isLocalImagePath =
+    url.origin === self.location.origin &&
+    (url.pathname.startsWith("/uploads") || url.pathname.startsWith("/images"));
+
+  const isCloudinary = url.hostname === "res.cloudinary.com";
+
+  return isLocalImagePath || isCloudinary;
+}
+
+function shouldCacheApiResponse(response) {
+  if (!response || response.status !== 200 || response.type === "opaque") {
+    return false;
+  }
+
+  const contentType = response.headers.get("content-type") || "";
+  return contentType.includes("application/json");
+}
+
+async function trimCache(cacheName, maxEntries, maxAgeSeconds) {
+  const cache = await caches.open(cacheName);
+  const requests = await cache.keys();
+
+  const entries = await Promise.all(
+    requests.map(async (request) => ({
+      request,
+      timestamp: (await readMetadata(cacheName, request)) || 0,
+    }))
+  );
+
+  const now = Date.now();
+  const maxAgeMs = maxAgeSeconds * 1000;
+
+  const expiredEntries = entries.filter((entry) => entry.timestamp && now - entry.timestamp > maxAgeMs);
+  for (const entry of expiredEntries) {
+    await cache.delete(entry.request);
+    await deleteMetadata(cacheName, entry.request);
+  }
+
+  const remainingEntries = entries
+    .filter((entry) => !expiredEntries.some((expired) => expired.request.url === entry.request.url))
+    .sort((a, b) => a.timestamp - b.timestamp);
+
+  const excessCount = remainingEntries.length - maxEntries;
+  if (excessCount > 0) {
+    for (const entry of remainingEntries.slice(0, excessCount)) {
+      await cache.delete(entry.request);
+      await deleteMetadata(cacheName, entry.request);
+    }
+  }
+}
+
+function metaKey(cacheName, request) {
+  return `https://sw-meta.local/${cacheName}/${encodeURIComponent(request.url)}`;
+}
+
+async function writeMetadata(cacheName, request, timestamp) {
+  const metadataCache = await caches.open(META_CACHE);
+  const payload = JSON.stringify({ timestamp });
+  await metadataCache.put(
+    metaKey(cacheName, request),
+    new Response(payload, { headers: { "Content-Type": "application/json" } })
+  );
+}
+
+async function readMetadata(cacheName, request) {
+  const metadataCache = await caches.open(META_CACHE);
+  const response = await metadataCache.match(metaKey(cacheName, request));
+  if (!response) {
+    return undefined;
+  }
+
+  try {
+    const json = await response.json();
+    return typeof json.timestamp === "number" ? json.timestamp : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function deleteMetadata(cacheName, request) {
+  const metadataCache = await caches.open(META_CACHE);
+  await metadataCache.delete(metaKey(cacheName, request));
+}
+
+/* IndexedDB queue implementation for offline API mutations */
+function openOfflineDb() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(OFFLINE_DB_NAME, OFFLINE_DB_VERSION);
+
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(OFFLINE_STORE)) {
+        db.createObjectStore(OFFLINE_STORE, { keyPath: "id", autoIncrement: true });
+      }
+    };
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function idbRequestToPromise(request) {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function queueOfflineRequest(request) {
+  const db = await openOfflineDb();
+  const tx = db.transaction(OFFLINE_STORE, "readwrite");
+  const store = tx.objectStore(OFFLINE_STORE);
+
+  const headers = {};
+  for (const [key, value] of request.headers.entries()) {
+    headers[key] = value;
+  }
+
+  const body = await request.clone().text();
+
+  store.add({
+    url: request.url,
+    method: request.method,
+    headers,
+    body,
+    timestamp: Date.now(),
+  });
+
+  await new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+
+  db.close();
+}
+
+async function getQueuedRequests() {
+  const db = await openOfflineDb();
+  const tx = db.transaction(OFFLINE_STORE, "readonly");
+  const store = tx.objectStore(OFFLINE_STORE);
+  const queued = await idbRequestToPromise(store.getAll());
+
+  await new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+
+  db.close();
+  return Array.isArray(queued) ? queued : [];
+}
+
+async function deleteQueuedRequest(id) {
+  const db = await openOfflineDb();
+  const tx = db.transaction(OFFLINE_STORE, "readwrite");
+  tx.objectStore(OFFLINE_STORE).delete(id);
+
+  await new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+
+  db.close();
+}
+
+async function registerBackgroundSync() {
+  if (!("registration" in self) || !("sync" in self.registration)) {
+    return;
+  }
+
+  try {
+    await self.registration.sync.register(SYNC_TAG);
+  } catch (error) {
+    console.warn("[SW] Background Sync registration failed:", error);
+  }
+}
+
+async function replayQueuedMutations() {
+  const queued = await getQueuedRequests();
+  if (!queued.length) {
+    return;
+  }
+
+  for (const item of queued) {
+    try {
+      const response = await fetch(item.url, {
+        method: item.method,
+        headers: item.headers,
+        body: item.body,
+      });
+
+      if (response.ok) {
+        await deleteQueuedRequest(item.id);
+      }
+    } catch {
+      // Keep request in queue for retry on next sync.
+      return;
+    }
+  }
+}

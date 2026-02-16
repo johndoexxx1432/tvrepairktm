@@ -63,6 +63,16 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
   if (token) config.headers["Authorization"] = `Bearer ${token}`;
+  
+const method = (config.method || "get").toLowerCase();
+  const isMutationMethod = ["post", "put", "patch", "delete"].includes(method);
+
+  if (isMutationMethod && typeof navigator !== "undefined" && !navigator.onLine) {
+    return Promise.reject(
+      new Error("You're offline. Please try again online.")
+    );
+  }
+
   return config;
 });
 // Normalize API errors so UIs and toasts show meaningful information

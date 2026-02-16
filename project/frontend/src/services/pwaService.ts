@@ -1,23 +1,36 @@
-// src/services/pwaService.ts
-
 export function registerServiceWorker() {
-  if ("serviceWorker" in navigator) {
-    // Only in production & over HTTPS
-    if (import.meta.env.PROD) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker
-          .register("/sw.js")
-          .then((registration) => {
-            console.log("✅ Service worker registered:", registration.scope);
-          })
-          .catch((error) => {
-            console.error("❌ Service worker registration failed:", error);
-          });
-      });
-    } else {
-      console.log("ℹ️ Service worker not registered in development.");
-    }
-  } else {
+  if (!("serviceWorker" in navigator)) {
     console.log("ℹ️ Service workers are not supported in this browser.");
+  return;
   }
+
+  if (!import.meta.env.PROD) {
+    console.log("ℹ️ Service worker not registered in development.");
+    return;
+  }
+
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register("/sw.js");
+      console.log("✅ Service worker registered:", registration.scope);
+
+      registration.addEventListener("updatefound", () => {
+        const installingWorker = registration.installing;
+        if (!installingWorker) {
+          return;
+        }
+
+        installingWorker.addEventListener("statechange", () => {
+          if (
+            installingWorker.state === "installed" &&
+            navigator.serviceWorker.controller
+          ) {
+            console.log("ℹ️ New app version is available. Refresh to update.");
+          }
+        });
+      });
+    } catch (error) {
+      console.error("❌ Service worker registration failed:", error);
+    }
+  });
 }
