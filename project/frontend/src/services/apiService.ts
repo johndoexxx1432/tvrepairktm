@@ -160,7 +160,7 @@ export const login = async (credentials) =>
 export const register = async (data) =>
   (await api.post(`/auth/register`, data)).data;
 
-export const socialLogin = async (provider, token) =>
+export const socialLogin = async (provider: string, token: string) =>
   (await api.post(`/auth/social/${provider}`, { token })).data;
 
 export const updateMyProfile = async (data) =>

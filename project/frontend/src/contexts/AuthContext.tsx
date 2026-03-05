@@ -11,6 +11,12 @@ import { GUEST_USER_ID, SOCIAL_LOGIN_ENABLED } from "../constants";
 import { jwtDecode } from "jwt-decode";
 //import axios from "axios";
 
+declare global {
+  interface Window {
+    google?: any;
+  }
+}
+
 interface DecodedToken {
   id: string;
   username: string;
@@ -160,14 +166,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   );
 
   const handleSocialLogin = async (
-    provider: "google" | "facebook" | "x" | "github"
+    provider: "google" | "facebook" | "x" | "github",
+    providerToken: string
   ): Promise<boolean> => {
     if (!SOCIAL_LOGIN_ENABLED) {
       addToast("Social logins are temporarily unavailable.", "info");
       return false;
     }
     try {
-      const data = await api.socialLogin(provider);
+      const data = await api.socialLogin(provider, providerToken);
       localStorage.setItem("token", data.token);
       setToken(data.token);
       setCurrentUser(data.user);
@@ -188,10 +195,86 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const loginWithGoogle = () => handleSocialLogin("google");
-  const loginWithFacebook = () => handleSocialLogin("facebook");
-  const loginWithX = () => handleSocialLogin("x");
-  const loginWithGitHub = () => handleSocialLogin("github");
+  const loadGoogleIdentityScript = () =>
+    new Promise<void>((resolve, reject) => {
+      if (typeof window === "undefined") {
+        reject(new Error("Google login is only available in the browser."));
+        return;
+      }
+
+      if (window.google?.accounts?.id) {
+        resolve();
+        return;
+      }
+
+      const existing = document.querySelector<HTMLScriptElement>(
+        'script[src="https://accounts.google.com/gsi/client"]'
+      );
+
+      if (existing) {
+        existing.addEventListener("load", () => resolve(), { once: true });
+        existing.addEventListener("error", () => reject(new Error("Failed to load Google SDK.")), { once: true });
+        return;
+      }
+
+      const script = document.createElement("script");
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      script.defer = true;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error("Failed to load Google SDK."));
+      document.head.appendChild(script);
+    });
+
+  const loginWithGoogle = async (): Promise<boolean> => {
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+
+    if (!clientId) {
+      addToast("Google sign-in is not configured for this app.", "error");
+      return false;
+    }
+
+    try {
+      await loadGoogleIdentityScript();
+
+      const idToken = await new Promise<string>((resolve, reject) => {
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: (response: { credential?: string }) => {
+            if (!response?.credential) {
+              reject(new Error("Google did not return an identity token."));
+              return;
+            }
+            resolve(response.credential);
+          },
+        });
+
+        window.google.accounts.id.prompt((notification: any) => {
+          if (notification?.isNotDisplayed?.() || notification?.isSkippedMoment?.()) {
+            reject(new Error("Google sign-in popup was closed or blocked."));
+          }
+        });
+      });
+
+      return handleSocialLogin("google", idToken);
+    } catch (error: any) {
+      const message = error?.message || "Google sign-in failed.";
+      addToast(message, "error");
+      return false;
+    }
+  };
+  const loginWithFacebook = async () => {
+    addToast("Facebook login is not configured yet.", "info");
+    return false;
+  };
+  const loginWithX = async () => {
+    addToast("X/Twitter login is not configured yet.", "info");
+    return false;
+  };
+  const loginWithGitHub = async () => {
+    addToast("GitHub login is not configured yet.", "info");
+    return false;
+  };
 
   const updateUserProfile = useCallback(
     async (

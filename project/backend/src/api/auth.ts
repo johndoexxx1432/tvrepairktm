@@ -21,6 +21,34 @@ const FRONTEND_URL =
     : "http://localhost:5173");
 const ADMIN_EMAIL = "tvrepairkathmandu@gmail.com";
 
+
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+
+const sanitizeUsername = (raw: string) =>
+  raw
+    .toLowerCase()
+    .replace(/[^a-z0-9_]/g, "_")
+    .replace(/_+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 20) || "user";
+
+const buildUniqueUsername = async (email: string, name?: string) => {
+  const emailPrefix = email.split("@")[0] || "user";
+  const namePrefix = name?.trim() || "";
+  const base = sanitizeUsername(namePrefix || emailPrefix);
+
+  for (let index = 0; index < 100; index += 1) {
+    const suffix = index === 0 ? "" : `_${Math.floor(Math.random() * 10000)}`;
+    const candidate = `${base}${suffix}`.slice(0, 30);
+
+    const existing = await prisma.user.findUnique({ where: { username: candidate } });
+    if (!existing) return candidate;
+  }
+
+  return `${base}_${Date.now().toString().slice(-6)}`.slice(0, 30);
+};
+
+
 // Log router initialization
 logToFile("Auth router initialized");
 
@@ -119,6 +147,95 @@ router.post("/login", requireJsonBody, async (req: Request, res: Response) => {
     res.json({ token, user: safeUser });
   } catch (error: any) {
     res.status(500).json({ message: "Server error", error: error.message });
+  }
+});
+
+
+router.post("/social/google", requireJsonBody, async (req: Request, res: Response) => {
+  const idToken = req.body?.token;
+
+  if (!idToken || typeof idToken !== "string") {
+    return res.status(400).json({ message: "Google identity token is required." });
+  }
+
+  if (!GOOGLE_CLIENT_ID) {
+    return res.status(500).json({
+      message: "Google sign-in is not configured on the server.",
+    });
+  }
+
+  try {
+    const verifyResponse = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`
+    );
+
+    if (!verifyResponse.ok) {
+      return res.status(401).json({ message: "Invalid Google identity token." });
+    }
+
+    const payload = (await verifyResponse.json()) as {
+      aud?: string;
+      email?: string;
+      email_verified?: string;
+      name?: string;
+      picture?: string;
+    };
+
+    if (payload.aud !== GOOGLE_CLIENT_ID) {
+      return res.status(401).json({ message: "Google token audience mismatch." });
+    }
+
+    if (!payload?.email) {
+      return res.status(400).json({ message: "Google account email is unavailable." });
+    }
+
+    if (payload.email_verified !== "true") {
+      return res.status(400).json({ message: "Google account email is not verified." });
+    }
+
+    let user = await prisma.user.findUnique({ where: { email: payload.email } });
+
+    if (!user) {
+      const username = await buildUniqueUsername(payload.email, payload.name);
+      const isAdmin = payload.email === ADMIN_EMAIL;
+
+      user = await prisma.user.create({
+        data: {
+          email: payload.email,
+          username,
+          name: payload.name || username,
+          profilePictureUrl: payload.picture,
+          socialProvider: "google",
+          isVerified: true,
+          role: isAdmin ? "ADMIN" : "USER",
+        },
+      });
+    } else {
+      user = await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          name: payload.name || user.name,
+          profilePictureUrl: payload.picture || user.profilePictureUrl,
+          socialProvider: "google",
+          isVerified: true,
+        },
+      });
+    }
+
+    const { password: _, ...safeUser } = user;
+
+    const token = jwt.sign(
+      { id: user.id, username: user.username, email: user.email, role: user.role },
+      JWT_SECRET,
+      { expiresIn: "1d" }
+    );
+
+    return res.json({ token, user: safeUser });
+  } catch (error: any) {
+    return res.status(401).json({
+      message: "Unable to authenticate with Google.",
+      error: error?.message,
+    });
   }
 });
 
