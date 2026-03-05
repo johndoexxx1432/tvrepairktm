@@ -392,6 +392,13 @@ export interface ContactInfo {
   hours: string;
   whatsapp?: string;
   messenger?: string;
+  facebookUrl?: string;
+  instagramUrl?: string;
+  xUrl?: string;
+  tiktokUrl?: string;
+  threadsUrl?: string;
+  youtubeUrl?: string;
+  linkedinUrl?: string;
   phoneIcon?: string;
   emailIcon?: string;
   whatsappIcon?: string;
@@ -414,7 +421,7 @@ export interface ContactPageDetailsSection {
 
 export interface ContactPageContent {
   header: { title: string; subtitle: string };
-  contactInfo: { address: string; phones: string[]; email: string; hours: string };
+  contactInfo: ContactInfo;
   locationInfo: { mapPlaceholderText: string; accessibilityInfo: string };
   formSection: { title: string };
   detailsSection: { title: string };

@@ -48,6 +48,79 @@ const TopBarIcon: React.FC<{ type: "phone" | "email" | "whatsapp" | "messenger" 
     }
     
 };
+
+const SocialAppIcon: React.FC<{ platform: "facebook" | "instagram" | "x" | "tiktok" | "threads" | "youtube" | "linkedin" }> = ({ platform }) => {
+    const baseClasses = "h-5 w-5 rounded-full shadow-sm";
+
+    switch (platform) {
+        case "facebook":
+            return (
+                <svg viewBox="0 0 24 24" className={baseClasses} aria-hidden="true">
+                    <circle cx="12" cy="12" r="12" fill="#1877F2" />
+                    <path fill="#fff" d="M13.35 20v-7.12h2.39l.36-2.78h-2.75V8.33c0-.8.22-1.35 1.37-1.35h1.47V4.5c-.25-.03-1.13-.1-2.15-.1-2.13 0-3.58 1.3-3.58 3.7v2h-2.4v2.78h2.4V20h2.89z" />
+                </svg>
+            );
+        case "instagram":
+            return (
+                <svg viewBox="0 0 24 24" className={baseClasses} aria-hidden="true">
+                    <defs>
+                        <linearGradient id="igGradient" x1="0" y1="24" x2="24" y2="0">
+                            <stop offset="0%" stopColor="#f58529" />
+                            <stop offset="35%" stopColor="#dd2a7b" />
+                            <stop offset="70%" stopColor="#8134af" />
+                            <stop offset="100%" stopColor="#515bd4" />
+                        </linearGradient>
+                    </defs>
+                    <rect x="1" y="1" width="22" height="22" rx="6" fill="url(#igGradient)" />
+                    <rect x="6.3" y="6.3" width="11.4" height="11.4" rx="4" fill="none" stroke="#fff" strokeWidth="1.8" />
+                    <circle cx="12" cy="12" r="2.8" fill="none" stroke="#fff" strokeWidth="1.8" />
+                    <circle cx="17" cy="7" r="1.2" fill="#fff" />
+                </svg>
+            );
+        case "x":
+            return (
+                <svg viewBox="0 0 24 24" className={baseClasses} aria-hidden="true">
+                    <circle cx="12" cy="12" r="12" fill="#000" />
+                    <path fill="#fff" d="M7 6h3.3l2.6 3.8L16.1 6H18l-4.2 4.9L18.3 18H15l-2.9-4.2L8.4 18H6.5l4.5-5.2z" />
+                </svg>
+            );
+        case "tiktok":
+            return (
+                <svg viewBox="0 0 24 24" className={baseClasses} aria-hidden="true">
+                    <circle cx="12" cy="12" r="12" fill="#000" />
+                    <path fill="#25F4EE" d="M10 7.8v8.1a2.2 2.2 0 1 1-1.7-2.1v-2.3A4.4 4.4 0 1 0 12.2 16V10.6c.9.7 2 1.1 3.2 1.1V9.5A3.9 3.9 0 0 1 12 6h-2z" />
+                    <path fill="#FE2C55" d="M11 6.8v8.1a2.2 2.2 0 1 1-1.7-2.1v.9a1.3 1.3 0 1 0 1 .9V8.9c.9.7 2 1.1 3.2 1.1v-.9A3.9 3.9 0 0 1 11 6.8z" />
+                    <path fill="#fff" d="M11.6 6v8a2.2 2.2 0 1 1-1.7-2.1v-1.5a3.7 3.7 0 1 0 3.9 3.6v-4.3c.9.6 1.9.9 2.9.9V8.4A3.8 3.8 0 0 1 13.6 6h-2z" />
+                </svg>
+            );
+        case "threads":
+            return (
+                <svg viewBox="0 0 24 24" className={baseClasses} aria-hidden="true">
+                    <circle cx="12" cy="12" r="12" fill="#000" />
+                    <path fill="#fff" d="M12.8 8.2c1.6 0 2.8.7 3.3 2 .2.6.3 1.2.3 1.9.8.2 1.4.9 1.4 1.8 0 1.5-1.4 2.7-3.4 2.7-1.1 0-2-.3-2.7-.9-.3.5-.9.8-1.8.8-1.8 0-3.1-1.3-3.1-3.1 0-1.9 1.4-3.1 3.5-3.1.7 0 1.5.1 2.4.3-.1-.8-.7-1.3-1.8-1.3-1 0-1.8.3-2.5 1l-1-1.4c.9-.9 2.1-1.4 3.5-1.4zm1.5 6.6c.8 0 1.4-.3 1.4-.8 0-.4-.3-.7-.9-.8-.1.5-.2 1.1-.5 1.6zm-4.2 1c.5 0 .9-.2 1.1-.7-.5-.4-.7-.9-.8-1.4-.7-.3-1.3-.4-1.8-.4-1 0-1.5.5-1.5 1.2 0 .8.6 1.3 1.5 1.3z" />
+                </svg>
+            );
+        case "youtube":
+            return (
+                <svg viewBox="0 0 24 24" className={baseClasses} aria-hidden="true">
+                    <rect x="1" y="4" width="22" height="16" rx="5" fill="#FF0000" />
+                    <path fill="#fff" d="M10 9.2v5.6l5-2.8z" />
+                </svg>
+            );
+        case "linkedin":
+            return (
+                <svg viewBox="0 0 24 24" className={baseClasses} aria-hidden="true">
+                    <rect x="1" y="1" width="22" height="22" rx="4" fill="#0A66C2" />
+                    <rect x="5.1" y="9.3" width="2.6" height="8.6" fill="#fff" />
+                    <circle cx="6.4" cy="6.8" r="1.5" fill="#fff" />
+                    <path fill="#fff" d="M9.3 9.3h2.5v1.2h.1c.4-.7 1.2-1.4 2.5-1.4 2.6 0 3.1 1.7 3.1 4v4.8H15v-4.2c0-1 0-2.3-1.4-2.3s-1.6 1.1-1.6 2.2v4.3H9.3z" />
+                </svg>
+            );
+        default:
+            return null;
+    }
+};
+
 const Tooltip: React.FC<{ href: string; text: string; children: React.ReactNode; targetBlank?: boolean }> = ({ href, text, children, targetBlank = false }) => {
     return (
         <div className="relative group flex items-center">
@@ -87,6 +160,23 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
     const topBarEmail = contactContent?.contactInfo?.email;
     const topBarWhatsapp = contactContent?.contactInfo?.whatsapp;
     const topBarMessenger = contactContent?.contactInfo?.messenger;
+    const topBarFacebookUrl = contactContent?.contactInfo?.facebookUrl;
+    const topBarInstagramUrl = contactContent?.contactInfo?.instagramUrl;
+    const topBarXUrl = contactContent?.contactInfo?.xUrl;
+    const topBarTikTokUrl = contactContent?.contactInfo?.tiktokUrl;
+    const topBarThreadsUrl = contactContent?.contactInfo?.threadsUrl;
+    const topBarYoutubeUrl = contactContent?.contactInfo?.youtubeUrl;
+    const topBarLinkedInUrl = contactContent?.contactInfo?.linkedinUrl;
+
+    const socialLinks = [
+        { platform: "facebook" as const, href: topBarFacebookUrl, tooltip: "Follow us on Facebook" },
+        { platform: "instagram" as const, href: topBarInstagramUrl, tooltip: "Follow us on Instagram" },
+        { platform: "x" as const, href: topBarXUrl, tooltip: "Follow us on X" },
+        { platform: "tiktok" as const, href: topBarTikTokUrl, tooltip: "Follow us on TikTok" },
+        { platform: "threads" as const, href: topBarThreadsUrl, tooltip: "Follow us on Threads" },
+        { platform: "youtube" as const, href: topBarYoutubeUrl, tooltip: "Watch us on YouTube" },
+        { platform: "linkedin" as const, href: topBarLinkedInUrl, tooltip: "Connect on LinkedIn" },
+    ].filter((item) => Boolean(item.href));
 
     const handleLogout = () => {
         logout();
@@ -185,8 +275,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
             </style>
             {/* Top Line: Contact Info */}
             <div className="bg-white text-gray-800 text-xs py-1 border-b border-gray-200">
-                <div className="container mx-auto px-4 flex justify-between items-center">
-                    <div className="flex items-center space-x-2 sm:space-x-3">
+                <div className="container mx-auto px-4 flex justify-between items-center gap-2">
+                    <div className="flex items-center space-x-2 sm:space-x-3 flex-wrap">
                         {topBarPhone && (
                             <Tooltip href={`tel:${topBarPhone}`} text="Give us a call">
                                 <div className="flex items-center hover:text-blue-600">
@@ -216,6 +306,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
                                     <TopBarIcon type="messenger" />
                                 </div>
                             </Tooltip>
+                        )}
+                        {socialLinks.length > 0 && (
+                            <div className="flex items-center gap-1.5 sm:gap-2 ml-1 sm:ml-2">
+                                {socialLinks.map(({ platform, href, tooltip }) => (
+                                    <Tooltip key={platform} href={href as string} text={tooltip} targetBlank={true}>
+                                        <span className="inline-flex items-center justify-center transition-transform duration-200 hover:scale-110">
+                                            <SocialAppIcon platform={platform} />
+                                        </span>
+                                    </Tooltip>
+                                ))}
+                            </div>
                         )}
                     </div>
                     <span className="hidden sm:block">TV Repair Experts in Kathmandu</span>

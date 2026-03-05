@@ -15,6 +15,13 @@ const defaultTopBarContactInfo: ContactInfo = {
   hours: "",
   whatsapp: "",
   messenger: "",
+  facebookUrl: "",
+  instagramUrl: "",
+  xUrl: "",
+  tiktokUrl: "",
+  threadsUrl: "",
+  youtubeUrl: "",
+  linkedinUrl: "",
   phoneIcon: "default",
   emailIcon: "default",
   whatsappIcon: "default",
@@ -143,6 +150,40 @@ const AdminTopBarSettings: React.FC = () => {
                   <p className="mt-1 text-xs text-gray-500">
                     Just the username from your Facebook Page URL (m.me/username).
                   </p>
+                </div>
+
+               <div className="pt-2 border-t border-gray-200">
+                  <h4 className="text-md font-medium text-gray-800 mb-3">Social Media Links</h4>
+                  <div className="space-y-4">
+                    <div>
+                      <label htmlFor="facebookUrl" className={labelStyle}>Facebook URL</label>
+                      <input type="url" id="facebookUrl" name="facebookUrl" value={formState.facebookUrl || ""} onChange={handleChange} className={inputStyle} placeholder="https://facebook.com/your-page" />
+                    </div>
+                    <div>
+                      <label htmlFor="instagramUrl" className={labelStyle}>Instagram URL</label>
+                      <input type="url" id="instagramUrl" name="instagramUrl" value={formState.instagramUrl || ""} onChange={handleChange} className={inputStyle} placeholder="https://instagram.com/your-handle" />
+                    </div>
+                    <div>
+                      <label htmlFor="xUrl" className={labelStyle}>X (Twitter) URL</label>
+                      <input type="url" id="xUrl" name="xUrl" value={formState.xUrl || ""} onChange={handleChange} className={inputStyle} placeholder="https://x.com/your-handle" />
+                    </div>
+                    <div>
+                      <label htmlFor="tiktokUrl" className={labelStyle}>TikTok URL</label>
+                      <input type="url" id="tiktokUrl" name="tiktokUrl" value={formState.tiktokUrl || ""} onChange={handleChange} className={inputStyle} placeholder="https://tiktok.com/@your-handle" />
+                    </div>
+                    <div>
+                      <label htmlFor="threadsUrl" className={labelStyle}>Threads URL</label>
+                      <input type="url" id="threadsUrl" name="threadsUrl" value={formState.threadsUrl || ""} onChange={handleChange} className={inputStyle} placeholder="https://threads.net/@your-handle" />
+                    </div>
+                    <div>
+                      <label htmlFor="youtubeUrl" className={labelStyle}>YouTube URL</label>
+                      <input type="url" id="youtubeUrl" name="youtubeUrl" value={formState.youtubeUrl || ""} onChange={handleChange} className={inputStyle} placeholder="https://youtube.com/@your-channel" />
+                    </div>
+                    <div>
+                      <label htmlFor="linkedinUrl" className={labelStyle}>LinkedIn URL</label>
+                      <input type="url" id="linkedinUrl" name="linkedinUrl" value={formState.linkedinUrl || ""} onChange={handleChange} className={inputStyle} placeholder="https://linkedin.com/company/your-company" />
+                    </div>
+                  </div>
                 </div>
             </div>
         </div>
