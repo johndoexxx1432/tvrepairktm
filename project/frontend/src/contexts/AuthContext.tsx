@@ -79,27 +79,30 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   useEffect(() => {
     const tokenFromStorage = localStorage.getItem("token");
-    if (tokenFromStorage) {
+    const initializeAuth = async () => {
+      if (!tokenFromStorage) {
+        setIsLoading(false);
+        return;
+      }
+
       try {
         const decoded: DecodedToken = jwtDecode(tokenFromStorage);
         if (decoded.exp * 1000 < Date.now()) {
           logout();
-        } else {
-          api
-            .getMe()
-            .then((user) => {
-              setCurrentUser(user);
-            })
-            .catch(() => {
-              logout();
-            });
+          return;
         }
+
+        const user = await api.getMe();
+        setCurrentUser(user);
       } catch (error) {
-        console.error("Invalid token:", error);
+        console.error("Invalid token or failed user fetch:", error);
         logout();
+      } finally {
+        setIsLoading(false);
       }
-    }
-    setIsLoading(false);
+    };
+
+    initializeAuth();
   }, [logout]);
 
   const manuallySetCurrentUser = (user: User) => {
