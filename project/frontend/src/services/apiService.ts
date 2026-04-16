@@ -164,10 +164,10 @@ export const socialLogin = async (provider: string, token: string) =>
   (await api.post(`/auth/social/${provider}`, { token })).data;
 
 export const updateMyProfile = async (data) =>
-  (await api.put(`/auth/profile`, data)).data;
+  (await api.put(`/users/me`, data)).data;
 
-export const changeMyPassword = async (data) =>
-  (await api.put(`/auth/password`, data)).data;
+export const changeMyPassword = async (oldPassword, newPassword) =>
+  (await api.post(`/users/me/change-password`, { oldPassword, newPassword })).data;
 
 export const requestPasswordReset = async (email) =>
   (await api.post(`/auth/forgot-password`, { email })).data;
@@ -176,7 +176,7 @@ export const resetPassword = async (token, newPassword) =>
   (await api.post(`/auth/reset-password`, { token, newPassword })).data;
 
 export const updateMyPreferences = async (prefs) =>
-  (await api.put(`/auth/preferences`, prefs)).data;
+  (await api.put(`/users/me/preferences`, prefs)).data;
 
 
 // ===================================================
