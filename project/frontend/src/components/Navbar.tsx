@@ -147,6 +147,7 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
+    const profileRoute = "/profile";
     const { currentUser, logout, isAdmin } = useAuth();
     const { contactContent } = useContent();
     const { isInstallable, triggerInstallPrompt } = usePWA();
@@ -404,7 +405,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
                                             <p className="text-xs font-semibold text-blue-600 dark:text-blue-400 capitalize mt-1">{currentUser.role}</p>
                                         </div>
                                         <Link to="/records" className={dropdownLinkClasses} role="menuitem" onClick={handleLinkClick}>My Records</Link>
-                                        <Link to="/settings" className={dropdownLinkClasses} role="menuitem" onClick={handleLinkClick}>My Profile / Settings</Link>
+                                        <Link to={profileRoute} className={dropdownLinkClasses} role="menuitem" onClick={handleLinkClick}>My Profile / Settings</Link>
                                         {isAdmin && <Link to="/admin" className={dropdownLinkClasses} role="menuitem" onClick={handleLinkClick}>Admin Dashboard</Link>}
                                         <button onClick={handleLogout} className={`${dropdownLinkClasses} text-red-600 dark:hover:bg-red-600 dark:hover:text-white`} role="menuitem">Logout</button>
                                     </div>
@@ -497,7 +498,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
                     )}
                     {currentUser ? (
                         <div className="space-y-3">
-                            <Link to="/settings" className={sidebarLinkClasses} onClick={handleLinkClick} aria-label="My Profile">
+                            <Link to={profileRoute} className={sidebarLinkClasses} onClick={handleLinkClick} aria-label="My Profile">
                                 {currentUser.profilePictureUrl ? (
                                     <img src={currentUser.profilePictureUrl} alt="Profile" className="h-9 w-9 rounded-full object-cover mr-3" />
                                 ) : (

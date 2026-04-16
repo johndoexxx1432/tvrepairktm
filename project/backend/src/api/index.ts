@@ -58,7 +58,7 @@ router.use('/repairs', repairsRouter);
    ADMIN-ONLY ROUTES
 -------------------------------- */
 router.use('/admin', authMiddleware, adminMiddleware, adminRoutes);
-router.use('/users', authMiddleware, adminMiddleware, usersRouter);
+router.use('/users', authMiddleware, usersRouter);
 
 // Admin actions on content/blog/products/etc.
 router.use('/emails', authMiddleware, adminMiddleware, emailsRouter);

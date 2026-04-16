@@ -74,6 +74,22 @@ const App: React.FC = () => {
   const routedContent = (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/profile/:id"
+        element={
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        }
+      />
       <Route path="/repair" element={<RepairPage />} />
       <Route path="/track" element={<TrackRepairPage />} />
       <Route path="/track/:id" element={<TrackRepairPage />} />
@@ -90,14 +106,6 @@ const App: React.FC = () => {
       <Route path="/products" element={<ProductsPage />} />
       <Route path="/products/:productId" element={<ProductDetailPage />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route
-        path="/profile"
-        element={
-          <ProtectedRoute>
-            <ProfilePage />
-          </ProtectedRoute>
-        }
-      />
       <Route
         path="/settings"
         element={
