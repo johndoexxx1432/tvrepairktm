@@ -62,7 +62,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLoginSuccess }) => {
   const passwordInputWrapperClasses = "relative";
   const passwordToggleClasses = "absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-gray-700 cursor-pointer";
   const buttonClasses = "w-full flex justify-center py-3 px-4 border border-transparent text-lg font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50";
-  const socialButtonClasses = "flex items-center justify-center w-full py-2.5 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50";
+  const socialButtonClasses = "flex items-center justify-center w-full py-2.5 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed";
 
   return (
     <div className="space-y-6">
@@ -92,22 +92,19 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLoginSuccess }) => {
           </button>
         </div>
       </form>
-      {SOCIAL_LOGIN_ENABLED ? (
-        <>
-          <div className="relative my-4">
-            <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-300" /></div>
-            <div className="relative flex justify-center text-sm"><span className="px-2 bg-white text-gray-500">Or continue with</span></div>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <button type="button" onClick={() => handleSocialLogin(loginWithGoogle)} className={socialButtonClasses}><GoogleIcon /><span className="ml-2">Google</span></button>
-            <button type="button" onClick={() => handleSocialLogin(loginWithFacebook)} className={socialButtonClasses}><FacebookIcon /><span className="ml-2">Facebook</span></button>
-            <button type="button" onClick={() => handleSocialLogin(loginWithX)} className={socialButtonClasses}><XIcon /><span className="ml-2">X / Twitter</span></button>
-            <button type="button" onClick={() => handleSocialLogin(loginWithGitHub)} className={socialButtonClasses}><GitHubIcon /><span className="ml-2">GitHub</span></button>
-          </div>
-        </>
-      ) : (
+      <div className="relative my-4">
+        <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-300" /></div>
+        <div className="relative flex justify-center text-sm"><span className="px-2 bg-white text-gray-500">Or continue with social login</span></div>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <button type="button" disabled={!SOCIAL_LOGIN_ENABLED} title={!SOCIAL_LOGIN_ENABLED ? "Social login is currently unavailable" : undefined} onClick={() => handleSocialLogin(loginWithGoogle)} className={socialButtonClasses}><GoogleIcon /><span className="ml-2">Google</span></button>
+        <button type="button" disabled={!SOCIAL_LOGIN_ENABLED} title={!SOCIAL_LOGIN_ENABLED ? "Social login is currently unavailable" : undefined} onClick={() => handleSocialLogin(loginWithFacebook)} className={socialButtonClasses}><FacebookIcon /><span className="ml-2">Facebook</span></button>
+        <button type="button" disabled={!SOCIAL_LOGIN_ENABLED} title={!SOCIAL_LOGIN_ENABLED ? "Social login is currently unavailable" : undefined} onClick={() => handleSocialLogin(loginWithX)} className={socialButtonClasses}><XIcon /><span className="ml-2">X / Twitter</span></button>
+        <button type="button" disabled={!SOCIAL_LOGIN_ENABLED} title={!SOCIAL_LOGIN_ENABLED ? "Social login is currently unavailable" : undefined} onClick={() => handleSocialLogin(loginWithGitHub)} className={socialButtonClasses}><GitHubIcon /><span className="ml-2">GitHub</span></button>
+      </div>
+      {!SOCIAL_LOGIN_ENABLED && (
         <p className="text-center text-sm text-gray-500">
-          Social login options are temporarily unavailable.
+          Social login is currently disabled. Please use email or username and password.
         </p>
       )}
     </div>

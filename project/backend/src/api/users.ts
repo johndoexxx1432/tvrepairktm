@@ -85,14 +85,37 @@ router.delete("/:id", authMiddleware, adminMiddleware, async (req, res) => {
 // Current User: Update own profile
 router.put("/me", authMiddleware, async (req, res) => {
     const { id } = (req as AuthRequest).user;
-    const { name, contactNumber, profilePictureUrl } = req.body;
-    if (!name || !contactNumber || !profilePictureUrl) {
-        return res.status(400).json({ message: "Name, contact number, and profile picture URL are required" });
+    const { name, contactNumber, profilePictureUrl } = req.body ?? {};
+
+    const dataToUpdate: { name?: string; contactNumber?: string | null; profilePictureUrl?: string | null } = {};
+
+    if (name !== undefined) {
+        if (typeof name !== "string" || !name.trim()) {
+            return res.status(400).json({ message: "Name must be a non-empty string" });
+        }
+        dataToUpdate.name = name.trim();
+    }
+
+    if (contactNumber !== undefined) {
+        if (contactNumber !== null && typeof contactNumber !== "string") {
+            return res.status(400).json({ message: "Contact number must be a string or null" });
+        }
+        dataToUpdate.contactNumber = contactNumber;
+    }
+    if (profilePictureUrl !== undefined) {
+        if (profilePictureUrl !== null && typeof profilePictureUrl !== "string") {
+            return res.status(400).json({ message: "Profile picture URL must be a string or null" });
+        }
+        dataToUpdate.profilePictureUrl = profilePictureUrl;
+    }
+
+    if (Object.keys(dataToUpdate).length === 0) {
+        return res.status(400).json({ message: "No valid profile fields were provided" });
     }
     try {
         const updatedUser = await prisma.user.update({
             where: { id },
-            data: { name, contactNumber, profilePictureUrl },
+            data: dataToUpdate,
         });
         const { password, ...userToReturn } = updatedUser;
         res.json(userToReturn);
