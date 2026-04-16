@@ -105,6 +105,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // 📨 BODY PARSING
 // -------------------------------------
 app.use(express.json());
+app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
 
 // Public contact endpoint
 app.use("/api/contact", contactRouter);
