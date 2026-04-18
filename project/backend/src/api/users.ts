@@ -304,6 +304,7 @@ router.put("/:id", async (req, res) => {
   try {
     let phoneFromRequest: string | null | undefined;
     let profileImageUrl: string | null | undefined;
+    let nameFromRequest: string | undefined;
 
     const contentType = req.headers["content-type"] || "";
     if (contentType.includes("multipart/form-data")) {
@@ -314,6 +315,7 @@ router.put("/:id", async (req, res) => {
 
       const rawBody = await readRawBody(req);
       const parsedForm = parseMultipartFormData(rawBody, boundaryMatch[1]);
+      nameFromRequest = parsedForm.fields.name;
       phoneFromRequest = parsedForm.fields.phone ?? parsedForm.fields.contactNumber;
 
       if (parsedForm.image) {
@@ -321,6 +323,7 @@ router.put("/:id", async (req, res) => {
       }
     } else {
       const body = req.body ?? {};
+      nameFromRequest = body.name;
       phoneFromRequest = body.phone ?? body.contactNumber;
       profileImageUrl = body.profileImage ?? body.profilePictureUrl;
     }
@@ -356,10 +359,13 @@ router.put("/:id", async (req, res) => {
       dataToUpdate.profilePictureUrl = profileImageUrl;
     }
 
-    if (isAdmin) {
-      if (typeof req.body?.name === "string" && req.body.name.trim()) {
-        dataToUpdate.name = req.body.name.trim();
+    if (isAdmin || isSelf) {
+      if (typeof nameFromRequest === "string" && nameFromRequest.trim()) {
+        dataToUpdate.name = nameFromRequest.trim();
       }
+    }
+
+    if (isAdmin) {
       if (typeof req.body?.email === "string" && req.body.email.trim()) {
         dataToUpdate.email = req.body.email.trim();
       }

@@ -6,10 +6,11 @@ import { User } from "@/types";
 
 const ProfilePage: React.FC = () => {
   const { id } = useParams();
-  const { currentUser } = useAuth();
+  const { currentUser, manuallySetCurrentUser } = useAuth();
   const userId = id || currentUser?.id;
 
   const [profile, setProfile] = useState<User | null>(null);
+  const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [profileImage, setProfileImage] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -43,6 +44,7 @@ const loadProfile = async () => {
         const data = (await response.json()) as User;
         if (isMounted) {
           setProfile(data);
+          setName(data.name || "");
           setPhone(data.contactNumber || "");
         }
       } catch (err) {
@@ -78,6 +80,7 @@ const loadProfile = async () => {
     try {
       const token = localStorage.getItem("token");
       const formData = new FormData();
+      formData.append("name", name);
       formData.append("phone", phone);
       if (profileImage) {
         formData.append("image", profileImage);
@@ -108,9 +111,19 @@ const loadProfile = async () => {
         return {
           ...(prev || ({} as User)),
           ...(updatedProfile || {}),
+          name: updatedProfile?.name ?? name,
           contactNumber: updatedProfile?.contactNumber ?? phone,
         };
       });
+      if (currentUser && currentUser.id === userId) {
+        manuallySetCurrentUser({
+          ...currentUser,
+          ...(updatedProfile || {}),
+          name: updatedProfile?.name ?? name,
+          contactNumber: updatedProfile?.contactNumber ?? phone,
+        });
+      }
+      setName(updatedProfile?.name ?? name);
       setPhone(updatedProfile?.contactNumber ?? phone);
       setProfileImage(null);
       setUpdateMessage("Profile updated successfully.");
@@ -151,9 +164,19 @@ const loadProfile = async () => {
     <div className="mx-auto max-w-2xl p-6">
        <h1 className="text-2xl font-bold mb-4">Profile</h1>
       <form onSubmit={handleUpdateProfile} className="rounded-lg border bg-white p-4 space-y-4">
-        <p><span className="font-semibold">Name:</span> {profile.name || "-"}</p>
         <p><span className="font-semibold">Username:</span> {profile.username || "-"}</p>
         <p><span className="font-semibold">Email:</span> {profile.email || "-"}</p>
+        <div>
+          <label htmlFor="name" className="font-semibold block mb-1">Name:</label>
+          <input
+            id="name"
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full rounded-md border px-3 py-2"
+            placeholder="Enter your name"
+          />
+        </div>
         <div>
           <label htmlFor="phone" className="font-semibold block mb-1">Contact:</label>
           <input
