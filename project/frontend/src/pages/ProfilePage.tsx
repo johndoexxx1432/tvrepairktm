@@ -9,6 +9,10 @@ import { User } from "@/types";
 
 const ProfilePage: React.FC = () => {
   const MAX_PROFILE_IMAGE_SIZE_MB = 4;
+  const appendCacheBuster = (url: string, token: number) => {
+    const separator = url.includes("?") ? "&" : "?";
+    return `${url}${separator}v=${token}`;
+  };
   const { id } = useParams();
   const { currentUser, manuallySetCurrentUser } = useAuth();
   const { reviews } = useData();
@@ -29,6 +33,13 @@ const ProfilePage: React.FC = () => {
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [updateMessage, setUpdateMessage] = useState<string | null>(null);
+  const [profileImageVersion, setProfileImageVersion] = useState(() => Date.now());
+  const currentProfileImageSrc =
+    profile?.profilePictureUrl
+      ? profile.profilePictureUrl.includes("v=")
+        ? profile.profilePictureUrl
+        : appendCacheBuster(profile.profilePictureUrl, profileImageVersion)
+      : `https://ui-avatars.com/api/?name=${encodeURIComponent(profile?.name || profile?.username || "U")}&background=random&color=fff`;
 
   const myReviews = useMemo(() => {
     if (!currentUser?.id) return [];
@@ -117,6 +128,7 @@ const ProfilePage: React.FC = () => {
       let updatedProfile: User | null = null;
       const trimmedName = name.trim();
       const trimmedPhone = phone.trim();
+      const hasNewProfileImage = Boolean(profileImage);
 
       if (!trimmedName) {
         throw new Error("Name is required.");
@@ -175,6 +187,13 @@ const ProfilePage: React.FC = () => {
         });
       }
 
+      const normalizedProfile = hasNewProfileImage && updatedProfile?.profilePictureUrl
+        ? {
+            ...updatedProfile,
+            profilePictureUrl: appendCacheBuster(updatedProfile.profilePictureUrl, Date.now()),
+          }
+        : updatedProfile;
+
       setProfile((prev) => {
         if (!prev && !updatedProfile) {
           return prev;
@@ -182,23 +201,26 @@ const ProfilePage: React.FC = () => {
 
         return {
           ...(prev || ({} as User)),
-          ...(updatedProfile || {}),
-          name: updatedProfile?.name ?? name,
-          contactNumber: updatedProfile?.contactNumber ?? phone,
+          ...(normalizedProfile || {}),
+          name: normalizedProfile?.name ?? name,
+          contactNumber: normalizedProfile?.contactNumber ?? phone,
         };
       });
-      if (currentUser && currentUser.id === (updatedProfile?.id || userId)) {
+      if (currentUser && currentUser.id === (normalizedProfile?.id || userId)) {
         manuallySetCurrentUser({
           ...currentUser,
-          ...(updatedProfile || {}),
-          name: updatedProfile?.name ?? name,
-          contactNumber: updatedProfile?.contactNumber ?? phone,
+          ...(normalizedProfile || {}),
+          name: normalizedProfile?.name ?? name,
+          contactNumber: normalizedProfile?.contactNumber ?? phone,
         });
       }
-      setName(updatedProfile?.name ?? name);
-      setPhone(updatedProfile?.contactNumber ?? phone);
-      setOriginalName(updatedProfile?.name ?? trimmedName);
-      setOriginalPhone(updatedProfile?.contactNumber ?? trimmedPhone);
+      setName(normalizedProfile?.name ?? name);
+      setPhone(normalizedProfile?.contactNumber ?? phone);
+      setOriginalName(normalizedProfile?.name ?? trimmedName);
+      setOriginalPhone(normalizedProfile?.contactNumber ?? trimmedPhone);
+      if (hasNewProfileImage) {
+        setProfileImageVersion(Date.now());
+      }
       setProfileImage(null);
       setIsEditingName(false);
       setIsEditingPhone(false);
@@ -302,6 +324,14 @@ const ProfilePage: React.FC = () => {
         <h2 className="text-xl font-bold text-gray-900">Edit Profile ✏️</h2>
         <p><span className="font-semibold">Username:</span> {profile.username || "-"}</p>
         <p><span className="font-semibold">Email:</span> {profile.email || "-"}</p>
+        <div>
+          <p className="font-semibold">Current profile image:</p>
+          <img
+            src={currentProfileImageSrc}
+            alt="Current profile"
+            className="mt-2 h-24 w-24 rounded-full border object-cover"
+          />
+        </div>
         <div>
           <div className="mb-1 flex items-center justify-between">
             <label htmlFor="name" className="font-semibold block">Name:</label>
