@@ -13,6 +13,7 @@ import { requireAdmin } from "../middleware/requireAdmin.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PROFILE_UPLOAD_DIR = path.resolve(__dirname, "../../uploads/profiles");
+const MAX_PROFILE_IMAGE_BYTES = 7 * 1024 * 1024;
 
 const router = Router();
 const ADMIN_EMAIL = "tvrepairkathmandu@gmail.com";
@@ -113,6 +114,9 @@ function parseMultipartFormData(body: Buffer, boundary: string): ParsedMultipart
 async function saveProfileImage(file: { filename: string; contentType: string; buffer: Buffer }, req: Request) {
   if (!file.contentType.startsWith("image/")) {
     throw new Error("Uploaded file must be an image");
+  }
+  if (file.buffer.length > MAX_PROFILE_IMAGE_BYTES) {
+    throw new Error("Profile image must be 7 MB or smaller");
   }
 
   const ext = path.extname(file.filename) || ".jpg";
@@ -304,6 +308,7 @@ router.put("/:id", async (req, res) => {
   try {
     let phoneFromRequest: string | null | undefined;
     let profileImageUrl: string | null | undefined;
+    let nameFromRequest: string | undefined;
 
     const contentType = req.headers["content-type"] || "";
     if (contentType.includes("multipart/form-data")) {
@@ -314,6 +319,7 @@ router.put("/:id", async (req, res) => {
 
       const rawBody = await readRawBody(req);
       const parsedForm = parseMultipartFormData(rawBody, boundaryMatch[1]);
+      nameFromRequest = parsedForm.fields.name;
       phoneFromRequest = parsedForm.fields.phone ?? parsedForm.fields.contactNumber;
 
       if (parsedForm.image) {
@@ -321,6 +327,7 @@ router.put("/:id", async (req, res) => {
       }
     } else {
       const body = req.body ?? {};
+      nameFromRequest = body.name;
       phoneFromRequest = body.phone ?? body.contactNumber;
       profileImageUrl = body.profileImage ?? body.profilePictureUrl;
     }
@@ -356,10 +363,13 @@ router.put("/:id", async (req, res) => {
       dataToUpdate.profilePictureUrl = profileImageUrl;
     }
 
-    if (isAdmin) {
-      if (typeof req.body?.name === "string" && req.body.name.trim()) {
-        dataToUpdate.name = req.body.name.trim();
+    if (isAdmin || isSelf) {
+      if (typeof nameFromRequest === "string" && nameFromRequest.trim()) {
+        dataToUpdate.name = nameFromRequest.trim();
       }
+    }
+
+    if (isAdmin) {
       if (typeof req.body?.email === "string" && req.body.email.trim()) {
         dataToUpdate.email = req.body.email.trim();
       }
@@ -383,6 +393,9 @@ router.put("/:id", async (req, res) => {
 
     res.json(sanitizeUser(updatedUser));
   } catch (e: unknown) {
+    if (e instanceof Error && e.message.includes("7 MB or smaller")) {
+      return res.status(400).json({ message: e.message });
+    }
     const errorMessage = e instanceof Error ? e.message : "Unknown error";
     res.status(500).json({ message: "Failed to update user", error: errorMessage });
   }
