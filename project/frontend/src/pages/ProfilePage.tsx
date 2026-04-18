@@ -2,12 +2,14 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { useAuth } from "@/contexts/AuthContext";
+import * as api from "@/services/apiService";
 import { User } from "@/types";
 
 const ProfilePage: React.FC = () => {
   const { id } = useParams();
   const { currentUser, manuallySetCurrentUser } = useAuth();
   const userId = id || currentUser?.id;
+  const isSelfProfile = !id || id === currentUser?.id;
 
   const [profile, setProfile] = useState<User | null>(null);
   const [name, setName] = useState("");
@@ -32,16 +34,23 @@ const loadProfile = async () => {
       setError(null);
 
       try {
-        const token = localStorage.getItem("token");
-        const response = await fetch(`/api/users/${userId}`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-        });
+        let data: User;
 
-        if (!response.ok) {
-          throw new Error(`Failed to fetch profile (HTTP ${response.status}).`);
+        if (isSelfProfile) {
+          data = (await api.getMe()) as User;
+        } else {
+          const token = localStorage.getItem("token");
+          const response = await fetch(`/api/users/${userId}`, {
+            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+          });
+
+          if (!response.ok) {
+            throw new Error(`Failed to fetch profile (HTTP ${response.status}).`);
+          }
+
+          data = (await response.json()) as User;
         }
 
-        const data = (await response.json()) as User;
         if (isMounted) {
           setProfile(data);
           setName(data.name || "");
@@ -64,7 +73,7 @@ const loadProfile = async () => {
     return () => {
       isMounted = false;
     };
-  }, [id, userId]);
+  }, [id, isSelfProfile, userId]);
 
   const handleUpdateProfile = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -78,29 +87,37 @@ const loadProfile = async () => {
     setUpdateMessage(null);
 
     try {
-      const token = localStorage.getItem("token");
-      const formData = new FormData();
-      formData.append("name", name);
-      formData.append("phone", phone);
-      if (profileImage) {
-        formData.append("image", profileImage);
-      }
-
-      const response = await fetch(`/api/users/${userId}`, {
-        method: "PUT",
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to update profile (HTTP ${response.status}).`);
-      }
-
       let updatedProfile: User | null = null;
-      try {
-        updatedProfile = (await response.json()) as User;
-      } catch {
-        // No response body: keep existing profile and update local values.
+
+      if (isSelfProfile && !profileImage) {
+        updatedProfile = (await api.updateMyProfile({
+          name,
+          contactNumber: phone,
+        })) as User;
+      } else {
+        const token = localStorage.getItem("token");
+        const formData = new FormData();
+        formData.append("name", name);
+        formData.append("phone", phone);
+        if (profileImage) {
+          formData.append("image", profileImage);
+        }
+
+        const response = await fetch(`/api/users/${userId}`, {
+          method: "PUT",
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+          body: formData,
+        });
+
+        if (!response.ok) {
+          throw new Error(`Failed to update profile (HTTP ${response.status}).`);
+        }
+
+        try {
+          updatedProfile = (await response.json()) as User;
+        } catch {
+          // No response body: keep existing profile and update local values.
+        }
       }
 
       setProfile((prev) => {
@@ -115,7 +132,7 @@ const loadProfile = async () => {
           contactNumber: updatedProfile?.contactNumber ?? phone,
         };
       });
-      if (currentUser && currentUser.id === userId) {
+      if (currentUser && currentUser.id === (updatedProfile?.id || userId)) {
         manuallySetCurrentUser({
           ...currentUser,
           ...(updatedProfile || {}),
@@ -128,9 +145,8 @@ const loadProfile = async () => {
       setProfileImage(null);
       setUpdateMessage("Profile updated successfully.");
     } catch (err) {
-      setUpdateMessage(
-        err instanceof Error ? err.message : "Failed to update profile."
-      );
+      const message = err instanceof Error ? err.message : "Failed to update profile.";
+      setUpdateMessage(message);
     } finally {
       setIsUpdating(false);
     }
