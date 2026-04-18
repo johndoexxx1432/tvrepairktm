@@ -86,7 +86,7 @@ const App: React.FC = () => {
         path="/profile/:id"
         element={
           <ProtectedRoute>
-            <ProfilePage />
+            <Navigate to="/profile" replace />
           </ProtectedRoute>
         }
       />
