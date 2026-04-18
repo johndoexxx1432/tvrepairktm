@@ -8,6 +8,7 @@ import * as api from "@/services/apiService";
 import { User } from "@/types";
 
 const ProfilePage: React.FC = () => {
+  const MAX_PROFILE_IMAGE_SIZE_MB = 4;
   const { id } = useParams();
   const { currentUser, manuallySetCurrentUser } = useAuth();
   const { reviews } = useData();
@@ -20,6 +21,10 @@ const ProfilePage: React.FC = () => {
   const [phone, setPhone] = useState("");
   const [originalPhone, setOriginalPhone] = useState("");
   const [profileImage, setProfileImage] = useState<File | null>(null);
+  const [profileImagePreviewUrl, setProfileImagePreviewUrl] = useState<string | null>(null);
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [isEditingPhone, setIsEditingPhone] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +47,18 @@ const ProfilePage: React.FC = () => {
     name.trim() !== originalName.trim() ||
     phone.trim() !== originalPhone.trim() ||
     Boolean(profileImage);
+
+  useEffect(() => {
+    if (!profileImage) {
+      setProfileImagePreviewUrl(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(profileImage);
+    setProfileImagePreviewUrl(objectUrl);
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [profileImage]);
 
   useEffect(() => {
     let isMounted = true;
@@ -116,18 +133,46 @@ const ProfilePage: React.FC = () => {
         formData.append("name", trimmedName);
         formData.append("phone", trimmedPhone);
         formData.append("image", profileImage);
+        setUploadProgress(0);
 
-        const response = await fetch(`/api/users/${userId}`, {
-          method: "PUT",
-          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-          body: formData,
+        updatedProfile = await new Promise<User>((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open("PUT", `/api/users/${userId}`);
+          if (token) {
+            xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+          }
+
+          xhr.upload.onprogress = (event) => {
+            if (!event.lengthComputable) return;
+            setUploadProgress(Math.round((event.loaded / event.total) * 100));
+          };
+
+          xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              try {
+                const data = JSON.parse(xhr.responseText) as User;
+                setUploadProgress(100);
+                resolve(data);
+              } catch {
+                reject(new Error("Failed to parse profile update response."));
+              }
+              return;
+            }
+
+            if (xhr.status === 413) {
+              reject(new Error("Image is too large. Please upload an image under 4 MB."));
+              return;
+            }
+
+            reject(new Error(`Failed to update profile (HTTP ${xhr.status}).`));
+          };
+
+          xhr.onerror = () => {
+            reject(new Error("Failed to update profile due to a network error."));
+          };
+
+          xhr.send(formData);
         });
-
-        if (!response.ok) {
-          throw new Error(`Failed to update profile (HTTP ${response.status}).`);
-        }
-
-        updatedProfile = (await response.json()) as User;
       }
 
       setProfile((prev) => {
@@ -155,7 +200,9 @@ const ProfilePage: React.FC = () => {
       setOriginalName(updatedProfile?.name ?? trimmedName);
       setOriginalPhone(updatedProfile?.contactNumber ?? trimmedPhone);
       setProfileImage(null);
-      setUpdateMessage("Profile updated successfully.");
+      setIsEditingName(false);
+      setIsEditingPhone(false);
+      setUpdateMessage(uploadProgress === 100 ? "Profile updated successfully. Upload completed." : "Profile updated successfully.");
     } catch (err) {
       const message = err instanceof Error ? err.message : "Failed to update profile.";
       setUpdateMessage(message);
@@ -168,6 +215,9 @@ const ProfilePage: React.FC = () => {
     setName(originalName);
     setPhone(originalPhone);
     setProfileImage(null);
+    setUploadProgress(0);
+    setIsEditingName(false);
+    setIsEditingPhone(false);
     setUpdateMessage(null);
   };
 
@@ -217,33 +267,34 @@ const ProfilePage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-4xl p-6 space-y-6">
-      <section className="rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 p-6 text-white shadow-xl">
-        <p className="text-sm uppercase tracking-wider text-white/80">Account Center ✨</p>
-        <h1 className="mt-2 text-3xl font-bold">Welcome back, {profile.name || profile.username} 👋</h1>
-        <p className="mt-2 text-sm text-white/90">
-          Keep your details accurate so we can reach you quickly for repair updates.
-        </p>
-      </section>
-
-      <section className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4">
-          <p className="text-xs uppercase tracking-wide text-blue-700">Your Reviews</p>
-          <p className="mt-2 text-3xl font-bold text-blue-900">{myReviews.length}</p>
-          <p className="mt-1 text-xs text-blue-700">📝 Feedback entries submitted</p>
-        </div>
-        <div className="rounded-2xl border border-yellow-100 bg-yellow-50 p-4">
-          <p className="text-xs uppercase tracking-wide text-yellow-700">Average Rating</p>
-          <p className="mt-2 text-3xl font-bold text-yellow-900">{averageRating || "—"}</p>
-          <div className="mt-1 flex items-center gap-2">
-            <StarRating rating={Math.round(averageRating)} readOnly />
-          </div>
-        </div>
-        <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
-          <p className="text-xs uppercase tracking-wide text-emerald-700">Member Since</p>
-          <p className="mt-2 text-lg font-bold text-emerald-900">
-            {profile.createdAt ? new Date(profile.createdAt).toLocaleDateString() : "Unknown"}
+      <section className="rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 p-6 text-white shadow-xl space-y-5">
+        <div>
+          <p className="text-sm uppercase tracking-wider text-white/80">Account Center ✨</p>
+          <h1 className="mt-2 text-3xl font-bold">Welcome back, {profile.name || profile.username} 👋</h1>
+          <p className="mt-2 text-sm text-white/90">
+            Keep your details accurate so we can reach you quickly for repair updates.
           </p>
-          <p className="mt-1 text-xs text-emerald-700">✅ Trusted account</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border border-white/30 bg-white/15 p-4">
+            <p className="text-xs uppercase tracking-wide text-blue-100">Your Reviews</p>
+            <p className="mt-2 text-3xl font-bold text-white">{myReviews.length}</p>
+            <p className="mt-1 text-xs text-blue-100">📝 Feedback entries submitted</p>
+          </div>
+          <div className="rounded-2xl border border-white/30 bg-white/15 p-4">
+            <p className="text-xs uppercase tracking-wide text-yellow-100">Average Rating</p>
+            <p className="mt-2 text-3xl font-bold text-white">{averageRating || "—"}</p>
+            <div className="mt-1 flex items-center gap-2">
+              <StarRating rating={Math.round(averageRating)} readOnly />
+            </div>
+          </div>
+          <div className="rounded-2xl border border-white/30 bg-white/15 p-4">
+            <p className="text-xs uppercase tracking-wide text-emerald-100">Member Since</p>
+            <p className="mt-2 text-lg font-bold text-white">
+              {profile.createdAt ? new Date(profile.createdAt).toLocaleDateString() : "Unknown"}
+            </p>
+            <p className="mt-1 text-xs text-emerald-100">✅ Trusted account</p>
+          </div>
         </div>
       </section>
 
@@ -252,24 +303,44 @@ const ProfilePage: React.FC = () => {
         <p><span className="font-semibold">Username:</span> {profile.username || "-"}</p>
         <p><span className="font-semibold">Email:</span> {profile.email || "-"}</p>
         <div>
-          <label htmlFor="name" className="font-semibold block mb-1">Name:</label>
+          <div className="mb-1 flex items-center justify-between">
+            <label htmlFor="name" className="font-semibold block">Name:</label>
+            <button
+              type="button"
+              onClick={() => setIsEditingName((prev) => !prev)}
+              className="rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+            >
+              ✏️ {isEditingName ? "Stop Editing" : "Edit Name"}
+            </button>
+          </div>
           <input
             id="name"
             type="text"
             value={name}
+            disabled={!isEditingName}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-md border px-3 py-2"
+            className="w-full rounded-md border px-3 py-2 disabled:cursor-not-allowed disabled:bg-gray-100"
             placeholder="Enter your name"
           />
         </div>
         <div>
-          <label htmlFor="phone" className="font-semibold block mb-1">Contact:</label>
+          <div className="mb-1 flex items-center justify-between">
+            <label htmlFor="phone" className="font-semibold block">Contact:</label>
+            <button
+              type="button"
+              onClick={() => setIsEditingPhone((prev) => !prev)}
+              className="rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+            >
+              ✏️ {isEditingPhone ? "Stop Editing" : "Edit Contact"}
+            </button>
+          </div>
           <input
             id="phone"
             type="text"
+            disabled={!isEditingPhone}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="w-full rounded-md border px-3 py-2"
+            className="w-full rounded-md border px-3 py-2 disabled:cursor-not-allowed disabled:bg-gray-100"
             placeholder="Enter phone number"
           />
         </div>
@@ -279,9 +350,45 @@ const ProfilePage: React.FC = () => {
             id="profile-image"
             type="file"
             accept="image/*"
-            onChange={(e) => setProfileImage(e.target.files?.[0] || null)}
+            onChange={(e) => {
+              const selectedFile = e.target.files?.[0] || null;
+              if (!selectedFile) {
+                setProfileImage(null);
+                return;
+              }
+
+              const maxAllowed = MAX_PROFILE_IMAGE_SIZE_MB * 1024 * 1024;
+              if (selectedFile.size > maxAllowed) {
+                setProfileImage(null);
+                setUpdateMessage(`Selected image is too large. Please choose an image under ${MAX_PROFILE_IMAGE_SIZE_MB} MB.`);
+                return;
+              }
+              setUpdateMessage(null);
+              setProfileImage(selectedFile);
+            }}
             className="block w-full"
           />
+          {profileImagePreviewUrl ? (
+            <div className="mt-3">
+              <p className="text-sm text-gray-600">Selected image preview:</p>
+              <img
+                src={profileImagePreviewUrl}
+                alt="Selected profile preview"
+                className="mt-2 h-24 w-24 rounded-full border object-cover"
+              />
+            </div>
+          ) : null}
+          {isUpdating && profileImage ? (
+            <div className="mt-3">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-blue-100">
+                <div
+                  className="h-full rounded-full bg-sky-400 transition-all duration-200"
+                  style={{ width: `${uploadProgress}%` }}
+                />
+              </div>
+              <p className="mt-1 text-xs text-sky-600">Uploading image: {uploadProgress}%</p>
+            </div>
+          ) : null}
         </div>
         {updateMessage ? (
           <p className={updateMessage.includes("successfully") ? "text-green-600" : "text-red-600"}>
