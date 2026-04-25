@@ -305,21 +305,25 @@ router.post("/", async (req, res) => {
     }
 
     // ================================
-    // 🧭 Create initial status history
+    // 🧭 Create initial status history (non-blocking)
     // ================================
-    await prisma.repairStatusHistory.create({
-      data: {
-        repairId: newRequest.id,
-        fromStatus: null,
-        toStatus: "SUBMITTED",
-        note: "Repair request submitted",
-      },
-    });
+    prisma.repairStatusHistory
+      .create({
+        data: {
+          repairId: newRequest.id,
+          fromStatus: null,
+          toStatus: "SUBMITTED",
+          note: "Repair request submitted",
+        },
+      })
+      .catch((err) => {
+        console.error("❌ Failed to create repair status history:", err);
+      });
 
     // ================================
-    // 🔔 Notify admins (bell notification)
+    // 🔔 Notify admins (bell notification, non-blocking)
     // ================================
-    await notifyAdmins({
+    notifyAdmins({
       type: "REPAIR_SUBMITTED",
       title: "New repair request",
       message: `New repair request received (Ticket ${ticketNo})`,
@@ -328,21 +332,24 @@ router.post("/", async (req, res) => {
         repairId: newRequest.id,
         ticketNo,
       },
+    }).catch((err) => {
+      console.error("❌ Failed to notify admins for repair submission:", err);
     });
-   
-        // 🔔 Notify customer (only if logged-in user submitted)
+
+    // 🔔 Notify customer (only if logged-in user submitted, non-blocking)
     if (finalUserId && safeNotifyOnUpdates) {
       const { notifyUser } = await import("../services/notificationService.js");
-      await notifyUser({
+      notifyUser({
         userId: finalUserId,
         type: "REPAIR_SUBMITTED",
         title: "Repair request submitted",
         message: `Your repair request was submitted (Ticket ${ticketNo})`,
         link: "/#/track", // or your customer repair detail page if you have it
         metadata: { repairId: newRequest.id, ticketNo },
+      }).catch((err) => {
+        console.error("❌ Failed to notify customer for repair submission:", err);
       });
     }
-
 
     // ===============================================================
     // 📧 EMAIL NOTIFICATIONS (NON-BLOCKING — server response is instant)
