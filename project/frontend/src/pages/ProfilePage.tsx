@@ -140,51 +140,12 @@ const ProfilePage: React.FC = () => {
           contactNumber: trimmedPhone,
         })) as User;
       } else {
-        const token = localStorage.getItem("token");
         const formData = new FormData();
         formData.append("name", trimmedName);
         formData.append("phone", trimmedPhone);
         formData.append("image", profileImage);
         setUploadProgress(0);
-
-        updatedProfile = await new Promise<User>((resolve, reject) => {
-          const xhr = new XMLHttpRequest();
-          xhr.open("PUT", `/api/users/${userId}`);
-          if (token) {
-            xhr.setRequestHeader("Authorization", `Bearer ${token}`);
-          }
-
-          xhr.upload.onprogress = (event) => {
-            if (!event.lengthComputable) return;
-            setUploadProgress(Math.round((event.loaded / event.total) * 100));
-          };
-
-          xhr.onload = () => {
-            if (xhr.status >= 200 && xhr.status < 300) {
-              try {
-                const data = JSON.parse(xhr.responseText) as User;
-                setUploadProgress(100);
-                resolve(data);
-              } catch {
-                reject(new Error("Failed to parse profile update response."));
-              }
-              return;
-            }
-
-            if (xhr.status === 413) {
-              reject(new Error("Image is too large. Please upload an image under 4 MB."));
-              return;
-            }
-
-            reject(new Error(`Failed to update profile (HTTP ${xhr.status}).`));
-          };
-
-          xhr.onerror = () => {
-            reject(new Error("Failed to update profile due to a network error."));
-          };
-
-          xhr.send(formData);
-        });
+        updatedProfile = (await api.updateMyProfileWithImage(userId, formData, setUploadProgress)) as User;
       }
       
       const normalizedProfile = hasNewProfileImage && updatedProfile?.profilePictureUrl

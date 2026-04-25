@@ -59,6 +59,24 @@ const api = axios.create({
   },
 });
 
+export const updateMyProfileWithImage = async (
+  userId: string,
+  formData: FormData,
+  onProgress?: (progress: number) => void
+) =>
+  (
+    await api.put(`/users/${userId}`, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+      onUploadProgress: (event) => {
+        if (!event.total) return;
+        const percent = Math.round((event.loaded / event.total) * 100);
+        onProgress?.(percent);
+      },
+    })
+  ).data;
+
 // Inject JWT
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
