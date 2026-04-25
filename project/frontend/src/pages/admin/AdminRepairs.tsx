@@ -39,6 +39,8 @@ const AdminRepairs: React.FC = () => {
   const filteredData = useMemo(() => {
     return repairRequests.filter((req) => {
       const query = filters.query.trim().toLowerCase();
+      const normalizedQuery = query.replace(/\D/g, "");
+      const normalizedContact = (req.contactNumber || "").replace(/\D/g, "");
       const queryMatch = query
         ? [
             req.id,
@@ -51,7 +53,8 @@ const AdminRepairs: React.FC = () => {
             req.model,
           ]
             .filter(Boolean)
-            .some((value) => String(value).toLowerCase().includes(query))
+            .some((value) => String(value).toLowerCase().includes(query)) ||
+          (normalizedQuery.length > 0 && normalizedContact.includes(normalizedQuery))
         : true;
 
       const statusMatch = filters.status ? req.status === filters.status : true;
@@ -102,37 +105,39 @@ const AdminRepairs: React.FC = () => {
       const exportRows = rows.map((req: RepairRequest, idx: number) => ({
         "SN": idx + 1,
         "Ticket No": req.ticketNo || req.id,
-        "Date": new Date(req.submissionDate).toLocaleDateString(),
+        "Submitted Date": new Date(req.submissionDate).toLocaleDateString(),
         "Customer Name": req.userName,
-        "Contact": req.contactNumber || "",
+        "Contact Number": req.contactNumber || "",
         "Address": req.pickupAddress || "",
-        "Issue/Matter": req.issueDescription || "",
+        "TV Type": req.tvType || "",
         "Brand": req.brand || "",
         "Model": req.model || "",
+        "Issue / Matter": req.issueDescription || "",
         "Status": req.status,
-        "Estimated Cost": req.estimatedCost ?? "",
-        "Actual Cost": req.actualCost ?? "",
-        "Paid Amount": req.paidAmount ?? "",
-        "Balance Amount": req.balanceAmount ?? "",
+        "Estimated Cost (NPR)": req.estimatedCost ?? "",
+        "Actual Cost (NPR)": req.actualCost ?? "",
+        "Paid Amount (NPR)": req.paidAmount ?? "",
+        "Balance Amount (NPR)": req.balanceAmount ?? "",
         "Payment Status": req.paymentStatus || "",
-        "Admin Notes": req.adminNotes || req.internalNotes || "",
+        "Admin Notes": (req.adminNotes || req.internalNotes || "").replace(/\s+/g, " ").trim(),
       }));
 
       const headers = Object.keys(exportRows[0] || {
         SN: "",
         "Ticket No": "",
-        Date: "",
+        "Submitted Date": "",
         "Customer Name": "",
-        Contact: "",
+        "Contact Number": "",
         Address: "",
-        "Issue/Matter": "",
+        "TV Type": "",
         Brand: "",
         Model: "",
+        "Issue / Matter": "",
         Status: "",
-        "Estimated Cost": "",
-        "Actual Cost": "",
-        "Paid Amount": "",
-        "Balance Amount": "",
+        "Estimated Cost (NPR)": "",
+        "Actual Cost (NPR)": "",
+        "Paid Amount (NPR)": "",
+        "Balance Amount (NPR)": "",
         "Payment Status": "",
         "Admin Notes": "",
       });
@@ -148,11 +153,12 @@ const AdminRepairs: React.FC = () => {
         ),
       ].join("\n");
 
-      const blob = new Blob([csv], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8;" });
+      const csvWithBom = `\uFEFF${csv}`;
+      const blob = new Blob([csvWithBom], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `work-ledger-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.download = `work-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -173,7 +179,7 @@ const AdminRepairs: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
-        <input type="text" name="query" placeholder="Search SN/ticket/name/contact/address/issue" value={filters.query} onChange={handleFilterChange} className="p-2 border rounded-md lg:col-span-2" />
+        <input type="text" name="query" placeholder="Search ticket, customer, contact number, address, issue" value={filters.query} onChange={handleFilterChange} className="p-2 border rounded-md lg:col-span-2" />
         <select name="status" value={filters.status} onChange={handleFilterChange} className="p-2 border rounded-md">
           <option value="">All Statuses</option>
           {REPAIR_STATUS_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}

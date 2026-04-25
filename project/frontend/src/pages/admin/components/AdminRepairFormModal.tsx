@@ -6,6 +6,7 @@ import { PaymentStatus, RepairRequest, RepairStatus, TVType } from "../../../typ
 import Modal from "../../../components/Modal";
 import { useAdmin } from "@/contexts/AdminContext";
 import { PAYMENT_STATUS_OPTIONS, REPAIR_STATUS_OPTIONS, TV_TYPES_OPTIONS } from "../../../constants";
+import { uploadToCloudinary } from "../../../utils/cloudinaryUploader";
 
 interface AdminRepairFormModalProps {
     isOpen: boolean;
@@ -22,6 +23,7 @@ const initialFormData: Omit<RepairRequest, "id" | "submissionDate" | "lastUpdate
     brand: "",
     model: "",
     issueDescription: "",
+    issueImageUrls: [],
     preferredPickupTime: new Date().toISOString().slice(0, 16),
     status: RepairStatus.SUBMITTED,
     pickupAddress: "",
@@ -46,17 +48,31 @@ const AdminRepairFormModal: React.FC<AdminRepairFormModalProps> = ({ isOpen, onC
     } = useAdmin();
     
     const [formData, setFormData] = useState(initialFormData);
+    const [newIssueImageFiles, setNewIssueImageFiles] = useState<File[]>([]);
+    const [isUploadingImages, setIsUploadingImages] = useState(false);
+    const [newIssueImagePreviews, setNewIssueImagePreviews] = useState<string[]>([]);
     const [isLoading, setIsLoading] = useState(false);
+
+    const clearNewImages = () => {
+        setNewIssueImagePreviews((prev) => {
+            prev.forEach((preview) => URL.revokeObjectURL(preview));
+            return [];
+        });
+        setNewIssueImageFiles([]);
+    };
 
     useEffect(() => {
         if (editingRequest) {
             setFormData({
               ...initialFormData,
               ...editingRequest,
+              issueImageUrls: editingRequest.issueImageUrls || [],
               preferredPickupTime: editingRequest.preferredPickupTime ? new Date(editingRequest.preferredPickupTime).toISOString().slice(0, 16) : initialFormData.preferredPickupTime,
             });
+            clearNewImages();
         } else {
             setFormData(initialFormData);
+            clearNewImages();
         }
     }, [editingRequest, isOpen]);
 
@@ -76,6 +92,33 @@ const AdminRepairFormModal: React.FC<AdminRepairFormModalProps> = ({ isOpen, onC
         }));
     };
 
+    const handleIssueImageChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const validFiles = files.filter((file) => file.type.startsWith("image/"));
+        setNewIssueImageFiles((prev) => [...prev, ...validFiles]);
+        setNewIssueImagePreviews((prev) => [...prev, ...validFiles.map((file) => URL.createObjectURL(file))]);
+        e.target.value = "";
+    };
+
+    const removeExistingImage = (url: string) => {
+        setFormData((prev) => ({
+            ...prev,
+            issueImageUrls: (prev.issueImageUrls || []).filter((existingUrl) => existingUrl !== url),
+        }));
+    };
+
+    const removeNewImage = (indexToRemove: number) => {
+        setNewIssueImageFiles((prev) => prev.filter((_, index) => index !== indexToRemove));
+        setNewIssueImagePreviews((prev) => {
+            const next = [...prev];
+            const removed = next[indexToRemove];
+            if (removed) URL.revokeObjectURL(removed);
+            next.splice(indexToRemove, 1);
+            return next;
+        });
+    };
+
     const computedBalance = useMemo(() => {
         if (typeof formData.actualCost !== "number") return undefined;
         return Math.max(formData.actualCost - (formData.paidAmount || 0), 0);
@@ -90,9 +133,21 @@ const AdminRepairFormModal: React.FC<AdminRepairFormModalProps> = ({ isOpen, onC
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
+        let uploadedUrls: string[] = [];
+        if (newIssueImageFiles.length > 0) {
+            setIsUploadingImages(true);
+            try {
+                uploadedUrls = await Promise.all(
+                    newIssueImageFiles.map((file) => uploadToCloudinary(file, "image"))
+                );
+            } finally {
+                setIsUploadingImages(false);
+            }
+        }
         const dataToSubmit: any = {
             ...formData,
             preferredPickupTime: formData.preferredPickupTime ? new Date(formData.preferredPickupTime).toISOString() : undefined,
+            issueImageUrls: [...(formData.issueImageUrls || []), ...uploadedUrls],
             balanceAmount: computedBalance,
             paymentStatus: formData.paymentStatus || computedPaymentStatus,
             userId: formData.userId || null,
@@ -125,6 +180,36 @@ const AdminRepairFormModal: React.FC<AdminRepairFormModalProps> = ({ isOpen, onC
                 <input type="text" name="brand" placeholder="Brand" value={formData.brand} onChange={handleChange} required className="w-full p-2 border rounded-md" />
                 <input type="text" name="model" placeholder="TV Model (optional)" value={formData.model || ""} onChange={handleChange} className="w-full p-2 border rounded-md" />
                 <textarea name="issueDescription" placeholder="Issue / Matter" value={formData.issueDescription} onChange={handleChange} required className="w-full p-2 border rounded-md" />
+                <div className="space-y-2 rounded-md border p-3">
+                    <p className="text-sm font-medium text-gray-700">Issue Images (optional)</p>
+                    <input type="file" accept="image/*" multiple onChange={handleIssueImageChange} className="w-full text-sm" />
+                    {(formData.issueImageUrls?.length || 0) > 0 && (
+                        <div className="space-y-1">
+                            <p className="text-xs font-medium text-gray-500">Saved Images</p>
+                            <div className="flex flex-wrap gap-2">
+                                {(formData.issueImageUrls || []).map((url) => (
+                                    <div key={url} className="relative">
+                                        <img src={url} alt="Saved issue" className="h-16 w-16 rounded object-cover border" />
+                                        <button type="button" onClick={() => removeExistingImage(url)} className="absolute -top-2 -right-2 rounded-full bg-red-600 text-white text-xs h-5 w-5">×</button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                    {newIssueImageFiles.length > 0 && (
+                        <div className="space-y-1">
+                            <p className="text-xs font-medium text-gray-500">New Images to Upload</p>
+                            <div className="flex flex-wrap gap-2">
+                                {newIssueImageFiles.map((file, index) => (
+                                    <div key={`${file.name}-${index}`} className="relative">
+                                        <img src={newIssueImagePreviews[index]} alt={file.name} className="h-16 w-16 rounded object-cover border" />
+                                        <button type="button" onClick={() => removeNewImage(index)} className="absolute -top-2 -right-2 rounded-full bg-red-600 text-white text-xs h-5 w-5">×</button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
                 <input type="datetime-local" name="preferredPickupTime" value={formData.preferredPickupTime} onChange={handleChange} className="w-full p-2 border rounded-md" />
                 <select name="status" value={formData.status} onChange={handleChange} className="w-full p-2 border rounded-md">{REPAIR_STATUS_OPTIONS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}</select>
                 <textarea name="adminNotes" placeholder="Admin Notes" value={formData.adminNotes || ""} onChange={handleChange} className="w-full p-2 border rounded-md" />
@@ -136,8 +221,8 @@ const AdminRepairFormModal: React.FC<AdminRepairFormModalProps> = ({ isOpen, onC
                 <select name="paymentStatus" value={formData.paymentStatus || computedPaymentStatus} onChange={handleChange} className="w-full p-2 border rounded-md">
                     {PAYMENT_STATUS_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
-                <button type="submit" disabled={isLoading} className="w-full bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700">
-                    {isLoading ? "Saving..." : (editingRequest ? "Save Changes" : "Create Work Record")}
+                <button type="submit" disabled={isLoading || isUploadingImages} className="w-full bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700">
+                    {isUploadingImages ? "Uploading Images..." : isLoading ? "Saving..." : (editingRequest ? "Save Changes" : "Create Work Record")}
                 </button>
             </form>
         </Modal>
