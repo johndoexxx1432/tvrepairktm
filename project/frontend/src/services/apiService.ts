@@ -289,6 +289,9 @@ export const adminUpdateRepairRequest = async (id, data) =>
 export const adminDeleteRepairRequest = async (id) =>
   (await api.delete(`/repairs/${id}`)).data;
 
+export const adminFetchRepairExportData = async (params) =>
+  (await api.get(`/repairs/admin/export`, { params })).data;
+
 // ===================================================
 // ADMIN — SYSTEM LOGS / EMAIL CAMPAIGNS
 // ===================================================

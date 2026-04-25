@@ -74,6 +74,9 @@ model RepairRequest {
   customerNotes          String?               @db.Text
   estimatedCost          Float?
   actualCost             Float?
+  paidAmount             Float?
+  balanceAmount          Float?
+  paymentStatus          PaymentStatus         @default(UNPAID)
   deliveryOption         String
   deliveryCharge         Float?
   isPublic               Boolean               @default(false)
@@ -385,6 +388,12 @@ enum RepairPriority {
   NORMAL
   HIGH
   URGENT
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIAL
+  PAID
 }
 
 enum QuoteStatus {
