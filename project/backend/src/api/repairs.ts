@@ -108,6 +108,16 @@ const normalizeFinancialFields = (data: Record<string, any>) => {
   return next;
 };
 
+const isSchemaOutOfDateError = (error: unknown) =>
+  error instanceof Prisma.PrismaClientKnownRequestError &&
+  (error.code === "P2021" || error.code === "P2022");
+
+const schemaOutOfDateResponse = {
+  message:
+    "Database schema is out of date. Run `npx prisma migrate deploy` on the backend before retrying.",
+  code: "DB_SCHEMA_OUTDATED",
+};
+
 
 const getRequestUserContext = async (req: any) => {
   const authHeader = req.headers?.["authorization"] as string | undefined;
@@ -403,6 +413,10 @@ router.post("/", async (req, res) => {
     }
 
     if (e instanceof Prisma.PrismaClientKnownRequestError) {
+      if (isSchemaOutOfDateError(e)) {
+        res.status(500).json(schemaOutOfDateResponse);
+        return;
+      }
       res.status(400).json({
         message: "Unable to save repair request",
         error: e.message,
@@ -451,6 +465,10 @@ router.post(
       }
       res.status(201).json(newRequest);
     } catch (e: any) {
+      if (isSchemaOutOfDateError(e)) {
+        res.status(500).json(schemaOutOfDateResponse);
+        return;
+      }
       res
         .status(500)
         .json({ message: "Failed to create repair request", error: e.message });
@@ -524,6 +542,10 @@ router.put(
       }
       res.json(updatedRequest);
     } catch (e: any) {
+      if (isSchemaOutOfDateError(e)) {
+        res.status(500).json(schemaOutOfDateResponse);
+        return;
+      }
       res
         .status(500)
         .json({ message: "Failed to update repair request", error: e.message });
