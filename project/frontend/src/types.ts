@@ -35,16 +35,20 @@ export interface User {
 }
 
 export enum RepairStatus {
-  REQUESTED = "REQUESTED",
-  PICKED_UP = "PICKED_UP",
+  SUBMITTED = "SUBMITTED",
+  RECEIVED = "RECEIVED",
   DIAGNOSING = "DIAGNOSING",
-  DIAGNOSED = "DIAGNOSED",
-  QUOTE_APPROVED = "QUOTE_APPROVED",
-  QUOTE_REJECTED = "QUOTE_REJECTED",
+  WAITING_PARTS = "WAITING_PARTS",
   REPAIRING = "REPAIRING",
-  REPAIRED = "REPAIRED",
+  READY = "READY",
   DELIVERED = "DELIVERED",
   CANCELLED = "CANCELLED",
+}
+
+export enum PaymentStatus {
+  UNPAID = "UNPAID",
+  PARTIAL = "PARTIAL",
+  PAID = "PAID",
 }
 
 export enum TVType {
@@ -59,28 +63,30 @@ export enum TVType {
 
 export interface RepairRequest {
   id: string;
-  userId?: string;
+  ticketNo?: string;
+  userId?: string | null;
   userName: string; 
   customerEmail?: string;
   tvType: TVType;
   brand: string;
   model?: string;
-  issueDescription?: string;
+  issueDescription: string;
   issueImageUrls?: string[];
   preferredPickupTime?: string; // ISO string
-  details: string;           // later added.
-  status: string;
- // status: RepairStatus;               replaced with avobe
+  status: RepairStatus | string;
   submissionDate: string; // ISO string
   lastUpdateDate: string; // ISO string
-  issueDescription?: string;
-  issueImageUrls?: string[];
-  preferredPickupTime?: string; // ISO string
+  pickupAddress?: string;
+  contactNumber?: string;
   notificationPreference?: "email" | "whatsapp";
   notifyOnUpdates?: boolean;
   adminNotes?: string;
+  internalNotes?: string;
   estimatedCost?: number;
   actualCost?: number;
+  paidAmount?: number;
+  balanceAmount?: number;
+  paymentStatus?: PaymentStatus | string;
   deliveryOption: "pickup" | "delivery-requested";
   deliveryCharge?: number;
   isPublic?: boolean;

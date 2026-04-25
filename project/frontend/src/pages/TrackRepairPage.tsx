@@ -36,7 +36,7 @@ const TrackRepairPage: React.FC = () => {
   const canReview =
     !!trackedRequest &&
     (trackedRequest.status === RepairStatus.DELIVERED ||
-      trackedRequest.status === RepairStatus.REPAIRED);
+      trackedRequest.status === RepairStatus.READY);
 
   const handleSearchById = async (idToSearch: string) => {
     if (!idToSearch.trim()) {

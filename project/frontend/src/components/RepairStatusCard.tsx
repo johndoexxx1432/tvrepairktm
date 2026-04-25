@@ -8,16 +8,14 @@ interface RepairStatusCardProps {
 
 const getStatusColor = (status: RepairStatus): string => {
   switch (status) {
-    case RepairStatus.REQUESTED: return 'bg-blue-100 text-blue-800';
-    case RepairStatus.PICKED_UP: return 'bg-indigo-100 text-indigo-800';
+    case RepairStatus.SUBMITTED: return 'bg-blue-100 text-blue-800';
+    case RepairStatus.RECEIVED: return 'bg-indigo-100 text-indigo-800';
     case RepairStatus.DIAGNOSING:
-    case RepairStatus.DIAGNOSED: return 'bg-yellow-100 text-yellow-800';
-    case RepairStatus.QUOTE_APPROVED:
+    case RepairStatus.WAITING_PARTS: return 'bg-yellow-100 text-yellow-800';
     case RepairStatus.REPAIRING: return 'bg-purple-100 text-purple-800';
-    case RepairStatus.REPAIRED: return 'bg-green-100 text-green-800';
+    case RepairStatus.READY: return 'bg-green-100 text-green-800';
     case RepairStatus.DELIVERED: return 'bg-teal-100 text-teal-800';
-    case RepairStatus.CANCELLED:
-    case RepairStatus.QUOTE_REJECTED: return 'bg-red-100 text-red-800';
+    case RepairStatus.CANCELLED: return 'bg-red-100 text-red-800';
     default: return 'bg-gray-100 text-gray-800';
   }
 };

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { Prisma, TVType } from "@prisma/client";
+import { Prisma, TVType, RepairStatus, PaymentStatus } from "@prisma/client";
 import jwt from "jsonwebtoken";
 import { prisma } from "../db.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
@@ -51,6 +51,62 @@ const repairRequestSchema = z.object({
   isPublic: z.boolean().optional(),
   customerFeedback: z.string().optional(),
 });
+
+const adminRepairCreateSchema = z.object({
+  userId: z.string().optional().nullable(),
+  ticketNo: z.string().trim().min(1).optional(),
+  userName: z.string().min(1),
+  customerEmail: z.string().email().optional().nullable().or(z.literal("")).transform((value) => (value ? value : null)).optional(),
+  tvType: z.nativeEnum(TVType).default(TVType.OTHER),
+  brand: z.string().min(1),
+  model: z.string().optional().nullable(),
+  issueDescription: z.string().min(1),
+  issueImageUrls: z.array(z.string().url()).default([]),
+  preferredPickupTime: z.coerce.date().optional(),
+  pickupAddress: z.string().min(1),
+  contactNumber: z.string().min(1),
+  status: z.nativeEnum(RepairStatus).default(RepairStatus.SUBMITTED),
+  estimatedCost: z.coerce.number().optional().nullable(),
+  actualCost: z.coerce.number().optional().nullable(),
+  paidAmount: z.coerce.number().optional().nullable(),
+  paymentStatus: z.nativeEnum(PaymentStatus).optional().nullable(),
+  adminNotes: z.string().optional().nullable(),
+  internalNotes: z.string().optional().nullable(),
+  deliveryOption: z.enum(["pickup", "delivery-requested"]).default("pickup"),
+  deliveryCharge: z.coerce.number().optional().nullable(),
+  isPublic: z.coerce.boolean().default(false),
+});
+
+const adminRepairUpdateSchema = adminRepairCreateSchema.partial();
+
+const normalizeFinancialFields = (data: Record<string, any>) => {
+  const actualCost = data.actualCost === undefined ? undefined : (data.actualCost ?? null);
+  const paidAmount = data.paidAmount === undefined ? undefined : (data.paidAmount ?? null);
+
+  const next: Record<string, any> = {
+    ...data,
+    userId: data.userId || null,
+    customerEmail: data.customerEmail || null,
+    model: data.model || null,
+    adminNotes: data.adminNotes || null,
+    internalNotes: data.internalNotes || null,
+    estimatedCost: data.estimatedCost ?? null,
+    actualCost,
+    paidAmount,
+    preferredPickupTime: data.preferredPickupTime ? new Date(data.preferredPickupTime) : undefined,
+  };
+
+  if (actualCost !== undefined || paidAmount !== undefined) {
+    const safeActual = (actualCost ?? 0) as number;
+    const safePaid = (paidAmount ?? 0) as number;
+    const balanceAmount = actualCost === null ? null : Math.max(safeActual - safePaid, 0);
+    const paymentStatus = safePaid <= 0 ? PaymentStatus.UNPAID : (actualCost !== null && safePaid >= safeActual ? PaymentStatus.PAID : PaymentStatus.PARTIAL);
+    next.balanceAmount = balanceAmount;
+    next.paymentStatus = data.paymentStatus ?? paymentStatus;
+  }
+
+  return next;
+};
 
 
 const getRequestUserContext = async (req: any) => {
@@ -114,6 +170,50 @@ router.get("/", async (req, res) => {
     // array so the public UI keeps working instead of spamming 500 errors.
     res.setHeader("X-RUC-Error", "repairs-unavailable");
     res.status(200).json([]);
+  }
+});
+
+router.get("/admin/export", authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const query = String(req.query.query || "").toLowerCase();
+    const status = String(req.query.status || "");
+    const startDate = req.query.startDate ? new Date(String(req.query.startDate)) : null;
+    const endDate = req.query.endDate ? new Date(String(req.query.endDate)) : null;
+
+    const where: Prisma.RepairRequestWhereInput = {
+      ...(status ? { status: status as RepairStatus } : {}),
+      ...(startDate || endDate
+        ? {
+            submissionDate: {
+              ...(startDate ? { gte: startDate } : {}),
+              ...(endDate ? { lte: endDate } : {}),
+            },
+          }
+        : {}),
+      ...(query
+        ? {
+            OR: [
+              { id: { contains: query } },
+              { ticketNo: { contains: query } },
+              { userName: { contains: query } },
+              { contactNumber: { contains: query } },
+              { pickupAddress: { contains: query } },
+              { issueDescription: { contains: query } },
+              { brand: { contains: query } },
+              { model: { contains: query } },
+            ],
+          }
+        : {}),
+    };
+
+    const repairs = await prisma.repairRequest.findMany({
+      where,
+      orderBy: { submissionDate: "desc" },
+    });
+
+    res.json(repairs);
+  } catch (error: any) {
+    res.status(500).json({ message: "Failed to prepare export data", error: error.message });
   }
 });
 
@@ -325,12 +425,30 @@ router.post(
   adminMiddleware,
   async (req, res) => {
     try {
+      const parsed = adminRepairCreateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          message: "Invalid admin repair record data",
+          errors: parsed.error.flatten().fieldErrors,
+        });
+        return;
+      }
+      const preparedData = normalizeFinancialFields(parsed.data);
       const newRequest = await prisma.repairRequest.create({
         data: {
-          ...req.body,
-          issueImageUrls: req.body.issueImageUrls ?? [],
-        },
+          ...preparedData,
+          preferredPickupTime: preparedData.preferredPickupTime ?? new Date(Date.now() + 24 * 60 * 60 * 1000),
+          issueImageUrls: preparedData.issueImageUrls ?? [],
+        } as any,
       });
+      if (!newRequest.ticketNo) {
+        const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+        const ticketNo = `TVKTM-${datePart}-${newRequest.id.slice(-6).toUpperCase()}`;
+        await prisma.repairRequest.update({
+          where: { id: newRequest.id },
+          data: { ticketNo },
+        });
+      }
       res.status(201).json(newRequest);
     } catch (e: any) {
       res
@@ -349,12 +467,21 @@ router.put(
   adminMiddleware,
   async (req, res) => {
     try {
+      const parsed = adminRepairUpdateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          message: "Invalid admin repair update data",
+          errors: parsed.error.flatten().fieldErrors,
+        });
+        return;
+      }
       const existingRequest = await prisma.repairRequest.findUnique({
         where: { id: req.params.id },
       });
+      const preparedData = normalizeFinancialFields(parsed.data);
       const updatedRequest = (await prisma.repairRequest.update({
         where: { id: req.params.id },
-        data: req.body,
+        data: preparedData as any,
       })) as any;
 
       const enrichedUpdatedRequest = {
@@ -370,8 +497,8 @@ router.put(
 
       if (existingRequest && shouldNotifyUser) {
         const statusChanged = existingRequest.status !== updatedRequest.status;
-        const notesChanged = req.body.adminNotes &&
-          req.body.adminNotes !== existingRequest.adminNotes;
+        const notesChanged = parsed.data.adminNotes &&
+          parsed.data.adminNotes !== existingRequest.adminNotes;
 
         if (statusChanged || notesChanged) {
           const userPrefersWhatsApp = enrichedUpdatedRequest.notificationPreference === "whatsapp";
