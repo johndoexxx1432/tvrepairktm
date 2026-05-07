@@ -9,44 +9,23 @@ import NotificationBell from "./NotificationBell";
 import { useContent } from "@/contexts/ContentContext";
 import { usePWA } from "@/contexts/PWAContext";
 import { PlusIcon, MagnifyingGlassIcon, HomeIcon, InformationCircleIcon, WrenchScrewdriverIcon, DocumentTextIcon, BookOpenIcon, LightBulbIcon, QuestionMarkCircleIcon, EnvelopeIcon, Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
+import type { IconType } from "react-icons";
+import { FaFacebookMessenger, FaPhoneAlt, FaWhatsapp } from "react-icons/fa";
+import { MdEmail } from "react-icons/md";
 
-// --- Professional Icon Components ---
-const ProfessionalPhoneIcon: React.FC = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-        <path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2" />
-    </svg>
-);
-const ProfessionalEmailIcon: React.FC = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-        <rect x="3" y="5" width="18" height="14" rx="2" />
-        <polyline points="3 7 12 13 21 7" />
-    </svg>
-);
-const ProfessionalWhatsappIcon: React.FC = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-        <path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9" />
-        <path d="M9 10a.5 .5 0 0 0 1 0v-1a.5 .5 0 0 0 -1 0v1a5 5 0 0 0 5 5h1a.5 .5 0 0 0 0 -1h-1a.5 .5 0 0 0 0 1" />
-    </svg>
-);
-const ProfessionalMessengerIcon: React.FC = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-        <path d="M3 20l1.3 -3.9a9 8 0 1 1 3.4 2.9l-4.7 1" />
-        <path d="M8 13l3 -2l2 2l3 -2" />
-    </svg>
-);
-const TopBarIcon: React.FC<{ type: "phone" | "email" | "whatsapp" | "messenger" }> = ({ type }) => {
-    switch (type) {
-        case "phone": return <ProfessionalPhoneIcon />;
-        case "email": return <ProfessionalEmailIcon />;
-        case "whatsapp": return <ProfessionalWhatsappIcon />;
-        case "messenger": return <ProfessionalMessengerIcon />;
-        default: return null;
-    }
-    
+type TopBarIconType = "phone" | "email" | "whatsapp" | "messenger";
+
+const topBarIconStyles: Record<TopBarIconType, { className: string; icon: IconType }> = {
+    phone: { icon: FaPhoneAlt, className: "text-[#16A34A]" },
+    email: { icon: MdEmail, className: "text-[#EA4335]" },
+    whatsapp: { icon: FaWhatsapp, className: "text-[#25D366]" },
+    messenger: { icon: FaFacebookMessenger, className: "text-[#0084FF]" },
+};
+
+const TopBarIcon: React.FC<{ type: TopBarIconType }> = ({ type }) => {
+    const { icon: Icon, className } = topBarIconStyles[type];
+
+    return <Icon className={`h-5 w-5 flex-shrink-0 drop-shadow-sm ${className}`} aria-hidden="true" />;
 };
 
 const SocialAppIcon: React.FC<{ platform: "facebook" | "instagram" | "x" | "tiktok" | "threads" | "youtube" | "linkedin" }> = ({ platform }) => {
@@ -280,7 +259,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
                     <div className="flex items-center space-x-2 sm:space-x-3 flex-wrap">
                         {topBarPhone && (
                             <Tooltip href={`tel:${topBarPhone}`} text="Give us a call">
-                                <div className="flex items-center hover:text-blue-600">
+                                <div className="flex items-center gap-1.5 hover:text-blue-600">
                                     <TopBarIcon type="phone" />
                                     <span className="hidden sm:inline">{topBarPhone}</span>
                                 </div>
@@ -288,7 +267,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
                         )}
                         {topBarEmail && (
                             <Tooltip href={`mailto:${topBarEmail}`} text="Send us an email">
-                                <div className="flex items-center hover:text-blue-600">
+                                <div className="flex items-center gap-1.5 hover:text-blue-600">
                                     <TopBarIcon type="email" />
                                     <span className="hidden sm:inline">{topBarEmail}</span>
                                 </div>
@@ -296,14 +275,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
                         )}
                         {topBarWhatsapp && (
                             <Tooltip href={`https://wa.me/${topBarWhatsapp.replace(/[^0-9]/g, "")}`} text="Chat on WhatsApp" targetBlank={true}>
-                                <div className="flex items-center hover:text-green-600">
+                                <div className="flex items-center hover:scale-110 transition-transform duration-200">
                                     <TopBarIcon type="whatsapp" />
                                 </div>
                             </Tooltip>
                         )}
                         {topBarMessenger && (
                             <Tooltip href={`https://m.me/${topBarMessenger}`} text="Chat on Messenger" targetBlank={true}>
-                                <div className="flex items-center hover:text-blue-600">
+                                <div className="flex items-center hover:scale-110 transition-transform duration-200">
                                     <TopBarIcon type="messenger" />
                                 </div>
                             </Tooltip>
