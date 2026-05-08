@@ -3,6 +3,7 @@ import React from "react";
 import { Link } from 'react-router-dom';
 import { RepairRequest } from '../../../types';
 import Modal from '../../../components/Modal';
+import { formatPreferredPickupTime, getPickupNavigationUrl } from '../../../utils/repairDisplay';
 
 interface AdminRepairViewModalProps {
     viewingRequest: RepairRequest | null;
@@ -18,6 +19,8 @@ const DetailRow: React.FC<{ label: string; value?: string | number | null }> = (
 
 const AdminRepairViewModal: React.FC<AdminRepairViewModalProps> = ({ viewingRequest, onClose }) => {
     if (!viewingRequest) return null;
+
+    const pickupNavigationUrl = getPickupNavigationUrl(viewingRequest);
 
     return (
         <Modal isOpen={!!viewingRequest} onClose={onClose} title={`Work Record: ${viewingRequest.ticketNo || viewingRequest.id}`} maxWidthClass="max-w-3xl">
@@ -38,7 +41,22 @@ const AdminRepairViewModal: React.FC<AdminRepairViewModalProps> = ({ viewingRequ
                         <DetailRow label="Name" value={viewingRequest.userName} />
                         <DetailRow label="Contact" value={viewingRequest.contactNumber} />
                         <DetailRow label="Pickup Address" value={viewingRequest.pickupAddress} />
-                        <DetailRow label="Preferred Pickup" value={new Date(viewingRequest.preferredPickupTime).toLocaleString()} />
+                        <DetailRow label="Preferred Pickup" value={formatPreferredPickupTime(viewingRequest.preferredPickupTime)} />
+                        {pickupNavigationUrl && (
+                            <div>
+                                <dt className="text-xs font-medium text-gray-500">Pickup Navigation</dt>
+                                <dd className="mt-2">
+                                    <a
+                                        href={pickupNavigationUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
+                                    >
+                                        Navigate to Pickup Location
+                                    </a>
+                                </dd>
+                            </div>
+                        )}
                     </dl>
                 </section>
                 <section>

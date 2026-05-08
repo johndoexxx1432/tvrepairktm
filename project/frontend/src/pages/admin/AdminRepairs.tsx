@@ -6,6 +6,7 @@ import AdminRepairFormModal from "./components/AdminRepairFormModal";
 import AdminRepairViewModal from "./components/AdminRepairViewModal";
 import Pagination from "../../components/Pagination";
 import * as api from "../../services/apiService";
+import { formatPreferredPickupTime, getPickupNavigationUrl } from "../../utils/repairDisplay";
 
 const formatCurrency = (value?: number) =>
   typeof value === "number" ? value.toLocaleString() : "-";
@@ -149,7 +150,7 @@ const AdminRepairs: React.FC = () => {
         "Issue / Matter": req.issueDescription || "",
         "Issue Image Links": (req.issueImageUrls || []).join(" | "),
         "Preferred Pickup Time": req.preferredPickupTime
-          ? new Date(req.preferredPickupTime).toLocaleString()
+          ? formatPreferredPickupTime(req.preferredPickupTime)
           : "",
         "Notification Preference": req.notificationPreference || "",
         "Delivery Option": req.deliveryOption || "",
@@ -305,61 +306,75 @@ const AdminRepairs: React.FC = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
-            {paginatedData.map((req) => (
-              <tr key={req.id}>
-                <td className="px-3 py-2">{req.ticketNo || req.id}</td>
-                <td className="px-3 py-2">
-                  {new Date(req.submissionDate).toLocaleDateString()}
-                </td>
-                <td className="px-3 py-2">{req.userName}</td>
-                <td className="px-3 py-2">{req.contactNumber || "-"}</td>
-                <td
-                  className="px-3 py-2 max-w-[16rem] truncate"
-                  title={req.pickupAddress}
-                >
-                  {req.pickupAddress || "-"}
-                </td>
-                <td
-                  className="px-3 py-2 max-w-[20rem] truncate"
-                  title={req.issueDescription}
-                >
-                  {req.issueDescription}
-                </td>
-                <td className="px-3 py-2">{req.status}</td>
-                <td className="px-3 py-2 text-right">
-                  {formatCurrency(req.estimatedCost)}
-                </td>
-                <td className="px-3 py-2 text-right">
-                  {formatCurrency(req.actualCost)}
-                </td>
-                <td className="px-3 py-2 text-right">
-                  {formatCurrency(req.paidAmount)}
-                </td>
-                <td className="px-3 py-2 text-right">
-                  {formatCurrency(req.balanceAmount)}
-                </td>
-                <td className="px-3 py-2 space-x-2 whitespace-nowrap">
-                  <button
-                    onClick={() => setViewingRequest(req)}
-                    className="text-blue-600 hover:underline text-xs"
+            {paginatedData.map((req) => {
+              const pickupNavigationUrl = getPickupNavigationUrl(req);
+
+              return (
+                <tr key={req.id}>
+                  <td className="px-3 py-2">{req.ticketNo || req.id}</td>
+                  <td className="px-3 py-2">
+                    {new Date(req.submissionDate).toLocaleDateString()}
+                  </td>
+                  <td className="px-3 py-2">{req.userName}</td>
+                  <td className="px-3 py-2">{req.contactNumber || "-"}</td>
+                  <td
+                    className="px-3 py-2 max-w-[16rem] truncate"
+                    title={req.pickupAddress}
                   >
-                    View
-                  </button>
-                  <button
-                    onClick={() => openModal(req)}
-                    className="text-yellow-600 hover:underline text-xs"
+                    {req.pickupAddress || "-"}
+                  </td>
+                  <td
+                    className="px-3 py-2 max-w-[20rem] truncate"
+                    title={req.issueDescription}
                   >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => handleDelete(req.id)}
-                    className="text-red-600 hover:underline text-xs"
-                  >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
+                    {req.issueDescription}
+                  </td>
+                  <td className="px-3 py-2">{req.status}</td>
+                  <td className="px-3 py-2 text-right">
+                    {formatCurrency(req.estimatedCost)}
+                  </td>
+                  <td className="px-3 py-2 text-right">
+                    {formatCurrency(req.actualCost)}
+                  </td>
+                  <td className="px-3 py-2 text-right">
+                    {formatCurrency(req.paidAmount)}
+                  </td>
+                  <td className="px-3 py-2 text-right">
+                    {formatCurrency(req.balanceAmount)}
+                  </td>
+                  <td className="px-3 py-2 space-x-2 whitespace-nowrap">
+                    <button
+                      onClick={() => setViewingRequest(req)}
+                      className="text-blue-600 hover:underline text-xs"
+                    >
+                      View
+                    </button>
+                    {pickupNavigationUrl && (
+                      <a
+                        href={pickupNavigationUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-indigo-600 hover:underline text-xs"
+                      >
+                        Navigate
+                      </a>
+                    )}
+                    <button
+                      onClick={() => openModal(req)}
+                      className="text-yellow-600 hover:underline text-xs"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(req.id)}
+                      className="text-red-600 hover:underline text-xs"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
         {paginatedData.length === 0 && (

@@ -82,7 +82,7 @@ const TrackRepairPage: React.FC = () => {
   };
 
   return (
-    <div className="container mx-auto py-12 px-4">
+    <div className="container mx-auto px-4 pb-12 pt-6 sm:pt-8">
       <button
         onClick={() => navigate(-1)}
         className="mb-4 flex items-center text-sm text-gray-600 hover:text-gray-800 group"
