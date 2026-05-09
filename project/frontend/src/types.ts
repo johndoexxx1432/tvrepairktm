@@ -78,7 +78,7 @@ export interface RepairRequest {
   model?: string;
   issueDescription: string;
   issueImageUrls?: string[];
-  preferredPickupTime?: string; // ISO string
+  preferredPickupTime?: string | null; // ISO string when specified
   status: RepairStatus | string;
   submissionDate: string; // ISO string
   lastUpdateDate: string; // ISO string

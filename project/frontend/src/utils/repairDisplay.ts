@@ -1,10 +1,10 @@
 import type { RepairRequest } from "../types";
 
 export const formatPreferredPickupTime = (value?: string | null): string => {
-  if (!value) return "N/A";
+  if (!value) return "Not specified";
 
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "N/A";
+  if (Number.isNaN(date.getTime())) return "Not specified";
 
   return date.toLocaleString(undefined, {
     weekday: "long",
