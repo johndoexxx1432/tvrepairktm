@@ -1,4 +1,5 @@
 import React, {
+  Suspense,
   useEffect,
   useState,
   ChangeEvent,
@@ -11,11 +12,13 @@ import { useAuth } from "@/contexts/AuthContext";
 import { TV_TYPES_OPTIONS, GUEST_USER_ID } from "../constants";
 import { useToast } from "@/contexts/ToastContext";
 import { uploadToCloudinary } from "../utils/cloudinaryUploader";
-import LocationPicker, { Coordinates } from "./LocationPicker";
+import type { Coordinates } from "./LocationPicker";
 
 interface RepairRequestFormProps {
   onSuccess?: (request: RepairRequest) => void;
 }
+
+const LocationPicker = React.lazy(() => import("./LocationPicker"));
 
 const MAX_REPAIR_IMAGES = 3; // Define a maximum number of images
 
@@ -568,14 +571,22 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
                   </label>
                 </div>
 
-                <LocationPicker
-                  pickupAddress={formData.pickupAddress}
-                  pickupCoordinates={formData.pickupCoordinates}
-                  onAddressChange={handlePickupAddressChange}
-                  onCoordinatesChange={handlePickupCoordinatesChange}
-                  onLoadingChange={setIsPickingLocation}
-                  disabled={isSubmitting || isUploadingImages}
-                />
+                <Suspense
+                  fallback={
+                    <div className="rounded-2xl border border-dashed border-indigo-200 bg-indigo-50/60 p-4 text-sm font-semibold text-indigo-700">
+                      Loading pickup map...
+                    </div>
+                  }
+                >
+                  <LocationPicker
+                    pickupAddress={formData.pickupAddress}
+                    pickupCoordinates={formData.pickupCoordinates}
+                    onAddressChange={handlePickupAddressChange}
+                    onCoordinatesChange={handlePickupCoordinatesChange}
+                    onLoadingChange={setIsPickingLocation}
+                    disabled={isSubmitting || isUploadingImages}
+                  />
+                </Suspense>
 
                 <div className="space-y-2">
                   <label

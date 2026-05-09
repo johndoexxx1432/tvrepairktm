@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { Suspense, useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 import {
   AdjustmentsHorizontalIcon,
@@ -32,28 +32,38 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useAdmin } from "@/contexts/AdminContext";
 import LoadingSpinner from "../../components/LoadingSpinner";
 
-import AdminUsers from "./AdminUsers";
-import AdminActivityLog from "./AdminActivityLog";
-import AdminRepairs from "./AdminRepairs";
-import AdminHeroSlides from "./AdminHeroSlides";
-import AdminBlogPosts from "./AdminBlogPosts";
-import AdminBlogComments from "./AdminBlogComments";
-import AdminFAQs from "./AdminFAQs";
-import AdminPageContentAbout from "./AdminPageContentAbout";
-import AdminPageContentFAQ from "./AdminPageContentFAQ";
-import AdminPageContentServices from "./AdminPageContentServices";
-import AdminPageContentWhyChooseUs from "./AdminPageContentWhyChooseUs";
-import AdminPageContentContact from "./AdminPageContentContact";
-import AdminPageContentPrivacy from "./AdminPageContentPrivacy";
-import AdminPageContentTerms from "./AdminPageContentTerms";
-import AdminPageContentWarranty from "./AdminPageContentWarranty";
-import AdminPageContentCareers from "./AdminPageContentCareers";
-import AdminAppSettings from "./AdminAppSettings";
-import AdminProducts from "./AdminProducts";
-import AdminReviews from "./AdminReviews";
-import AdminNewsletter from "./AdminNewsletter";
-import AdminEmails from "./AdminEmails";
-import AdminTopBarSettings from "./AdminTopBarSettings";
+const AdminUsers = React.lazy(() => import("./AdminUsers"));
+const AdminActivityLog = React.lazy(() => import("./AdminActivityLog"));
+const AdminRepairs = React.lazy(() => import("./AdminRepairs"));
+const AdminHeroSlides = React.lazy(() => import("./AdminHeroSlides"));
+const AdminBlogPosts = React.lazy(() => import("./AdminBlogPosts"));
+const AdminBlogComments = React.lazy(() => import("./AdminBlogComments"));
+const AdminFAQs = React.lazy(() => import("./AdminFAQs"));
+const AdminPageContentAbout = React.lazy(() => import("./AdminPageContentAbout"));
+const AdminPageContentFAQ = React.lazy(() => import("./AdminPageContentFAQ"));
+const AdminPageContentServices = React.lazy(() => import("./AdminPageContentServices"));
+const AdminPageContentWhyChooseUs = React.lazy(() => import("./AdminPageContentWhyChooseUs"));
+const AdminPageContentContact = React.lazy(() => import("./AdminPageContentContact"));
+const AdminPageContentPrivacy = React.lazy(() => import("./AdminPageContentPrivacy"));
+const AdminPageContentTerms = React.lazy(() => import("./AdminPageContentTerms"));
+const AdminPageContentWarranty = React.lazy(() => import("./AdminPageContentWarranty"));
+const AdminPageContentCareers = React.lazy(() => import("./AdminPageContentCareers"));
+const AdminAppSettings = React.lazy(() => import("./AdminAppSettings"));
+const AdminProducts = React.lazy(() => import("./AdminProducts"));
+const AdminReviews = React.lazy(() => import("./AdminReviews"));
+const AdminNewsletter = React.lazy(() => import("./AdminNewsletter"));
+const AdminEmails = React.lazy(() => import("./AdminEmails"));
+const AdminTopBarSettings = React.lazy(() => import("./AdminTopBarSettings"));
+
+
+const AdminTabLoadingFallback = () => (
+  <div className="flex min-h-[16rem] items-center justify-center rounded-2xl bg-white/80 px-4 py-10" role="status" aria-live="polite">
+    <div className="flex items-center gap-3 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm">
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600" aria-hidden />
+      Loading admin tools...
+    </div>
+  </div>
+);
 
 export type AdminTab =
   | "users"
@@ -440,7 +450,7 @@ const AdminLayout: React.FC = () => {
           <div className="px-4 pb-12 pt-4">
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
               {isAppContextLoading && !["users", "activityLog", "appSettings"].includes(activeTab) && <LoadingSpinner />}
-              {renderActiveTabContent()}
+              <Suspense fallback={<AdminTabLoadingFallback />}>{renderActiveTabContent()}</Suspense>
             </div>
           </div>
         </div>
@@ -557,7 +567,7 @@ const AdminLayout: React.FC = () => {
 
           <div className="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-2xl sm:p-5">
             {isAppContextLoading && !["users", "activityLog", "appSettings"].includes(activeTab) && <LoadingSpinner />}
-            {renderActiveTabContent()}
+            <Suspense fallback={<AdminTabLoadingFallback />}>{renderActiveTabContent()}</Suspense>
           </div>
         </div>
       </div>
