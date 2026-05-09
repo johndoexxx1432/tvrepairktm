@@ -3,7 +3,6 @@ import React, {
   useState,
   ChangeEvent,
   FormEvent,
-  useRef,
   useCallback,
 } from "react";
 import { RepairRequest, TVType } from "../types";
@@ -12,98 +11,16 @@ import { useAuth } from "@/contexts/AuthContext";
 import { TV_TYPES_OPTIONS, GUEST_USER_ID } from "../constants";
 import { useToast } from "@/contexts/ToastContext";
 import { uploadToCloudinary } from "../utils/cloudinaryUploader";
-
-declare global {
-  interface Window {
-    L?: any;
-  }
-}
-
-const DEFAULT_MAP_CENTER = {
-  latitude: 27.7172,
-  longitude: 85.324,
-};
-
-const loadLeaflet = (() => {
-  let leafletPromise: Promise<any> | null = null;
-
-  return async () => {
-    if (typeof window === "undefined") return null;
-    if (window.L) return window.L;
-
-    if (!leafletPromise) {
-      leafletPromise = new Promise((resolve, reject) => {
-        const link = document.createElement("link");
-        link.rel = "stylesheet";
-        link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-        document.head.appendChild(link);
-
-        const script = document.createElement("script");
-        script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-        script.async = true;
-        script.onload = () => resolve(window.L);
-        script.onerror = reject;
-        document.body.appendChild(script);
-      });
-    }
-
-    return leafletPromise;
-  };
-})();
-
-const reverseGeocode = async (latitude: number, longitude: number) => {
-  try {
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
-      {
-        headers: {
-          "User-Agent": "tvrepairkathmandu-frontend/1.0",
-          "Accept-Language": "en",
-        },
-      },
-    );
-    if (!response.ok) throw new Error("Failed to reverse geocode");
-    const data = await response.json();
-    return data.display_name as string;
-  } catch (error) {
-    console.error("Reverse geocode failed", error);
-    return `Lat: ${latitude.toFixed(5)}, Lon: ${longitude.toFixed(5)} (Please add street/landmark if possible)`;
-  }
-};
-
-const searchLocations = async (query: string, signal?: AbortSignal) => {
-  const response = await fetch(
-    `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&addressdetails=1&limit=5`,
-    {
-      signal,
-      headers: {
-        "User-Agent": "tvrepairkathmandu-frontend/1.0",
-        "Accept-Language": "en",
-      },
-    },
-  );
-
-  if (!response.ok) throw new Error("Search failed");
-  return response.json();
-};
-
-const buildPinIcon = (L: any) =>
-  new L.Icon({
-    iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-    iconRetinaUrl:
-      "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-    shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowSize: [41, 41],
-  });
+import LocationPicker, { Coordinates } from "./LocationPicker";
 
 interface RepairRequestFormProps {
   onSuccess?: (request: RepairRequest) => void;
 }
 
 const MAX_REPAIR_IMAGES = 3; // Define a maximum number of images
+
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : undefined;
 
 const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
   const { currentUser } = useAuth();
@@ -123,9 +40,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
     notificationPreference: "whatsapp" as "email" | "whatsapp",
     notifyOnUpdates: true,
     deliveryOption: "pickup" as "pickup" | "delivery-requested",
-    pickupCoordinates: undefined as
-      | { latitude: number; longitude: number }
-      | undefined,
+    pickupCoordinates: undefined as Coordinates | undefined,
   };
 
   const [formData, setFormData] = useState(initialFormData);
@@ -133,20 +48,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
   const [issueImagePreviews, setIssueImagePreviews] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
-  const [isGettingLocation, setIsGettingLocation] = useState(false);
-  const [locationSearchTerm, setLocationSearchTerm] = useState("");
-  const [locationSuggestions, setLocationSuggestions] = useState<any[]>([]);
-  const [isSearchingLocation, setIsSearchingLocation] = useState(false);
-  const [mapCenter, setMapCenter] = useState<{
-    latitude: number;
-    longitude: number;
-  }>(DEFAULT_MAP_CENTER);
-  const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const leafletMapRef = useRef<any>(null);
-  const leafletMarkerRef = useRef<any>(null);
-  const mapReadyRef = useRef(false);
-  const invalidateSizeTimeoutRef = useRef<number | null>(null);
-  const [isMapReady, setIsMapReady] = useState(false);
+  const [isPickingLocation, setIsPickingLocation] = useState(false);
 
   useEffect(() => {
     if (currentUser?.name) {
@@ -172,6 +74,17 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
+
+  const handlePickupAddressChange = useCallback((pickupAddress: string) => {
+    setFormData((prev) => ({ ...prev, pickupAddress }));
+  }, []);
+
+  const handlePickupCoordinatesChange = useCallback(
+    (pickupCoordinates: Coordinates | undefined) => {
+      setFormData((prev) => ({ ...prev, pickupCoordinates }));
+    },
+    [],
+  );
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(event.target.files || []);
@@ -254,220 +167,8 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
     return true;
   };
 
-  useEffect(() => {
-    if (formData.pickupCoordinates) {
-      setMapCenter(formData.pickupCoordinates);
-    }
-  }, [formData.pickupCoordinates]);
-
-  useEffect(() => {
-    if (formData.pickupAddress && !locationSearchTerm) {
-      setLocationSearchTerm(formData.pickupAddress);
-    }
-  }, [formData.pickupAddress, locationSearchTerm]);
-
-  const handleLocationSelection = useCallback(
-    async (
-      latitude: number,
-      longitude: number,
-      presetAddress?: string,
-      toastMessage?: string,
-    ) => {
-      try {
-        const L = await loadLeaflet();
-        const readableAddress =
-          presetAddress || (await reverseGeocode(latitude, longitude));
-
-        setFormData((prev) => ({
-          ...prev,
-          pickupAddress: readableAddress,
-          pickupCoordinates: { latitude, longitude },
-        }));
-        setLocationSearchTerm(readableAddress);
-        setMapCenter({ latitude, longitude });
-
-        if (leafletMapRef.current && L) {
-          leafletMapRef.current.setView([latitude, longitude], 15);
-          if (leafletMarkerRef.current) {
-            leafletMarkerRef.current.setLatLng([latitude, longitude]);
-          } else {
-            leafletMarkerRef.current = L.marker([latitude, longitude], {
-              icon: buildPinIcon(L),
-            }).addTo(leafletMapRef.current);
-          }
-        }
-
-        if (toastMessage) addToast(toastMessage, "success");
-      } catch (error) {
-        console.error("Location selection failed", error);
-        addToast(
-          "Could not update the map. Please check your connection and try again.",
-          "warning",
-        );
-      }
-    },
-    [addToast],
-  );
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const initializeMap = async () => {
-      try {
-        const L = await loadLeaflet();
-        if (!L || !mapContainerRef.current || cancelled) return;
-
-        const map = L.map(mapContainerRef.current).setView(
-          [mapCenter.latitude, mapCenter.longitude],
-          13,
-        );
-
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "&copy; OpenStreetMap contributors",
-        }).addTo(map);
-
-        const marker = L.marker([mapCenter.latitude, mapCenter.longitude], {
-          icon: buildPinIcon(L),
-        }).addTo(map);
-        marker.bindPopup("Move this pin to your pickup location");
-        leafletMarkerRef.current = marker;
-
-        map.on("click", (event: any) => {
-          const { lat, lng } = event.latlng;
-          handleLocationSelection(
-            lat,
-            lng,
-            undefined,
-            "Pinned location updated",
-          );
-        });
-
-        leafletMapRef.current = map;
-        mapReadyRef.current = true;
-        setIsMapReady(true);
-        invalidateSizeTimeoutRef.current = window.setTimeout(() => {
-          if (leafletMapRef.current && mapReadyRef.current) {
-            leafletMapRef.current.invalidateSize();
-          }
-        }, 300);
-      } catch (error) {
-        console.error("Map initialization failed", error);
-        addToast(
-          "Map could not load right now. Please search and enter your address.",
-          "warning",
-        );
-      }
-    };
-
-    initializeMap();
-
-    return () => {
-      cancelled = true;
-      if (invalidateSizeTimeoutRef.current) {
-        clearTimeout(invalidateSizeTimeoutRef.current);
-        invalidateSizeTimeoutRef.current = null;
-      }
-
-      if (leafletMapRef.current) {
-        leafletMapRef.current.remove();
-        leafletMapRef.current = null;
-      }
-      leafletMarkerRef.current = null;
-      mapReadyRef.current = false;
-      setIsMapReady(false);
-    };
-  }, [handleLocationSelection, addToast]);
-
-  useEffect(() => {
-    if (leafletMapRef.current && mapReadyRef.current) {
-      leafletMapRef.current.setView(
-        [mapCenter.latitude, mapCenter.longitude],
-        14,
-      );
-      if (leafletMarkerRef.current) {
-        leafletMarkerRef.current.setLatLng([
-          mapCenter.latitude,
-          mapCenter.longitude,
-        ]);
-      }
-    }
-  }, [mapCenter]);
-
-  useEffect(() => {
-    if (!locationSearchTerm || locationSearchTerm.trim().length < 3) {
-      setLocationSuggestions([]);
-      return;
-    }
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(async () => {
-      try {
-        setIsSearchingLocation(true);
-        const results = await searchLocations(
-          locationSearchTerm.trim(),
-          controller.signal,
-        );
-        if (!controller.signal.aborted) {
-          setLocationSuggestions(results);
-        }
-      } catch (error: any) {
-        if (!controller.signal.aborted) {
-          console.error("Location search error", error);
-          addToast(
-            "Unable to search that location. Please try another landmark.",
-            "warning",
-          );
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsSearchingLocation(false);
-        }
-      }
-    }, 350);
-
-    return () => {
-      clearTimeout(timeoutId);
-      controller.abort();
-    };
-  }, [locationSearchTerm, addToast]);
-
-  const handleSuggestionSelect = (suggestion: any) => {
-    const latitude = parseFloat(suggestion.lat);
-    const longitude = parseFloat(suggestion.lon);
-    handleLocationSelection(
-      latitude,
-      longitude,
-      suggestion.display_name,
-      "Location set from search",
-    );
-    setLocationSuggestions([]);
-  };
-
-  const handleUseCurrentLocation = () => {
-    if (!navigator.geolocation) {
-      addToast("Geolocation is not supported by your browser.", "warning");
-      return;
-    }
-    setIsGettingLocation(true);
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const { latitude, longitude } = position.coords;
-        await handleLocationSelection(
-          latitude,
-          longitude,
-          undefined,
-          "Picked your current location",
-        );
-        setIsGettingLocation(false);
-      },
-      (error) => {
-        addToast(`Could not get location: ${error.message}`, "error");
-        setIsGettingLocation(false);
-      },
-    );
-  };
   const overallIsLoading =
-    isSubmitting || isUploadingImages || isGettingLocation;
+    isSubmitting || isUploadingImages || isPickingLocation;
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (overallIsLoading) return;
@@ -493,9 +194,10 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
           try {
             const cloudinaryUrl = await uploadToCloudinary(file, "image");
             uploadedCloudinaryUrls.push(cloudinaryUrl);
-          } catch (error: any) {
+          } catch (error) {
+            const errorMessage = getErrorMessage(error);
             addToast(
-              `Failed to upload image ${file.name}: ${error.message || "Ensure Cloudinary is configured."}.`,
+              `Failed to upload image ${file.name}: ${errorMessage || "Ensure Cloudinary is configured."}.`,
               "error",
             );
             someUploadFailed = true;
@@ -866,104 +568,14 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
                   </label>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleUseCurrentLocation}
-                  disabled={overallIsLoading}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gray-950 px-4 py-3 font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
-                >
-                  <span aria-hidden>📍</span>{" "}
-                  {isGettingLocation
-                    ? "Finding your location..."
-                    : "Use current location"}
-                </button>
-
-                <div className="relative space-y-2">
-                  <label
-                    htmlFor="locationSearch"
-                    className="text-sm font-bold text-gray-800"
-                  >
-                    Search location or landmark
-                  </label>
-                  <input
-                    type="text"
-                    id="locationSearch"
-                    value={locationSearchTerm}
-                    onChange={(e) => setLocationSearchTerm(e.target.value)}
-                    placeholder="Baneshwor, Kalanki, nearby landmark..."
-                    className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                    autoComplete="off"
-                  />
-                  {isSearchingLocation && (
-                    <span className="absolute right-4 top-10 text-xs font-semibold text-indigo-500">
-                      Searching...
-                    </span>
-                  )}
-                  {locationSuggestions.length > 0 && (
-                    <ul className="absolute z-20 mt-2 max-h-60 w-full overflow-y-auto rounded-2xl border border-indigo-100 bg-white shadow-xl">
-                      {locationSuggestions.map((suggestion, index) => (
-                        <li
-                          key={suggestion.place_id || index}
-                          className="border-b border-gray-100 last:border-b-0"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => handleSuggestionSelect(suggestion)}
-                            className="w-full px-4 py-3 text-left hover:bg-indigo-50"
-                          >
-                            <p className="truncate font-bold text-gray-800">
-                              {suggestion.display_name?.split(",")[0]}
-                            </p>
-                            <p className="text-xs leading-snug text-gray-600">
-                              {suggestion.display_name}
-                            </p>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <label
-                    htmlFor="pickupAddress"
-                    className="text-sm font-bold text-gray-800"
-                  >
-                    Pickup/address location{" "}
-                    <span className="text-red-500">*</span>
-                  </label>
-                  <textarea
-                    name="pickupAddress"
-                    id="pickupAddress"
-                    value={formData.pickupAddress}
-                    onChange={handleChange}
-                    required
-                    rows={3}
-                    placeholder="Type your area, street, house number, or nearby landmark. You can type manually if location permission fails."
-                    className="min-h-[110px] w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                  />
-                  {formData.pickupCoordinates && (
-                    <p className="rounded-xl bg-slate-50 px-3 py-2 text-[11px] text-gray-500">
-                      Admin/debug coordinates:{" "}
-                      {formData.pickupCoordinates.latitude.toFixed(5)},{" "}
-                      {formData.pickupCoordinates.longitude.toFixed(5)}
-                    </p>
-                  )}
-                </div>
-
-                <div className="overflow-hidden rounded-3xl border border-gray-200 bg-slate-50 shadow-inner">
-                  <div
-                    ref={mapContainerRef}
-                    className="h-[320px] w-full sm:h-[380px] lg:h-[420px]"
-                    aria-label="Location selector map with movable pin"
-                  />
-                  {!isMapReady && (
-                    <p className="p-3 text-xs text-gray-600">
-                      Loading map. If it does not load, you can still type your
-                      address above.
-                    </p>
-                  )}
-                </div>
+                <LocationPicker
+                  pickupAddress={formData.pickupAddress}
+                  pickupCoordinates={formData.pickupCoordinates}
+                  onAddressChange={handlePickupAddressChange}
+                  onCoordinatesChange={handlePickupCoordinatesChange}
+                  onLoadingChange={setIsPickingLocation}
+                  disabled={isSubmitting || isUploadingImages}
+                />
 
                 <div className="space-y-2">
                   <label
@@ -998,7 +610,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
                   {overallIsLoading
                     ? isUploadingImages
                       ? "Uploading photos..."
-                      : isGettingLocation
+                      : isPickingLocation
                         ? "Finding location..."
                         : "Posting request..."
                     : "Post repair request"}
