@@ -45,13 +45,24 @@ const ProductDetailPage: React.FC = () => {
   const averageRating = productReviews.length > 0
     ? productReviews.reduce((acc, review) => acc + review.rating, 0) / productReviews.length
     : 0;
+  const productImageUrl = product.imageUrls?.[0];
 
   return (
     <div className="bg-white py-8 px-4 sm:px-6 lg:px-8">
       <div className="container mx-auto">
         <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
           <div>
-            <img src={product.imageUrls[0] || "https://picsum.photos/seed/product/600/400"} alt={product.name} className="w-full h-auto object-cover rounded-lg shadow-lg" />
+            {productImageUrl ? (
+              <img src={productImageUrl} alt={product.name} className="w-full h-auto object-cover rounded-lg shadow-lg" />
+            ) : (
+              <div className="min-h-[320px] rounded-lg border border-dashed border-slate-300 bg-gradient-to-br from-slate-50 to-slate-100 shadow-inner flex flex-col items-center justify-center text-slate-500 p-8 text-center">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 mb-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v10.5c0 .621.504 1.125 1.125 1.125z" />
+                </svg>
+                <p className="text-lg font-semibold text-slate-600">No image available</p>
+                <p className="mt-1 text-sm">Please contact us for more product details.</p>
+              </div>
+            )}
           </div>
           <div>
             <h1 className="text-3xl lg:text-4xl font-bold text-gray-800">{product.name}</h1>

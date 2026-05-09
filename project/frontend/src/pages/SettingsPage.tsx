@@ -33,6 +33,7 @@ const SettingsPage: React.FC = () => {
   const [profilePicturePreview, setProfilePicturePreview] = useState<string | null>(null);
   const [isUploadingProfilePic, setIsUploadingProfilePic] = useState(false);
   const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
+  const profileInitial = (currentUser?.name || currentUser?.username || "U").trim().charAt(0).toUpperCase() || "U";
 
   useEffect(() => {
     const isCurrentlyDark = document.documentElement.classList.contains("dark");
@@ -197,7 +198,13 @@ const SettingsPage: React.FC = () => {
             <div>
               <label className={labelClasses}>Profile Picture</label>
               <div className="mt-2 flex items-center space-x-4">
-                <img src={profilePicturePreview || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser?.name || currentUser?.username || "U")}&background=random&color=fff`} alt="Profile preview" className="h-20 w-20 rounded-full object-cover shadow"/>
+                {profilePicturePreview ? (
+                  <img src={profilePicturePreview} alt="Profile preview" className="h-20 w-20 rounded-full object-cover shadow"/>
+                ) : (
+                  <div className="h-20 w-20 rounded-full bg-indigo-100 text-indigo-700 shadow flex items-center justify-center text-2xl font-semibold" aria-label="Profile preview placeholder">
+                    {profileInitial}
+                  </div>
+                )}
                 <div className="flex-grow">
                   <input type="file" id="settingsProfilePictureFile" accept="image/*" onChange={handleProfilePictureFileChange} className="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-violet-50 file:text-violet-700 hover:file:bg-violet-100" />
                   {profilePictureFile && <button type="button" onClick={clearProfilePictureSelection} className="mt-1 text-xs text-red-600 hover:underline">Clear selection</button>}

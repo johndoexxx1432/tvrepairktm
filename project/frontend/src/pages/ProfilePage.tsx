@@ -34,12 +34,12 @@ const ProfilePage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [updateMessage, setUpdateMessage] = useState<string | null>(null);
   const [profileImageVersion, setProfileImageVersion] = useState(() => Date.now());
-  const currentProfileImageSrc =
-    profile?.profilePictureUrl
-      ? profile.profilePictureUrl.includes("v=")
-        ? profile.profilePictureUrl
-        : appendCacheBuster(profile.profilePictureUrl, profileImageVersion)
-      : `https://ui-avatars.com/api/?name=${encodeURIComponent(profile?.name || profile?.username || "U")}&background=random&color=fff`;
+  const currentProfileImageSrc = profile?.profilePictureUrl
+    ? profile.profilePictureUrl.includes("v=")
+      ? profile.profilePictureUrl
+      : appendCacheBuster(profile.profilePictureUrl, profileImageVersion)
+    : null;
+  const profileInitial = (profile?.name || profile?.username || "U").trim().charAt(0).toUpperCase() || "U";
 
   const myReviews = useMemo(() => {
     if (!currentUser?.id) return [];
@@ -288,11 +288,17 @@ const ProfilePage: React.FC = () => {
         <p><span className="font-semibold">Email:</span> {profile.email || "-"}</p>
         <div>
           <p className="font-semibold">Current profile image:</p>
-          <img
-            src={currentProfileImageSrc}
-            alt="Current profile"
-            className="mt-2 h-24 w-24 rounded-full border object-cover"
-          />
+          {currentProfileImageSrc ? (
+            <img
+              src={currentProfileImageSrc}
+              alt="Current profile"
+              className="mt-2 h-24 w-24 rounded-full border object-cover"
+            />
+          ) : (
+            <div className="mt-2 h-24 w-24 rounded-full border bg-indigo-100 text-indigo-700 flex items-center justify-center text-3xl font-semibold" aria-label="Current profile placeholder">
+              {profileInitial}
+            </div>
+          )}
         </div>
         <div>
           <div className="mb-1 flex items-center justify-between">

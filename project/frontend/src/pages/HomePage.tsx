@@ -265,7 +265,13 @@ const HomePage: React.FC = () => {
               </h4>
               {latestBlogPosts.length > 0 ? (
                 <Link to={`/blog/${latestBlogPosts[0].id}`} className="block bg-white rounded-lg shadow-md overflow-hidden group hover:shadow-lg transition-shadow">
-                  <img src={latestBlogPosts[0].imageUrls?.[0] || `https://picsum.photos/seed/${latestBlogPosts[0].id}/400/200`} alt={latestBlogPosts[0].title} className="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-300"/>
+                  {latestBlogPosts[0].imageUrls?.[0] ? (
+                    <img src={latestBlogPosts[0].imageUrls[0]} alt={latestBlogPosts[0].title} className="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-300"/>
+                  ) : (
+                    <div className="w-full h-32 bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center text-sm font-medium text-slate-500">
+                      No image available
+                    </div>
+                  )}
                   <div className="p-3">
                     <p className="text-xs text-blue-600 font-semibold">{latestBlogPosts[0].category}</p>
                     <h5 className="font-bold text-base text-gray-800 mt-1">
