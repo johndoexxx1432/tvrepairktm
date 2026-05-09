@@ -146,8 +146,18 @@ const SectionIconMap: React.FC<{iconIdentifier: string, className?: string, isTe
   if (isTeam && (iconIdentifier.startsWith("http") || iconIdentifier.startsWith("/"))) {
     return <img src={iconIdentifier} alt={altText || "Team Member"} className={defaultClasses} />;
   }
-  if (isTeam) { 
-    return <img src={`https://ui-avatars.com/api/?name=${encodeURIComponent(altText || iconIdentifier.substring(0,2))}&size=128&background=random&color=fff`} alt={altText || "Team Member"} className={defaultClasses} />;
+  if (isTeam) {
+    const initials = (altText || iconIdentifier || "TM")
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map(part => part[0]?.toUpperCase())
+      .join("") || "TM";
+    return (
+      <div className={`${defaultClasses} bg-indigo-100 text-indigo-700 flex items-center justify-center font-semibold`}>
+        {initials}
+      </div>
+    );
   }
 
   const svgIcons: Record<string, JSX.Element> = {

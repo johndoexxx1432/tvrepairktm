@@ -158,7 +158,7 @@ const ServicesPage: React.FC = () => {
       "@context": "https://schema.org",
       "@type": "LocalBusiness",
       "name": "TV Repair Kathmandu",
-      "image": "https://picsum.photos/seed/logo/200/200",
+      "image": `${window.location.origin}/logo.png`,
       "url": window.location.origin,
       "telephone": contactContent.contactInfo?.phones?.[0] || contactContent?.body?.match(/\d{10}/)?.[0] || "",
       "address": {

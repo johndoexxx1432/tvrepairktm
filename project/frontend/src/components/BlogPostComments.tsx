@@ -28,6 +28,16 @@ const BlogPostComments: React.FC<BlogPostCommentsProps> = ({ postId }) => {
     });
     const [isSubmittingComment, setIsSubmittingComment] = useState(false);
 
+    const getInitials = (name: string) => {
+        const initials = name
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(part => part[0]?.toUpperCase())
+            .join("");
+        return initials || "U";
+    };
+
     useEffect(() => {
         if (postId) {
             loadCommentsForPost(postId);
@@ -158,11 +168,17 @@ const BlogPostComments: React.FC<BlogPostCommentsProps> = ({ postId }) => {
                     {commentsToDisplay.map(comment => (
                         <div key={comment.id} className="p-4 bg-white rounded-lg shadow border border-gray-200">
                             <div className="flex items-start space-x-3">
-                                <img 
-                                    src={comment.authorProfilePicUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(comment.authorName)}&background=random&color=fff&size=40`} 
-                                    alt={comment.authorName} 
-                                    className="w-10 h-10 rounded-full object-cover flex-shrink-0"
-                                />
+                                {comment.authorProfilePicUrl ? (
+                                    <img
+                                        src={comment.authorProfilePicUrl}
+                                        alt={comment.authorName}
+                                        className="w-10 h-10 rounded-full object-cover flex-shrink-0"
+                                    />
+                                ) : (
+                                    <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-semibold flex-shrink-0" aria-label={`${comment.authorName} avatar`}>
+                                        {getInitials(comment.authorName)}
+                                    </div>
+                                )}
                                 <div className="flex-1">
                                     <div className="flex items-center justify-between">
                                         <p className="text-sm font-semibold text-gray-800">{comment.authorName}</p>

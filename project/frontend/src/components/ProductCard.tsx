@@ -9,9 +9,7 @@ interface ProductCardProps {
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
-  const displayImageUrl = (product.imageUrls && product.imageUrls.length > 0)
-    ? product.imageUrls[0]
-    : `https://picsum.photos/seed/${product.id}/400/300`;
+  const displayImageUrl = product.imageUrls?.[0];
 
   const getConditionColor = (condition: Product['condition']) => {
     switch (condition) {
@@ -32,7 +30,16 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   return (
     <Link to={`/products/${product.id}`} className="bg-white rounded-lg shadow-lg overflow-hidden flex flex-col group transition-all duration-300 hover:shadow-2xl hover:-translate-y-1">
       <div className="relative">
-        <img src={displayImageUrl} alt={product.name} className="w-full h-48 object-cover" />
+        {displayImageUrl ? (
+          <img src={displayImageUrl} alt={product.name} className="w-full h-48 object-cover" />
+        ) : (
+          <div className="w-full h-48 bg-gradient-to-br from-slate-100 to-slate-200 flex flex-col items-center justify-center text-slate-500" aria-label="No product image available">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 mb-2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v10.5c0 .621.504 1.125 1.125 1.125z" />
+            </svg>
+            <span className="text-sm font-medium">No image available</span>
+          </div>
+        )}
         <div className={`absolute top-2 right-2 px-2 py-0.5 text-xs font-semibold rounded-full ${getConditionColor(product.condition)}`}>
           {getConditionLabel(product.condition)}
         </div>

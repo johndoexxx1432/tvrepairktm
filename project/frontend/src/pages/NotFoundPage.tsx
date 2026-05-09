@@ -17,11 +17,15 @@ const NotFoundPage: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gray-100 text-center px-4">
-      <img
-        src="https://picsum.photos/seed/404page/300/300"
-        alt="Confused Robot"
-        className="w-64 h-64 mb-8 rounded-full shadow-lg"
-      />
+      <div className="w-64 h-64 mb-8 rounded-full bg-gradient-to-br from-indigo-100 via-white to-red-100 shadow-lg flex items-center justify-center" aria-hidden="true">
+        <div className="relative h-32 w-40 rounded-2xl border-4 border-slate-700 bg-white shadow-inner">
+          <div className="absolute -top-5 left-1/2 h-5 w-1 -translate-x-1/2 bg-slate-700" />
+          <div className="absolute -top-8 left-1/2 h-4 w-4 -translate-x-1/2 rounded-full bg-red-500" />
+          <div className="absolute left-8 top-10 h-4 w-4 rounded-full bg-slate-700" />
+          <div className="absolute right-8 top-10 h-4 w-4 rounded-full bg-slate-700" />
+          <div className="absolute bottom-8 left-1/2 h-1.5 w-16 -translate-x-1/2 rounded-full bg-slate-300" />
+        </div>
+      </div>
       <h1 className="text-6xl font-bold text-red-500 mb-4">404</h1>
       <h2 className="text-3xl font-semibold text-gray-800 mb-6">Oops! Page Not Found.</h2>
       <p className="text-lg text-gray-600 mb-8 max-w-md">
