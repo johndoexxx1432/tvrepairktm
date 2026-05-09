@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Routes, Route, Navigate, useLocation, Link } from "react-router-dom";
+import React, { Suspense, useEffect, useState } from "react";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import { subscribeUser } from "./services/pushService";
 
@@ -15,33 +15,42 @@ import PWAInstallPrompt from "./components/PWAInstallPrompt";
 import LoadingSpinner from "./components/LoadingSpinner";
 import OfflineBanner from "./components/OfflineBanner";
 
-import HomePage from "./pages/HomePage";
-import RepairPage from "./pages/RepairPage";
-import TrackRepairPage from "./pages/TrackRepairPage";
-import AboutUsPage from "./pages/AboutUsPage";
-import ServicesPage from "./pages/ServicesPage";
-import WhyChooseUsPage from "./pages/WhyChooseUsPage";
-import ContactPage from "./pages/ContactPage";
-import FAQPage from "./pages/FAQPage";
-import BlogPage from "./pages/BlogPage";
-import BlogPostDetailPage from "./pages/BlogPostDetailPage";
-import TipsPage from "./pages/TipsPage";
-import WorksPage from "./pages/WorksPage";
-import RecordsPage from "./pages/RecordsPage";
-import ProductsPage from "./pages/ProductsPage";
-import ProductDetailPage from "./pages/ProductDetailPage";
-import LoginPage from "./pages/LoginPage";
-import ProfilePage from "./pages/ProfilePage";
-import SettingsPage from "./pages/SettingsPage";
-import ChangePasswordPage from "./pages/ChangePasswordPage";
-import ForgotPasswordPage from "./pages/ForgotPasswordPage";
-import ResetPasswordPage from "./pages/ResetPasswordPage";
-import NotFoundPage from "./pages/NotFoundPage";
-import AdminLayout from "./pages/admin/AdminLayout";
-
 import { useAuth } from "./contexts/AuthContext";
 import { useContent } from "./contexts/ContentContext";
 import { useData } from "./contexts/DataContext";
+
+const HomePage = React.lazy(() => import("./pages/HomePage"));
+const RepairPage = React.lazy(() => import("./pages/RepairPage"));
+const TrackRepairPage = React.lazy(() => import("./pages/TrackRepairPage"));
+const AboutUsPage = React.lazy(() => import("./pages/AboutUsPage"));
+const ServicesPage = React.lazy(() => import("./pages/ServicesPage"));
+const WhyChooseUsPage = React.lazy(() => import("./pages/WhyChooseUsPage"));
+const ContactPage = React.lazy(() => import("./pages/ContactPage"));
+const FAQPage = React.lazy(() => import("./pages/FAQPage"));
+const BlogPage = React.lazy(() => import("./pages/BlogPage"));
+const BlogPostDetailPage = React.lazy(() => import("./pages/BlogPostDetailPage"));
+const TipsPage = React.lazy(() => import("./pages/TipsPage"));
+const WorksPage = React.lazy(() => import("./pages/WorksPage"));
+const RecordsPage = React.lazy(() => import("./pages/RecordsPage"));
+const ProductsPage = React.lazy(() => import("./pages/ProductsPage"));
+const ProductDetailPage = React.lazy(() => import("./pages/ProductDetailPage"));
+const LoginPage = React.lazy(() => import("./pages/LoginPage"));
+const ProfilePage = React.lazy(() => import("./pages/ProfilePage"));
+const SettingsPage = React.lazy(() => import("./pages/SettingsPage"));
+const ChangePasswordPage = React.lazy(() => import("./pages/ChangePasswordPage"));
+const ForgotPasswordPage = React.lazy(() => import("./pages/ForgotPasswordPage"));
+const ResetPasswordPage = React.lazy(() => import("./pages/ResetPasswordPage"));
+const NotFoundPage = React.lazy(() => import("./pages/NotFoundPage"));
+const AdminLayout = React.lazy(() => import("./pages/admin/AdminLayout"));
+
+const RouteLoadingFallback = () => (
+  <div className="flex min-h-[40vh] w-full items-center justify-center px-4 py-16" role="status" aria-live="polite">
+    <div className="flex items-center gap-3 rounded-full border border-blue-100 bg-white px-5 py-3 text-sm font-semibold text-blue-700 shadow-sm">
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-blue-200 border-t-blue-600" aria-hidden />
+      Loading page...
+    </div>
+  </div>
+);
 
 const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
   const { currentUser, isLoading } = useAuth();
@@ -74,68 +83,70 @@ const App: React.FC = () => {
   }
   
   const routedContent = (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route
-        path="/profile"
-        element={
-          <ProtectedRoute>
-            <ProfilePage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/profile/:id"
-        element={
-          <ProtectedRoute>
-            <Navigate to="/profile" replace />
-          </ProtectedRoute>
-        }
-      />
-      <Route path="/repair" element={<RepairPage />} />
-      <Route path="/track" element={<TrackRepairPage />} />
-      <Route path="/track/:id" element={<TrackRepairPage />} />
-      <Route path="/about" element={<AboutUsPage />} />
-      <Route path="/services" element={<ServicesPage />} />
-      <Route path="/why-choose-us" element={<WhyChooseUsPage />} />
-      <Route path="/contact" element={<ContactPage />} />
-      <Route path="/faq" element={<FAQPage />} />
-      <Route path="/blog" element={<BlogPage />} />
-      <Route path="/blog/:postId" element={<BlogPostDetailPage />} />
-      <Route path="/tips" element={<TipsPage />} />
-      <Route path="/works" element={<WorksPage />} />
-      <Route path="/records" element={<RecordsPage />} />
-      <Route path="/products" element={<ProductsPage />} />
-      <Route path="/products/:productId" element={<ProductDetailPage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-      <Route path="/reset-password" element={<ResetPasswordPage />} />
-      <Route
-        path="/settings"
-        element={
-          <ProtectedRoute>
-            <SettingsPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/change-password"
-        element={
-          <ProtectedRoute>
-            <ChangePasswordPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/admin/*"
-        element={
-          <ProtectedRoute>
-            <AdminLayout />
-          </ProtectedRoute>
-        }
-      />
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+    <Suspense fallback={<RouteLoadingFallback />}>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile/:id"
+          element={
+            <ProtectedRoute>
+              <Navigate to="/profile" replace />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/repair" element={<RepairPage />} />
+        <Route path="/track" element={<TrackRepairPage />} />
+        <Route path="/track/:id" element={<TrackRepairPage />} />
+        <Route path="/about" element={<AboutUsPage />} />
+        <Route path="/services" element={<ServicesPage />} />
+        <Route path="/why-choose-us" element={<WhyChooseUsPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/faq" element={<FAQPage />} />
+        <Route path="/blog" element={<BlogPage />} />
+        <Route path="/blog/:postId" element={<BlogPostDetailPage />} />
+        <Route path="/tips" element={<TipsPage />} />
+        <Route path="/works" element={<WorksPage />} />
+        <Route path="/records" element={<RecordsPage />} />
+        <Route path="/products" element={<ProductsPage />} />
+        <Route path="/products/:productId" element={<ProductDetailPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute>
+              <SettingsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/change-password"
+          element={
+            <ProtectedRoute>
+              <ChangePasswordPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/*"
+          element={
+            <ProtectedRoute>
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
   );
 
   return (

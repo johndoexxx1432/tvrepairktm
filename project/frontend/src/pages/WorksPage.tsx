@@ -12,7 +12,7 @@ const WorksPage: React.FC = () => {
   const worksBadge = worksPageContent?.labels?.badge || "Our Work";
   const worksEmptyState = worksPageContent?.labels?.emptyState || "No completed public repair works available yet.";
 
-  const completedRepairs = repairRequests.filter((request) => ["REPAIRED", "DELIVERED"].includes(request.status));
+  const completedRepairs = repairRequests.filter((request) => ["READY", "DELIVERED"].includes(request.status));
   const publicRepairs = completedRepairs.filter((request) => request.isPublic === true);
   const works = (publicRepairs.length > 0 ? publicRepairs : completedRepairs)
     .sort((a, b) => {

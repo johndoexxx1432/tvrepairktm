@@ -2,13 +2,20 @@ import React, { useMemo, useRef } from "react";
 
 import { Link } from "react-router-dom";
 import { useData } from "@/contexts/DataContext";
+import { useContent } from "@/contexts/ContentContext";
 
-// Helper to get YouTube thumbnail
-const getYouTubeThumbnail = (url: string): string | null => {
-    if (!url) return null;
-    const youtubeRegex = /^(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
-    const match = url.match(youtubeRegex);
-    return match ? `https://i.ytimg.com/vi/${match[1]}/hqdefault.jpg` : null;
+const isValidImageUrl = (url?: string | null): url is string => {
+    if (!url) return false;
+
+    const trimmedUrl = url.trim();
+    const blockedPlaceholderHost = ["picsum", "photos"].join(".");
+
+    return trimmedUrl.length > 0 && !trimmedUrl.includes(blockedPlaceholderHost);
+};
+
+const getFirstValidImage = (urls?: Array<string | null | undefined>): string | null => {
+    const firstUrl = urls?.[0]?.trim();
+    return isValidImageUrl(firstUrl) ? firstUrl : null;
 };
 
 // Video Play Icon
@@ -20,7 +27,7 @@ const VideoIcon = () => (
 
 interface Story {
     id: string;
-    type: "product" | "repair" | "blog" | "tip" | "faq" | "service";
+    type: "product" | "repair" | "blog" | "tip" | "service";
     title: string;
     thumbnailUrl: string;
     link: string;
@@ -41,9 +48,8 @@ const StorySlider: React.FC<StorySliderProps> = ({ fullBleed = false }) => {
         blogPosts = [],
         products = [],
         repairRequests = [],
-        faqItems = [],
-        servicesContent = []
     } = useData();
+    const { servicesContent } = useContent();
 
     const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -55,11 +61,14 @@ const StorySlider: React.FC<StorySliderProps> = ({ fullBleed = false }) => {
         products
             .filter((p) => p.isPublished)
             .forEach((p) => {
+                const thumbnail = getFirstValidImage(p.imageUrls);
+                if (!thumbnail) return;
+
                 datedStories.push({
                     id: `prod-${p.id}`,
                     type: "product",
                     title: p.name,
-                    thumbnailUrl: p.imageUrls?.[0] || `https://picsum.photos/seed/prod-${p.id}/300/400`,
+                    thumbnailUrl: thumbnail,
                     link: `/products/${p.id}`,
                     sortDate: new Date(p.createdAt),
                     metadata: { price: p.price }
@@ -70,11 +79,14 @@ const StorySlider: React.FC<StorySliderProps> = ({ fullBleed = false }) => {
         repairRequests
             .filter((r) => r.isPublic)
             .forEach((r) => {
+                const thumbnail = getFirstValidImage(r.issueImageUrls);
+                if (!thumbnail) return;
+
                 datedStories.push({
                     id: `repair-${r.id}`,
                     type: "repair",
                     title: `${r.brand} ${r.tvType} Repair`,
-                    thumbnailUrl: r.issueImageUrls?.[0] || `https://picsum.photos/seed/repair-${r.id}/300/400`,
+                    thumbnailUrl: thumbnail,
                     link: `/track/${r.id}`,
                     sortDate: new Date(r.submissionDate),
                     metadata: { status: r.status }
@@ -85,10 +97,8 @@ const StorySlider: React.FC<StorySliderProps> = ({ fullBleed = false }) => {
         blogPosts
             .filter((p) => p.status === "Published")
             .forEach((p) => {
-                const isVideo = !!p.videoUrl;
-                const thumbnail = isVideo
-                    ? getYouTubeThumbnail(p.videoUrl!) || p.imageUrls?.[0] || `https://picsum.photos/seed/blog-${p.id}/300/400`
-                    : p.imageUrls?.[0] || `https://picsum.photos/seed/blog-${p.id}/300/400`;
+                const thumbnail = getFirstValidImage(p.imageUrls);
+                if (!thumbnail) return;
                 
                 datedStories.push({
                     id: `blog-${p.id}`,
@@ -97,37 +107,26 @@ const StorySlider: React.FC<StorySliderProps> = ({ fullBleed = false }) => {
                     thumbnailUrl: thumbnail,
                     link: `/blog/${p.id}`,
                     sortDate: new Date(p.createdAt),
-                    metadata: { isVideo }
+                    metadata: { isVideo: !!p.videoUrl }
                 });
             });
 
-        // 4. FAQs (take a few featured ones)
-        if (faqItems) {
-            faqItems
-                .sort((a, b) => a.order - b.order)
-                .slice(0, 3)
-                .forEach((f) => {
-                    undatedStories.push({
-                        id: `faq-${f.id}`,
-                        type: "faq",
-                        title: f.question,
-                        thumbnailUrl: `https://picsum.photos/seed/faq-${f.id}/300/400`,
-                        link: "/faq"
-                    });
-                });
-        }
+        // FAQs have no real image field in the current data model, so they are intentionally skipped.
 
-        // 5. Services (take a few featured ones)
+        // 4. Services (take a few featured ones with real images)
         if (servicesContent?.serviceItems) {
-            servicesContent.serviceItems
+            [...servicesContent.serviceItems]
                 .sort((a, b) => a.order - b.order)
                 .slice(0, 3)
                 .forEach((s) => {
+                    const thumbnail = getFirstValidImage([s.imageUrl]);
+                    if (!thumbnail) return;
+
                     undatedStories.push({
                         id: `service-${s.id}`,
                         type: "service",
                         title: s.title,
-                        thumbnailUrl: `https://picsum.photos/seed/service-${s.id}/300/400`,
+                        thumbnailUrl: thumbnail,
                         link: "/services"
                     });
                 });
@@ -136,7 +135,7 @@ const StorySlider: React.FC<StorySliderProps> = ({ fullBleed = false }) => {
         datedStories.sort((a, b) => b.sortDate!.getTime() - a.sortDate!.getTime());
 
         return [...datedStories, ...undatedStories].slice(0, 20);
-    }, [blogPosts, products, repairRequests, faqItems, servicesContent]);
+    }, [blogPosts, products, repairRequests, servicesContent]);
 
     const scroll = (direction: "left" | "right") => {
         if (scrollContainerRef.current) {
@@ -157,7 +156,6 @@ const StorySlider: React.FC<StorySliderProps> = ({ fullBleed = false }) => {
         repair: { label: "Repair", color: "bg-yellow-600" },
         blog: { label: "Blog", color: "bg-green-500" },
         tip: { label: "Tip", color: "bg-cyan-500" },
-        faq: { label: "FAQ", color: "bg-purple-500" },
         service: { label: "Service", color: "bg-indigo-500" }
     };
 

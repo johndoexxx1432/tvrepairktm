@@ -1,6 +1,7 @@
 import React from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { RepairRequest, RepairStatus } from '../types';
+import { formatPreferredPickupTime, getPickupNavigationUrl } from "../utils/repairDisplay";
 
 interface RepairStatusCardProps {
   request: RepairRequest;
@@ -8,16 +9,14 @@ interface RepairStatusCardProps {
 
 const getStatusColor = (status: RepairStatus): string => {
   switch (status) {
-    case RepairStatus.REQUESTED: return 'bg-blue-100 text-blue-800';
-    case RepairStatus.PICKED_UP: return 'bg-indigo-100 text-indigo-800';
+    case RepairStatus.SUBMITTED: return 'bg-blue-100 text-blue-800';
+    case RepairStatus.RECEIVED: return 'bg-indigo-100 text-indigo-800';
     case RepairStatus.DIAGNOSING:
-    case RepairStatus.DIAGNOSED: return 'bg-yellow-100 text-yellow-800';
-    case RepairStatus.QUOTE_APPROVED:
+    case RepairStatus.WAITING_PARTS: return 'bg-yellow-100 text-yellow-800';
     case RepairStatus.REPAIRING: return 'bg-purple-100 text-purple-800';
-    case RepairStatus.REPAIRED: return 'bg-green-100 text-green-800';
+    case RepairStatus.READY: return 'bg-green-100 text-green-800';
     case RepairStatus.DELIVERED: return 'bg-teal-100 text-teal-800';
-    case RepairStatus.CANCELLED:
-    case RepairStatus.QUOTE_REJECTED: return 'bg-red-100 text-red-800';
+    case RepairStatus.CANCELLED: return 'bg-red-100 text-red-800';
     default: return 'bg-gray-100 text-gray-800';
   }
 };
@@ -28,6 +27,7 @@ const RepairStatusCard: React.FC<RepairStatusCardProps> = ({ request }) => {
     ? `${request.issueDescription.substring(0, 100)}${request.issueDescription.length > 100 ? "..." : ""}`
     : "Details not available.";
   const showSensitiveDetails = isAdmin && (request.contactNumber || request.pickupAddress);
+  const pickupNavigationUrl = isAdmin ? getPickupNavigationUrl(request) : null;
 
   return (
     <div className="bg-white shadow-lg rounded-lg p-6 mb-6 border border-gray-200 hover:shadow-xl transition-shadow duration-300">
@@ -56,13 +56,23 @@ const RepairStatusCard: React.FC<RepairStatusCardProps> = ({ request }) => {
        <div className="mt-4 text-xs text-gray-500">
         <p>Requested by: {request.userName}</p>
         {request.preferredPickupTime && (
-          <p>Preferred pickup time: {new Date(request.preferredPickupTime).toLocaleString()}</p>
+          <p>Preferred pickup time: {formatPreferredPickupTime(request.preferredPickupTime)}</p>
         )}
         {showSensitiveDetails && (
           <p>
             Contact: {request.contactNumber ?? "N/A"}
             {request.pickupAddress ? ` · Pickup at ${request.pickupAddress}` : ""}
           </p>
+        )}
+        {pickupNavigationUrl && (
+          <a
+            href={pickupNavigationUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
+          >
+            Navigate to Pickup Location
+          </a>
         )}
         {request.deliveryOption === 'delivery-requested' && (
             <p>Delivery Requested. Charge: Rs. {request.deliveryCharge !== undefined ? request.deliveryCharge : 'To be quoted'}</p>

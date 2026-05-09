@@ -45,12 +45,11 @@ type FeedItem = {
 
 const getStatusColor = (status: string): string => {
   switch (status) {
-    case "REQUESTED":
+    case "SUBMITTED":
       return "text-blue-500";
     case "REPAIRING":
-    case "QUOTE_APPROVED":
       return "text-purple-500";
-    case "REPAIRED":
+    case "READY":
       return "text-green-500";
     case "DELIVERED":
       return "text-teal-500";
@@ -64,10 +63,10 @@ const HomePage: React.FC = () => {
 
   const completedRepairs =
     HISTORICAL_REPAIR_COUNT +
-    repairRequests.filter((r) => ["REPAIRED", "DELIVERED"].includes(r.status)).length;
+    repairRequests.filter((r) => ["READY", "DELIVERED"].includes(r.status)).length;
   const totalRequests = HISTORICAL_REPAIR_COUNT + repairRequests.length;
   const activeRepairs = repairRequests.filter((r) =>
-    ["PICKED_UP", "DIAGNOSING", "DIAGNOSED", "QUOTE_APPROVED", "REPAIRING"].includes(r.status)
+    ["RECEIVED", "DIAGNOSING", "WAITING_PARTS", "REPAIRING"].includes(r.status)
   ).length;
   const latestBlogPosts = blogPosts
     .filter((p) => p.status === PostStatus.Published)
@@ -81,7 +80,7 @@ const HomePage: React.FC = () => {
   }
 
   const publishedPosts = blogPosts.filter((post) => post.status === PostStatus.Published);
-  const completedWorks = repairRequests.filter((request) => ["REPAIRED", "DELIVERED"].includes(request.status));
+  const completedWorks = repairRequests.filter((request) => ["READY", "DELIVERED"].includes(request.status));
   const publicCompletedWorks = completedWorks.filter((request) => request.isPublic === true);
   const feedWorksSource = publicCompletedWorks.length > 0 ? publicCompletedWorks : completedWorks;
 

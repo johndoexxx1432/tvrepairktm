@@ -1,4 +1,10 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
+import React, {
+  useEffect,
+  useState,
+  useCallback,
+  useContext,
+  createContext,
+} from "react";
 
 // This interface is defined here to break the circular dependency between types.ts and constants.ts
 export interface FormFieldOption {
@@ -20,14 +26,14 @@ export interface UserPreferences {
 
 export interface User {
   id: string;
-  username: string; 
+  username: string;
   email: string;
-  password?: string; 
+  password?: string;
   role: UserRole;
-  name?: string; 
-  contactNumber?: string; 
-  profilePictureUrl?: string; 
-  preferences?: any; //UserPreferences      replaced.   
+  name?: string;
+  contactNumber?: string;
+  profilePictureUrl?: string;
+  preferences?: any; //UserPreferences      replaced.
   socialProvider?: "google" | "facebook" | "x" | "github" | string;
   isVerified?: boolean;
   pointsBalance?: number;
@@ -35,16 +41,20 @@ export interface User {
 }
 
 export enum RepairStatus {
-  REQUESTED = "REQUESTED",
-  PICKED_UP = "PICKED_UP",
+  SUBMITTED = "SUBMITTED",
+  RECEIVED = "RECEIVED",
   DIAGNOSING = "DIAGNOSING",
-  DIAGNOSED = "DIAGNOSED",
-  QUOTE_APPROVED = "QUOTE_APPROVED",
-  QUOTE_REJECTED = "QUOTE_REJECTED",
+  WAITING_PARTS = "WAITING_PARTS",
   REPAIRING = "REPAIRING",
-  REPAIRED = "REPAIRED",
+  READY = "READY",
   DELIVERED = "DELIVERED",
   CANCELLED = "CANCELLED",
+}
+
+export enum PaymentStatus {
+  UNPAID = "UNPAID",
+  PARTIAL = "PARTIAL",
+  PAID = "PAID",
 }
 
 export enum TVType {
@@ -59,28 +69,31 @@ export enum TVType {
 
 export interface RepairRequest {
   id: string;
-  userId?: string;
-  userName: string; 
+  ticketNo?: string;
+  userId?: string | null;
+  userName: string;
   customerEmail?: string;
   tvType: TVType;
   brand: string;
   model?: string;
-  issueDescription?: string;
+  issueDescription: string;
   issueImageUrls?: string[];
   preferredPickupTime?: string; // ISO string
-  details: string;           // later added.
-  status: string;
- // status: RepairStatus;               replaced with avobe
+  status: RepairStatus | string;
   submissionDate: string; // ISO string
   lastUpdateDate: string; // ISO string
-  issueDescription?: string;
-  issueImageUrls?: string[];
-  preferredPickupTime?: string; // ISO string
+  pickupAddress?: string;
+  pickupCoordinates?: { latitude: number; longitude: number } | null;
+  contactNumber?: string;
   notificationPreference?: "email" | "whatsapp";
   notifyOnUpdates?: boolean;
   adminNotes?: string;
+  internalNotes?: string;
   estimatedCost?: number;
   actualCost?: number;
+  paidAmount?: number;
+  balanceAmount?: number;
+  paymentStatus?: PaymentStatus | string;
   deliveryOption: "pickup" | "delivery-requested";
   deliveryCharge?: number;
   isPublic?: boolean;
@@ -96,18 +109,18 @@ export type ToastMessage = {
 
 export type DeliveryDistanceOption = {
   label: string;
-  baseCharge: number; 
-  notes?: string; 
+  baseCharge: number;
+  notes?: string;
 };
 
 export type TextContentBlock = {
   type: "text";
-  content: string; 
+  content: string;
 };
 
 export type ImageContentBlock = {
   type: "image";
-  imageUrlsIndex: number; 
+  imageUrlsIndex: number;
   altText?: string;
   caption?: string;
 };
@@ -128,10 +141,10 @@ export interface BlogPost {
   updatedAt: string; // ISO string
   //author: string;        replaced with avobe.
   snippet: string;
-  fullContentBlocks: ContentBlock[]; 
-  imageUrls?: string[]; 
+  fullContentBlocks: ContentBlock[];
+  imageUrls?: string[];
   videoUrl?: string;
-  audioUrl?: string; 
+  audioUrl?: string;
   category?: string;
   status: PostStatus;
 }
@@ -140,25 +153,25 @@ export interface FAQItem {
   id: string;
   question: string;
   answer: string;
-  category?: string; 
-  order: number; 
+  category?: string;
+  order: number;
 }
 
 export interface HeroSlide {
   id: string;
   title: string;
   subtitle: string;
-  imageUrl: string; 
+  imageUrl: string;
   videoUrl?: string;
   ctaText: string;
-  ctaLink: string; 
-  order: number; 
-  isActive: boolean; 
-  backgroundColor?: string; 
-  textColor?: string; 
+  ctaLink: string;
+  order: number;
+  isActive: boolean;
+  backgroundColor?: string;
+  textColor?: string;
 }
 
-export interface PageHeader { 
+export interface PageHeader {
   title: string;
   subtitle?: string;
   backgroundImageUrl?: string;
@@ -171,10 +184,10 @@ interface SectionBase {
   order: number;
   title?: string;
   subtitle?: string;
-  backgroundColor?: string; 
+  backgroundColor?: string;
   textColor?: string;
   backgroundImageUrl?: string;
-  paddingTop?: string; 
+  paddingTop?: string;
   paddingBottom?: string;
 }
 
@@ -203,7 +216,7 @@ export interface ImageGallerySection extends SectionBase {
 
 export interface VideoEmbedSection extends SectionBase {
   type: "videoEmbed";
-  videoUrl: string; 
+  videoUrl: string;
   posterUrl?: string;
   caption?: string;
 }
@@ -212,7 +225,7 @@ export interface TeamMember {
   id: string;
   name: string;
   role: string;
-  imageUrl: string; 
+  imageUrl: string;
   bioSnippet: string;
   order: number;
 }
@@ -289,7 +302,7 @@ export interface AboutUsPageContent {
 
 export interface ServiceItemDetail {
   id: string;
-  iconIdentifier: string; 
+  iconIdentifier: string;
   title: string;
   description: string;
   order: number;
@@ -335,8 +348,13 @@ export interface ServicesPageContent {
   supportedBrands: any[];
   supportedBrandsSection: { title: string };
   serviceItemsSection: { title: string };
-  closingCta: { title: string; description: string; ctaText?: string; ctaLink?: string };
-  id: string; 
+  closingCta: {
+    title: string;
+    description: string;
+    ctaText?: string;
+    ctaLink?: string;
+  };
+  id: string;
   //header: PageHeader;                            replaced with avobe.
   //serviceItems: ServiceItemDetail[];             replaced with avobe.
   //serviceItemsSection: ServicesPageServiceItemsSection;        replaced with avove.
@@ -344,13 +362,13 @@ export interface ServicesPageContent {
   //supportedBrandsSection: ServicesPageSupportedBrandsSection;       replaced with avobe.
   //supportedBrands: BrandItem[];                          replaced with avobe.
   //closingCta: ServicesPageClosingCta;                    replaced with avobe.
-  headerBackgroundImageUrl?: string; 
-  headerBackgroundVideoUrl?: string; 
+  headerBackgroundImageUrl?: string;
+  headerBackgroundVideoUrl?: string;
 }
 
 export interface BenefitItemDetail {
   id: string;
-  iconIdentifier: string; 
+  iconIdentifier: string;
   title: string;
   description: string;
   order: number;
@@ -375,14 +393,19 @@ export interface WhyChooseUsPageContent {
   header: { title: string; subtitle: string };
   benefitItems: any[];
   benefitItemsSection: { title: string };
-  closingCta: { title: string; description: string; cta1Text?: string; cta1Link?: string };
-  id: string; 
+  closingCta: {
+    title: string;
+    description: string;
+    cta1Text?: string;
+    cta1Link?: string;
+  };
+  id: string;
   //header: PageHeader;                       replaced with avobe.
   //benefitItems: BenefitItemDetail[];               replaced with avobe.
   //benefitItemsSection: WhyChooseUsPageBenefitItemsSection;     replaced with avobe.
   //closingCta: WhyChooseUsPageClosingCta;                        replaced with avobe.
-  headerBackgroundImageUrl?: string; 
-  headerBackgroundVideoUrl?: string; 
+  headerBackgroundImageUrl?: string;
+  headerBackgroundVideoUrl?: string;
 }
 
 export interface ContactInfo {
@@ -405,7 +428,7 @@ export interface ContactInfo {
   messengerIcon?: string;
 }
 export interface ContactLocationInfo {
-  mapEmbedUrl?: string; 
+  mapEmbedUrl?: string;
   mapPlaceholderText: string;
   accessibilityInfo: string;
 }
@@ -425,14 +448,14 @@ export interface ContactPageContent {
   locationInfo: { mapPlaceholderText: string; accessibilityInfo: string };
   formSection: { title: string };
   detailsSection: { title: string };
-  id: string; 
+  id: string;
   //header: PageHeader;                   replaced with avobe.
   //formSection: ContactPageFormSection;        replaced with avobe.
   //detailsSection: ContactPageDetailsSection;        replaced with avobe.
   //contactInfo: ContactInfo;                      replaced with avobe.
- // locationInfo: ContactLocationInfo;        replaced with avobe.
-  headerBackgroundImageUrl?: string; 
-  headerBackgroundVideoUrl?: string; 
+  // locationInfo: ContactLocationInfo;        replaced with avobe.
+  headerBackgroundImageUrl?: string;
+  headerBackgroundVideoUrl?: string;
 }
 
 export interface FAQPageFaqListSection {
@@ -499,35 +522,35 @@ export enum ActivityActionType {
 export interface ActivityLogEntry {
   id: string;
   timestamp: string;
-  userId: string; 
+  userId: string;
   userEmail: string;
   action: string;
   //userEmail?: string;                      replaced with avobe.
   //actionType: ActivityActionType;          replaced with avobe.
-  description: string; 
-  targetId?: string; 
-  details?: Record<string, any>; 
+  description: string;
+  targetId?: string;
+  details?: Record<string, any>;
 }
 
 export interface BlogComment {
   authorId: string;
   createdAt: string;
   id: string;
-  postId: string; 
-  userId?: string; 
+  postId: string;
+  userId?: string;
   //authorName: string;        replaced with avobe
-  authorEmailOrPhone?: string; 
-  authorProfilePicUrl?: string; 
+  authorEmailOrPhone?: string;
+  authorProfilePicUrl?: string;
   content: string;
   timestamp: string; // ISO string
-  isApproved: boolean; 
-  adminReply?: string; 
-  replyTimestamp?: string; 
+  isApproved: boolean;
+  adminReply?: string;
+  replyTimestamp?: string;
 }
 
 export enum NotificationTargetUser {
-  ALL = "all", 
-  ADMIN_ONLY = "admin_only", 
+  ALL = "all",
+  ADMIN_ONLY = "admin_only",
 }
 
 export enum NotificationType {
@@ -550,7 +573,7 @@ export interface AppNotification {
   messageKey?: Record<string, any>;
   messageParams?: Record<string, any>;
   link?: string;
-  timestamp: string; 
+  timestamp: string;
   isRead: boolean;
   targetUserIds: (string | NotificationTargetUser)[];
   actorUserId?: string;
@@ -664,13 +687,13 @@ export enum ProductCategory {
   TV = "TV",
   Accessory = "Accessory",
   Part = "Part",
-  Other = "Other"
+  Other = "Other",
 }
 export enum ProductCondition {
   New = "New",
   UsedLikeNew = "UsedLikeNew",
   UsedGood = "UsedGood",
-  ForParts = "ForParts"
+  ForParts = "ForParts",
 }
 
 export interface Product {

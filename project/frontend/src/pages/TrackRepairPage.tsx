@@ -36,7 +36,7 @@ const TrackRepairPage: React.FC = () => {
   const canReview =
     !!trackedRequest &&
     (trackedRequest.status === RepairStatus.DELIVERED ||
-      trackedRequest.status === RepairStatus.REPAIRED);
+      trackedRequest.status === RepairStatus.READY);
 
   const handleSearchById = async (idToSearch: string) => {
     if (!idToSearch.trim()) {
@@ -82,7 +82,7 @@ const TrackRepairPage: React.FC = () => {
   };
 
   return (
-    <div className="container mx-auto py-12 px-4">
+    <div className="container mx-auto px-4 pb-12 pt-6 sm:pt-8">
       <button
         onClick={() => navigate(-1)}
         className="mb-4 flex items-center text-sm text-gray-600 hover:text-gray-800 group"
@@ -99,8 +99,8 @@ const TrackRepairPage: React.FC = () => {
         Back
       </button>
 
-      <h1 className="text-4xl font-bold text-gray-800 text-center mb-10">
-        Track Your Repair Status
+      <h1 className="text-3xl font-bold text-gray-600 text-center mb-7">
+        Repair Status
       </h1>
 
       {/* ✅ Show search form ONLY when no id in URL */}

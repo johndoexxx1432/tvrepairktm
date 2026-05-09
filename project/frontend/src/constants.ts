@@ -1,18 +1,22 @@
-import { TVType, RepairStatus, FormFieldOption, ProductCondition, JobType } from './types';
+import { TVType, RepairStatus, FormFieldOption, ProductCondition, JobType, PaymentStatus } from './types';
 
 export const TV_TYPES_OPTIONS: FormFieldOption[] = Object.values(TVType).map(v => ({ value: v, label: v }));
 
 export const REPAIR_STATUS_OPTIONS: FormFieldOption[] = [
-    { value: RepairStatus.REQUESTED, label: 'Requested' },
-    { value: RepairStatus.PICKED_UP, label: 'Picked Up' },
+    { value: RepairStatus.SUBMITTED, label: 'Submitted' },
+    { value: RepairStatus.RECEIVED, label: 'Received' },
     { value: RepairStatus.DIAGNOSING, label: 'Diagnosing' },
-    { value: RepairStatus.DIAGNOSED, label: 'Diagnosed - Quote Pending' },
-    { value: RepairStatus.QUOTE_APPROVED, label: 'Quote Approved - Repairing' },
-    { value: RepairStatus.QUOTE_REJECTED, label: 'Quote Rejected' },
+    { value: RepairStatus.WAITING_PARTS, label: 'Waiting Parts' },
     { value: RepairStatus.REPAIRING, label: 'Repairing' },
-    { value: RepairStatus.REPAIRED, label: 'Repaired - Pending Delivery/Pickup' },
+    { value: RepairStatus.READY, label: 'Ready' },
     { value: RepairStatus.DELIVERED, label: 'Delivered' },
     { value: RepairStatus.CANCELLED, label: 'Cancelled' },
+];
+
+export const PAYMENT_STATUS_OPTIONS: FormFieldOption[] = [
+    { value: PaymentStatus.UNPAID, label: "Unpaid" },
+    { value: PaymentStatus.PARTIAL, label: "Partial" },
+    { value: PaymentStatus.PAID, label: "Paid" },
 ];
 
 export const PRODUCT_CONDITION_OPTIONS: FormFieldOption[] = [
