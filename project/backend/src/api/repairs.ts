@@ -18,6 +18,25 @@ import { sendWhatsAppMessage } from "../services/whatsappService.js";
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-key";
 
+const optionalDateSchema = z.preprocess(
+  (val) =>
+    val instanceof Date || (typeof val === "string" && val.trim())
+      ? val
+      : undefined,
+  z.coerce.date().optional(),
+);
+
+const nullableDateSchema = z.preprocess(
+  (val) => {
+    if (val === null) return null;
+    if (val instanceof Date || (typeof val === "string" && val.trim())) {
+      return val;
+    }
+    return undefined;
+  },
+  z.coerce.date().nullable().optional(),
+);
+
 const repairRequestSchema = z.object({
   userName: z.string().min(1),
   customerEmail: z
@@ -33,13 +52,7 @@ const repairRequestSchema = z.object({
   model: z.string().optional(),
   issueDescription: z.string().min(1),
   issueImageUrls: z.array(z.string().url()).default([]),
-  preferredPickupTime: z.preprocess(
-    (val) =>
-      val instanceof Date || (typeof val === "string" && val.trim())
-        ? val
-        : undefined,
-    z.coerce.date().optional(),
-  ),
+  preferredPickupTime: optionalDateSchema,
   pickupAddress: z.string().min(1),
   pickupCoordinates: z
     .object({
@@ -73,7 +86,7 @@ const adminRepairCreateSchema = z.object({
   model: z.string().optional().nullable(),
   issueDescription: z.string().min(1),
   issueImageUrls: z.array(z.string().url()).default([]),
-  preferredPickupTime: z.coerce.date().optional(),
+  preferredPickupTime: nullableDateSchema,
   pickupAddress: z.string().min(1),
   contactNumber: z.string().min(1),
   status: z.nativeEnum(RepairStatus).default(RepairStatus.SUBMITTED),
@@ -106,9 +119,13 @@ const normalizeFinancialFields = (data: Record<string, any>) => {
     estimatedCost: data.estimatedCost ?? null,
     actualCost,
     paidAmount,
-    preferredPickupTime: data.preferredPickupTime
-      ? new Date(data.preferredPickupTime)
-      : undefined,
+    ...(Object.prototype.hasOwnProperty.call(data, "preferredPickupTime")
+      ? {
+          preferredPickupTime: data.preferredPickupTime
+            ? new Date(data.preferredPickupTime)
+            : null,
+        }
+      : {}),
   };
 
   if (actualCost !== undefined || paidAmount !== undefined) {
@@ -306,8 +323,7 @@ router.post("/", async (req, res) => {
       ...sanitizedData
     } = parsedResult.data;
 
-    const safePreferredPickupTime =
-      preferredPickupTime ?? new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const safePreferredPickupTime = preferredPickupTime ?? null;
     const safeNotificationPreference = notificationPreference ?? "whatsapp";
     const safeNotifyOnUpdates = notifyOnUpdates ?? true;
     const safeIssueImages = issueImageUrls ?? [];
@@ -489,13 +505,11 @@ router.post("/admin", authMiddleware, adminMiddleware, async (req, res) => {
       });
       return;
     }
-const preparedData = normalizeFinancialFields(parsed.data);
+    const preparedData = normalizeFinancialFields(parsed.data);
     const newRequest = await prisma.repairRequest.create({
       data: {
         ...preparedData,
-        preferredPickupTime:
-          preparedData.preferredPickupTime ??
-          new Date(Date.now() + 24 * 60 * 60 * 1000),
+        preferredPickupTime: preparedData.preferredPickupTime ?? null,
         issueImageUrls: preparedData.issueImageUrls ?? [],
       } as any,
     });

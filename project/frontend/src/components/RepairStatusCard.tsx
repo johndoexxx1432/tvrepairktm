@@ -55,9 +55,7 @@ const RepairStatusCard: React.FC<RepairStatusCardProps> = ({ request }) => {
       )}
        <div className="mt-4 text-xs text-gray-500">
         <p>Requested by: {request.userName}</p>
-        {request.preferredPickupTime && (
-          <p>Preferred pickup time: {formatPreferredPickupTime(request.preferredPickupTime)}</p>
-        )}
+        <p>Preferred pickup time: {formatPreferredPickupTime(request.preferredPickupTime)}</p>
         {showSensitiveDetails && (
           <p>
             Contact: {request.contactNumber ?? "N/A"}

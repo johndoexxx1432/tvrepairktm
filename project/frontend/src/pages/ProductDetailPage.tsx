@@ -45,7 +45,7 @@ const ProductDetailPage: React.FC = () => {
   const averageRating = productReviews.length > 0
     ? productReviews.reduce((acc, review) => acc + review.rating, 0) / productReviews.length
     : 0;
-  const productImageUrl = product.imageUrls?.[0];
+    const productImageUrl = product.imageUrls?.[0];
 
   return (
     <div className="bg-white py-8 px-4 sm:px-6 lg:px-8">

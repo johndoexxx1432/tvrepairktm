@@ -11,7 +11,7 @@ const BlogPostCard: React.FC<BlogPostCardProps> = ({ post }) => {
 
   return (
     <div className="bg-white shadow-lg rounded-lg overflow-hidden border border-gray-200 hover:shadow-xl transition-shadow duration-300 flex flex-col h-full group">
-      {displayImageUrl ? (
+        {displayImageUrl ? (
         <img src={displayImageUrl} alt={post.title} className="w-full h-48 object-cover" />
       ) : (
         <div className="h-48 bg-gradient-to-br from-blue-50 via-slate-50 to-indigo-100 flex items-center justify-center border-b border-gray-100" aria-label="No blog image available">

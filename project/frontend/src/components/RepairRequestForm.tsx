@@ -605,7 +605,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
                     className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                   />
                   <p className="text-xs text-gray-500">
-                    Leave empty and we’ll default it to tomorrow.
+                    Leave empty if you would rather coordinate pickup time with our team.
                   </p>
                 </div>
 

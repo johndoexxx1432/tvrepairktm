@@ -24,7 +24,7 @@ const initialFormData: Omit<RepairRequest, "id" | "submissionDate" | "lastUpdate
     model: "",
     issueDescription: "",
     issueImageUrls: [],
-    preferredPickupTime: new Date().toISOString().slice(0, 16),
+    preferredPickupTime: "",
     status: RepairStatus.SUBMITTED,
     pickupAddress: "",
     contactNumber: "",
@@ -67,7 +67,7 @@ const AdminRepairFormModal: React.FC<AdminRepairFormModalProps> = ({ isOpen, onC
               ...initialFormData,
               ...editingRequest,
               issueImageUrls: editingRequest.issueImageUrls || [],
-              preferredPickupTime: editingRequest.preferredPickupTime ? new Date(editingRequest.preferredPickupTime).toISOString().slice(0, 16) : initialFormData.preferredPickupTime,
+              preferredPickupTime: editingRequest.preferredPickupTime ? new Date(editingRequest.preferredPickupTime).toISOString().slice(0, 16) : "",
             });
             clearNewImages();
         } else {
@@ -146,7 +146,7 @@ const AdminRepairFormModal: React.FC<AdminRepairFormModalProps> = ({ isOpen, onC
         }
         const dataToSubmit: any = {
             ...formData,
-            preferredPickupTime: formData.preferredPickupTime ? new Date(formData.preferredPickupTime).toISOString() : undefined,
+            preferredPickupTime: formData.preferredPickupTime ? new Date(formData.preferredPickupTime).toISOString() : null,
             issueImageUrls: [...(formData.issueImageUrls || []), ...uploadedUrls],
             balanceAmount: computedBalance,
             paymentStatus: formData.paymentStatus || computedPaymentStatus,
@@ -210,7 +210,10 @@ const AdminRepairFormModal: React.FC<AdminRepairFormModalProps> = ({ isOpen, onC
                         </div>
                     )}
                 </div>
-                <input type="datetime-local" name="preferredPickupTime" value={formData.preferredPickupTime} onChange={handleChange} className="w-full p-2 border rounded-md" />
+                <label className="block text-sm font-medium text-gray-700">
+                    Preferred Pickup Time <span className="font-normal text-gray-500">(optional)</span>
+                    <input type="datetime-local" name="preferredPickupTime" value={formData.preferredPickupTime || ""} onChange={handleChange} className="mt-1 w-full p-2 border rounded-md" />
+                </label>
                 <select name="status" value={formData.status} onChange={handleChange} className="w-full p-2 border rounded-md">{REPAIR_STATUS_OPTIONS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}</select>
                 <textarea name="adminNotes" placeholder="Admin Notes" value={formData.adminNotes || ""} onChange={handleChange} className="w-full p-2 border rounded-md" />
                 <textarea name="internalNotes" placeholder="Internal Notes" value={formData.internalNotes || ""} onChange={handleChange} className="w-full p-2 border rounded-md" />

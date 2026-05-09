@@ -149,9 +149,7 @@ const AdminRepairs: React.FC = () => {
         Model: req.model || "",
         "Issue / Matter": req.issueDescription || "",
         "Issue Image Links": (req.issueImageUrls || []).join(" | "),
-        "Preferred Pickup Time": req.preferredPickupTime
-          ? formatPreferredPickupTime(req.preferredPickupTime)
-          : "",
+        "Preferred Pickup Time": formatPreferredPickupTime(req.preferredPickupTime),
         "Notification Preference": req.notificationPreference || "",
         "Delivery Option": req.deliveryOption || "",
         Status: req.status,

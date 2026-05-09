@@ -59,7 +59,7 @@ model RepairRequest {
   model                  String?
   issueDescription       String
   issueImageUrls         Json
-  preferredPickupTime    DateTime
+  preferredPickupTime    DateTime?
   status                 RepairStatus          @default(SUBMITTED)
   priority               RepairPriority        @default(NORMAL)
   submissionDate         DateTime              @default(now())
