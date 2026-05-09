@@ -28,17 +28,7 @@ const BlogPostComments: React.FC<BlogPostCommentsProps> = ({ postId }) => {
     });
     const [isSubmittingComment, setIsSubmittingComment] = useState(false);
     
-    const getInitials = (name: string) => {
-        const initials = name
-            .trim()
-            .split(/\s+/)
-            .slice(0, 2)
-            .map(part => part[0]?.toUpperCase())
-            .join("");
-        return initials || "U";
-    };
-
-    const getInitials = (name: string) => {
+        const getInitials = (name: string) => {
         const initials = name
             .trim()
             .split(/\s+/)
