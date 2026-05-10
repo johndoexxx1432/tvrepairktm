@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { type AxiosProgressEvent } from "axios";
 
 // ===============================================
 // BASE URL
@@ -59,23 +59,21 @@ const api = axios.create({
   },
 });
 
+const multipartUploadConfig = (onProgress?: (progress: number) => void) => ({
+  headers: {
+    "Content-Type": "multipart/form-data",
+  },
+  onUploadProgress: (event: AxiosProgressEvent) => {
+    if (!event.total) return;
+    const percent = Math.round((event.loaded / event.total) * 100);
+    onProgress?.(percent);
+  },
+});
+
 export const updateMyProfileWithImage = async (
-  userId: string,
   formData: FormData,
   onProgress?: (progress: number) => void
-) =>
-  (
-    await api.put(`/users/${userId}`, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-      onUploadProgress: (event) => {
-        if (!event.total) return;
-        const percent = Math.round((event.loaded / event.total) * 100);
-        onProgress?.(percent);
-      },
-    })
-  ).data;
+) => (await api.put(`/users/me`, formData, multipartUploadConfig(onProgress))).data;
 
 // Inject JWT
 api.interceptors.request.use((config) => {
@@ -181,8 +179,16 @@ export const register = async (data) =>
 export const socialLogin = async (provider: string, token: string) =>
   (await api.post(`/auth/social/${provider}`, { token })).data;
 
-export const updateMyProfile = async (data) =>
-  (await api.put(`/users/me`, data)).data;
+export const updateMyProfile = async (
+  data,
+  onProgress?: (progress: number) => void
+) => {
+  if (data instanceof FormData) {
+    return (await api.put(`/users/me`, data, multipartUploadConfig(onProgress))).data;
+  }
+
+  return (await api.put(`/users/me`, data)).data;
+};
 
 export const changeMyPassword = async (oldPassword, newPassword) =>
   (await api.post(`/users/me/change-password`, { oldPassword, newPassword })).data;

@@ -178,40 +178,70 @@ router.post("/", requireAdmin, async (req, res) => {
 // Current User: Update own profile
 router.put("/me", authMiddleware, async (req, res) => {
   const { id } = (req as AuthRequest).user;
-  const { name, contactNumber, profilePictureUrl } = req.body ?? {};
 
-  const dataToUpdate: { name?: string; contactNumber?: string | null; profilePictureUrl?: string | null } = {};
-
-  if (name !== undefined) {
-    if (typeof name !== "string" || !name.trim()) {
-      return res.status(400).json({ message: "Name must be a non-empty string" });
-    }
-    dataToUpdate.name = name.trim();
-  }
-
-  if (contactNumber !== undefined) {
-    if (contactNumber !== null && typeof contactNumber !== "string") {
-      return res.status(400).json({ message: "Contact number must be a string or null" });
-    }
-    dataToUpdate.contactNumber = contactNumber;
-  }
-  if (profilePictureUrl !== undefined) {
-    if (profilePictureUrl !== null && typeof profilePictureUrl !== "string") {
-      return res.status(400).json({ message: "Profile picture URL must be a string or null" });
-    }
-    dataToUpdate.profilePictureUrl = profilePictureUrl;
-  }
-
-  if (Object.keys(dataToUpdate).length === 0) {
-    return res.status(400).json({ message: "No valid profile fields were provided" });
-  }
   try {
+    let nameFromRequest: unknown;
+    let contactNumberFromRequest: unknown;
+    let profilePictureUrlFromRequest: unknown;
+
+    const contentType = req.headers["content-type"] || "";
+    if (contentType.includes("multipart/form-data")) {
+      const boundaryMatch = contentType.match(/boundary=(.+)$/i);
+      if (!boundaryMatch) {
+        return res.status(400).json({ message: "Invalid multipart request boundary" });
+      }
+
+      const rawBody = await readRawBody(req);
+      const parsedForm = parseMultipartFormData(rawBody, boundaryMatch[1]);
+      nameFromRequest = parsedForm.fields.name;
+      contactNumberFromRequest = parsedForm.fields.contactNumber ?? parsedForm.fields.phone;
+
+      if (parsedForm.image) {
+        profilePictureUrlFromRequest = await saveProfileImage(parsedForm.image, req);
+      }
+    } else {
+      const body = req.body ?? {};
+      nameFromRequest = body.name;
+      contactNumberFromRequest = body.contactNumber ?? body.phone;
+      profilePictureUrlFromRequest = body.profilePictureUrl ?? body.profileImage;
+    }
+
+    const dataToUpdate: { name?: string; contactNumber?: string | null; profilePictureUrl?: string | null } = {};
+
+    if (nameFromRequest !== undefined) {
+      if (typeof nameFromRequest !== "string" || !nameFromRequest.trim()) {
+        return res.status(400).json({ message: "Name must be a non-empty string" });
+      }
+      dataToUpdate.name = nameFromRequest.trim();
+    }
+
+    if (contactNumberFromRequest !== undefined) {
+      if (contactNumberFromRequest !== null && typeof contactNumberFromRequest !== "string") {
+        return res.status(400).json({ message: "Contact number must be a string or null" });
+      }
+      dataToUpdate.contactNumber = contactNumberFromRequest === "" ? null : contactNumberFromRequest;
+    }
+
+    if (profilePictureUrlFromRequest !== undefined) {
+      if (profilePictureUrlFromRequest !== null && typeof profilePictureUrlFromRequest !== "string") {
+        return res.status(400).json({ message: "Profile picture URL must be a string or null" });
+      }
+      dataToUpdate.profilePictureUrl = profilePictureUrlFromRequest;
+    }
+
+    if (Object.keys(dataToUpdate).length === 0) {
+      return res.status(400).json({ message: "No valid profile fields were provided" });
+    }
+
     const updatedUser = await prisma.user.update({
       where: { id },
       data: dataToUpdate,
     });
     res.json(sanitizeUser(updatedUser));
   } catch (e: unknown) {
+    if (e instanceof Error && (e.message.includes("7 MB or smaller") || e.message.includes("must be an image"))) {
+      return res.status(400).json({ message: e.message });
+    }
     const errorMessage = e instanceof Error ? e.message : "Unknown error";
     res.status(500).json({ message: "Failed to update profile", error: errorMessage });
   }

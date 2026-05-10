@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/DataContext";
+import { useToast } from "@/contexts/ToastContext";
 import StarRating from "@/components/StarRating";
 import * as api from "@/services/apiService";
 import { User } from "@/types";
@@ -16,6 +17,7 @@ const ProfilePage: React.FC = () => {
   const { id } = useParams();
   const { currentUser, manuallySetCurrentUser } = useAuth();
   const { reviews } = useData();
+  const { addToast } = useToast();
   const hasForeignProfileParam = Boolean(id && id !== currentUser?.id);
   const userId = currentUser?.id;
 
@@ -34,6 +36,7 @@ const ProfilePage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [updateMessage, setUpdateMessage] = useState<string | null>(null);
   const [profileImageVersion, setProfileImageVersion] = useState(() => Date.now());
+  const profileImageInputRef = useRef<HTMLInputElement | null>(null);
   const currentProfileImageSrc = profile?.profilePictureUrl
     ? profile.profilePictureUrl.includes("v=")
       ? profile.profilePictureUrl
@@ -117,7 +120,9 @@ const ProfilePage: React.FC = () => {
     e.preventDefault();
 
     if (!userId) {
-      setUpdateMessage("No user selected.");
+      const message = "No user selected.";
+      setUpdateMessage(message);
+      addToast(message, "error");
       return;
     }
 
@@ -142,11 +147,11 @@ const ProfilePage: React.FC = () => {
       } else {
         const formData = new FormData();
         formData.append("name", trimmedName);
-        formData.append("phone", trimmedPhone);
+        formData.append("contactNumber", trimmedPhone);
         formData.append("image", profileImage);
         setUploadProgress(0);
 
-        updatedProfile = (await api.updateMyProfileWithImage(userId, formData, setUploadProgress)) as User;
+        updatedProfile = (await api.updateMyProfile(formData, setUploadProgress)) as User;
       }
       
       const normalizedProfile = hasNewProfileImage && updatedProfile?.profilePictureUrl
@@ -184,12 +189,20 @@ const ProfilePage: React.FC = () => {
         setProfileImageVersion(Date.now());
       }
       setProfileImage(null);
+      if (profileImageInputRef.current) {
+        profileImageInputRef.current.value = "";
+      }
       setIsEditingName(false);
       setIsEditingPhone(false);
-      setUpdateMessage(uploadProgress === 100 ? "Profile updated successfully. Upload completed." : "Profile updated successfully.");
+      const successMessage = hasNewProfileImage
+        ? "Profile updated successfully. Upload completed."
+        : "Profile updated successfully.";
+      setUpdateMessage(successMessage);
+      addToast(successMessage, "success");
     } catch (err) {
       const message = err instanceof Error ? err.message : "Failed to update profile.";
       setUpdateMessage(message);
+      addToast(message, "error");
     } finally {
       setIsUpdating(false);
     }
@@ -199,6 +212,9 @@ const ProfilePage: React.FC = () => {
     setName(originalName);
     setPhone(originalPhone);
     setProfileImage(null);
+    if (profileImageInputRef.current) {
+      profileImageInputRef.current.value = "";
+    }
     setUploadProgress(0);
     setIsEditingName(false);
     setIsEditingPhone(false);
@@ -346,6 +362,7 @@ const ProfilePage: React.FC = () => {
           <label htmlFor="profile-image" className="font-semibold block mb-1">Profile image:</label>
           <input
             id="profile-image"
+            ref={profileImageInputRef}
             type="file"
             accept="image/*"
             onChange={(e) => {
@@ -358,9 +375,22 @@ const ProfilePage: React.FC = () => {
               const maxAllowed = MAX_PROFILE_IMAGE_SIZE_MB * 1024 * 1024;
               if (selectedFile.size > maxAllowed) {
                 setProfileImage(null);
-                setUpdateMessage(`Selected image is too large. Please choose an image under ${MAX_PROFILE_IMAGE_SIZE_MB} MB.`);
+                const message = `Selected image is too large. Please choose an image under ${MAX_PROFILE_IMAGE_SIZE_MB} MB.`;
+                setUpdateMessage(message);
+                addToast(message, "error");
+                e.target.value = "";
                 return;
               }
+
+              if (!selectedFile.type.startsWith("image/")) {
+                setProfileImage(null);
+                const message = "Please choose a valid image file.";
+                setUpdateMessage(message);
+                addToast(message, "error");
+                e.target.value = "";
+                return;
+              }
+
               setUpdateMessage(null);
               setProfileImage(selectedFile);
             }}

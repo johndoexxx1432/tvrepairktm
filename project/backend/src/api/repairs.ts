@@ -323,7 +323,6 @@ router.post("/", async (req, res) => {
       ...sanitizedData
     } = parsedResult.data;
 
-    const safePreferredPickupTime = preferredPickupTime ?? null;
     const safeNotificationPreference = notificationPreference ?? "whatsapp";
     const safeNotifyOnUpdates = notifyOnUpdates ?? true;
     const safeIssueImages = issueImageUrls ?? [];
@@ -331,11 +330,11 @@ router.post("/", async (req, res) => {
       data: {
         ...sanitizedData,
         issueImageUrls: safeIssueImages,
-        preferredPickupTime: safePreferredPickupTime,
+        ...(preferredPickupTime === undefined ? {} : { preferredPickupTime }),
         notificationPreference: safeNotificationPreference,
         notifyOnUpdates: safeNotifyOnUpdates,
         userId: finalUserId,
-      },
+      } as any,
     });
  
         // ================================
