@@ -195,6 +195,15 @@ export const markAllNotificationsRead = async () =>
 export const deleteNotification = async (id: string) =>
   (await api.delete(`/notifications/${id}`)).data;
 
+export const fetchPushPublicKey = async () =>
+  (await api.get(`/push/public-key`)).data;
+
+export const subscribePush = async (subscription: PushSubscription) =>
+  (await api.post(`/push/subscribe`, subscription.toJSON())).data;
+
+export const unsubscribePush = async (endpoint: string) =>
+  (await api.delete(`/push/unsubscribe`, { data: { endpoint } })).data;
+
 
 // ===================================================
 // AUTH

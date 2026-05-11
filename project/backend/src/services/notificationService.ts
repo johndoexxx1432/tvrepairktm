@@ -1,5 +1,6 @@
 import { NotificationType, Prisma } from "@prisma/client";
 import { prisma } from "../db.js";
+import { sendPushToUser } from "./pushService.js";
 
 export type CreateNotificationInput = {
   userId: string;
@@ -11,6 +12,44 @@ export type CreateNotificationInput = {
 };
 
 type NotificationPayload = Omit<CreateNotificationInput, "userId">;
+
+const defaultNotificationLink = (input: Pick<CreateNotificationInput, "link" | "metadata">) => {
+  if (input.link) return input.link;
+  const metadata = input.metadata as { repairId?: string | null; ticketNo?: string | null } | null | undefined;
+  if (metadata?.ticketNo) return userRepairLink(metadata.ticketNo);
+  if (metadata?.repairId) return adminRepairLink(metadata.repairId);
+  return "/notifications";
+};
+
+async function deliverPushForNotification(notification: {
+  id: string;
+  userId: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  link: string | null;
+  createdAt: Date;
+}) {
+  try {
+    const unreadCount = await prisma.notification.count({
+      where: { userId: notification.userId, isRead: false },
+    });
+
+    await sendPushToUser(notification.userId, {
+      notificationId: notification.id,
+      title: notification.title,
+      body: notification.message,
+      message: notification.message,
+      link: notification.link || "/notifications",
+      unreadCount,
+      type: notification.type,
+      timestamp: notification.createdAt.toISOString(),
+      icon: "/icons/icon-192x192.png",
+    });
+  } catch (error) {
+    console.warn("Best-effort push notification failed:", error);
+  }
+}
 
 type RepairNotificationContext = {
   id: string;
@@ -31,34 +70,47 @@ export const userRepairLink = (ticketNo?: string | null) =>
   ticketNo ? `/track?ticket=${encodeURIComponent(ticketNo)}` : "/track";
 
 export async function notifyUser(input: CreateNotificationInput) {
-  return prisma.notification.create({
+  const notification = await prisma.notification.create({
     data: {
       userId: input.userId,
       type: input.type,
       title: input.title,
       message: input.message,
-      link: input.link ?? null,
+      link: defaultNotificationLink(input),
       metadata: input.metadata ?? Prisma.JsonNull,
       isRead: false,
     },
   });
+
+  deliverPushForNotification(notification).catch(() => undefined);
+  return notification;
 }
 
 export async function notifyUsers(userIds: string[], input: NotificationPayload) {
   const recipientIds = unique(userIds);
   if (!recipientIds.length) return { count: 0 };
 
-  return prisma.notification.createMany({
-    data: recipientIds.map((userId) => ({
-      userId,
-      type: input.type,
-      title: input.title,
-      message: input.message,
-      link: input.link ?? null,
-      metadata: input.metadata ?? Prisma.JsonNull,
-      isRead: false,
-    })),
+  const notifications = await prisma.$transaction(
+    recipientIds.map((userId) =>
+      prisma.notification.create({
+        data: {
+          userId,
+          type: input.type,
+          title: input.title,
+          message: input.message,
+          link: defaultNotificationLink(input),
+          metadata: input.metadata ?? Prisma.JsonNull,
+          isRead: false,
+        },
+      }),
+    ),
+  );
+
+  notifications.forEach((notification) => {
+    deliverPushForNotification(notification).catch(() => undefined);
   });
+
+  return { count: notifications.length };
 }
 
 export async function notifyAdmins(input: NotificationPayload) {

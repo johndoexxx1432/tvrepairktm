@@ -1,7 +1,6 @@
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useState } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
-import { subscribeUser } from "./services/pushService";
 
 import { Navbar } from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -15,6 +14,7 @@ import PWAInstallPrompt from "./components/PWAInstallPrompt";
 import LoadingSpinner from "./components/LoadingSpinner";
 import OfflineBanner from "./components/OfflineBanner";
 import ErrorBoundary from "./components/ErrorBoundary";
+import ServiceWorkerNavigationBridge from "./components/ServiceWorkerNavigationBridge";
 
 import { useAuth } from "./contexts/AuthContext";
 import { useContent } from "./contexts/ContentContext";
@@ -47,6 +47,7 @@ const WarrantyInfoPage = React.lazy(() => import("./pages/WarrantyInfoPage"));
 const CareersPage = React.lazy(() => import("./pages/CareersPage"));
 const NotFoundPage = React.lazy(() => import("./pages/NotFoundPage"));
 const AdminLayout = React.lazy(() => import("./pages/admin/AdminLayout"));
+const NotificationsPage = React.lazy(() => import("./pages/NotificationsPage"));
 
 const RouteLoadingFallback = () => (
   <div className="flex min-h-[40vh] w-full items-center justify-center px-4 py-16" role="status" aria-live="polite">
@@ -75,9 +76,6 @@ const App: React.FC = () => {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith("/admin");
 
-  useEffect(() => {
-    subscribeUser();
-  }, []);
 
   const isHydrating = contentLoading || dataLoading;
 
@@ -125,6 +123,14 @@ const App: React.FC = () => {
         <Route path="/warranty" element={<WarrantyInfoPage />} />
         <Route path="/careers" element={<CareersPage />} />
         <Route
+          path="/notifications"
+          element={
+            <ProtectedRoute>
+              <NotificationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/settings"
           element={
             <ProtectedRoute>
@@ -156,6 +162,7 @@ const App: React.FC = () => {
 
   return (
     <>
+      <ServiceWorkerNavigationBridge />
       <ScrollToTop />
       {isHydrating && (
         <div className="fixed inset-x-0 top-0 z-[60] h-1 overflow-hidden bg-blue-100" aria-label="Refreshing app data">

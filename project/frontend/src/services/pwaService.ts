@@ -11,6 +11,13 @@ export function registerServiceWorker() {
 
   window.addEventListener("load", async () => {
     try {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(
+        registrations
+          .filter((existing) => existing.active?.scriptURL.endsWith("/service-worker.js"))
+          .map((existing) => existing.unregister()),
+      );
+
       const registration = await navigator.serviceWorker.register("/sw.js");
       console.log("✅ Service worker registered:", registration.scope);
 
