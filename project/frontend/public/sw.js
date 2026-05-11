@@ -11,7 +11,7 @@
   - Static assets: CacheFirst with app shell precache
 */
 
-const SW_VERSION = "v3";
+const SW_VERSION = "v4";
 const APP_SHELL_CACHE = `app-shell-${SW_VERSION}`;
 const API_CACHE = "api-cache-v1";
 const IMAGE_CACHE = "image-cache-v1";
@@ -127,20 +127,23 @@ async function cleanupOldCaches() {
 
 // 1) SPA route strategy: NetworkFirst with /index.html fallback.
 async function handleNavigationRequest(request) {
-  try {
-    const networkResponse = await fetch(request);
-
+  const cache = await caches.open(APP_SHELL_CACHE);
+  const cachedIndex = await cache.match("/index.html");
+  const networkFetch = fetch(request).then(async (networkResponse) => {
     if (networkResponse.ok) {
-      const cache = await caches.open(APP_SHELL_CACHE);
       await cache.put("/index.html", networkResponse.clone());
     }
-
     return networkResponse;
-  } catch {
-    const cache = await caches.open(APP_SHELL_CACHE);
-    const cachedIndex = await cache.match("/index.html");
+  });
 
+  try {
+    return await Promise.race([
+      networkFetch,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("navigation-timeout")), 1200)),
+    ]);
+  } catch {
     if (cachedIndex) {
+      networkFetch.catch(() => undefined);
       return cachedIndex;
     }
 
@@ -169,13 +172,14 @@ async function handleStaticAssetRequest(request) {
 // 2) API GET strategy: Stale-While-Revalidate.
 async function handleApiGetRequest(event, request) {
   const cache = await caches.open(API_CACHE);
-  const cached = await cache.match(request);
+  const cacheKey = normalizedApiRequest(request);
+  const cached = await cache.match(cacheKey);
 
   const revalidate = fetch(request)
     .then(async (networkResponse) => {
       if (shouldCacheApiResponse(networkResponse)) {
-        await cache.put(request, networkResponse.clone());
-        await writeMetadata(API_CACHE, request, Date.now());
+        await cache.put(cacheKey, networkResponse.clone());
+        await writeMetadata(API_CACHE, cacheKey, Date.now());
         await trimCache(API_CACHE, API_MAX_ENTRIES, API_MAX_AGE_SECONDS);
       }
       return networkResponse;
@@ -265,6 +269,23 @@ function isImageRequest(url, request) {
   const isCloudinary = url.hostname === "res.cloudinary.com";
 
   return isLocalImagePath || isCloudinary;
+}
+
+function normalizedApiRequest(request) {
+  const url = new URL(request.url);
+  url.searchParams.delete("t");
+  [...url.searchParams.keys()]
+    .filter((key) => key.toLowerCase() === "_" || key.toLowerCase() === "cachebuster")
+    .forEach((key) => url.searchParams.delete(key));
+
+  return new Request(url.toString(), {
+    method: "GET",
+    headers: request.headers,
+    credentials: request.credentials,
+    mode: request.mode === "navigate" ? "same-origin" : request.mode,
+    redirect: request.redirect,
+    referrer: request.referrer,
+  });
 }
 
 function shouldCacheApiResponse(response) {
@@ -378,11 +399,19 @@ async function queueOfflineRequest(request) {
 
   const body = await request.clone().text();
 
+  const dedupeKey = await mutationDedupeKey(request.method, request.url, body);
+  const existing = await idbRequestToPromise(store.getAll());
+  if (Array.isArray(existing) && existing.some((item) => item.dedupeKey === dedupeKey)) {
+    db.close();
+    return;
+  }
+
   store.add({
     url: request.url,
     method: request.method,
     headers,
     body,
+    dedupeKey,
     timestamp: Date.now(),
   });
 
@@ -393,6 +422,14 @@ async function queueOfflineRequest(request) {
   });
 
   db.close();
+}
+
+async function mutationDedupeKey(method, url, body) {
+  const raw = `${method}:${url}:${body}`;
+  if (!self.crypto?.subtle) return raw;
+
+  const digest = await self.crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+  return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 async function getQueuedRequests() {

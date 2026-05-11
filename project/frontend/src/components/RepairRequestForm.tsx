@@ -13,6 +13,7 @@ import { TV_TYPES_OPTIONS, GUEST_USER_ID } from "../constants";
 import { useToast } from "@/contexts/ToastContext";
 import { uploadToCloudinary } from "../utils/cloudinaryUploader";
 import type { Coordinates } from "./LocationPicker";
+import { DraftRestoredNotice, usePersistentDraft } from "../utils/usePersistentDraft";
 
 interface RepairRequestFormProps {
   onSuccess?: (request: RepairRequest) => void;
@@ -52,6 +53,15 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
   const [isPickingLocation, setIsPickingLocation] = useState(false);
+  const repairDraft = usePersistentDraft(
+    `client:repair-request:${currentUser?.id || "guest"}`,
+    formData,
+    setFormData,
+    {
+      fileNotice: "Local image files are not saved; please reselect photos after refresh.",
+      isEmpty: (draft) => !draft.brand.trim() && !draft.model.trim() && !draft.issueDescription.trim() && !draft.pickupAddress.trim(),
+    },
+  );
 
   useEffect(() => {
     if (currentUser?.name) {
@@ -254,6 +264,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
         }));
         setIssueImageFiles([]);
         setIssueImagePreviews([]);
+        repairDraft.clearDraft();
         if (onSuccess) onSuccess(result);
       }
     } finally {
@@ -289,6 +300,8 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
             </div>
           </div>
         </div>
+
+        <DraftRestoredNotice restored={repairDraft.restored} onClear={repairDraft.clearDraft} fileNotice="Local image files are not saved; please reselect photos after refresh." />
 
         <form
           onSubmit={handleSubmit}

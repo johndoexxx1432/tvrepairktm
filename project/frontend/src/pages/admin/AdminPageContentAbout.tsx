@@ -12,6 +12,7 @@ import Modal from "../../components/Modal";
 import { uploadToCloudinary } from "../../utils/cloudinaryUploader";
 import { useToast } from "@/contexts/ToastContext";
 import LoadingSpinner from "../../components/LoadingSpinner";
+import { DraftRestoredNotice, usePersistentDraft } from "../../utils/usePersistentDraft";
 
 const inputStyle = "mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-gray-800 disabled:bg-gray-100";
 const labelStyle = "block text-sm font-medium text-gray-700";
@@ -69,18 +70,26 @@ const AdminPageContentAbout: React.FC = () => {
     const [sectionFormState, setSectionFormState] = useState<EditableSection | null>(null);
     const [newSectionType, setNewSectionType] = useState<AboutUsSectionType["type"] | "">("");
     const [isUploading, setIsUploading] = useState(false);
+    const aboutDraft = usePersistentDraft(
+        "admin:about-us",
+        editableContent,
+        setEditableContent,
+        { fileNotice: "Local image files are not saved; please reselect unsaved images after refresh." },
+    );
 
     useEffect(() => {
+        if (aboutDraft.restored) return;
         if (adaptedAboutUsContent) {
             setEditableContent(JSON.parse(JSON.stringify(adaptedAboutUsContent)));
         }
-    }, [adaptedAboutUsContent]);
+    }, [adaptedAboutUsContent, aboutDraft.restored]);
     
     const handleSave = async () => {
         if (editableContent) {
             setIsSaving(true);
             try {
                 await updateAboutUsContentAsAdmin(editableContent);
+                aboutDraft.clearDraft();
                 addToast("Page saved successfully", "success");
             } catch (error: any) {
                 addToast(`Failed to save page: ${error.message || "An error occurred"}`, "error");
@@ -327,6 +336,7 @@ const AdminPageContentAbout: React.FC = () => {
 
     return (
         <div>
+            <DraftRestoredNotice restored={aboutDraft.restored} onClear={aboutDraft.clearDraft} fileNotice="Local image files are not saved; please reselect unsaved images after refresh." />
             <div className="flex justify-between items-center mb-4"><h2 className="text-xl font-semibold">About Us Page Content</h2><button onClick={handleSave} disabled={isSaving} className={smallSaveButton}>{isSaving ? "Saving..." : "Save Page"}</button></div>
             
             <div className="p-3 border rounded"><h3 className="font-medium mb-2">Sections</h3>

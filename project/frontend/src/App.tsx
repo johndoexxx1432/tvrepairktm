@@ -61,7 +61,7 @@ const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
   const { currentUser, isLoading } = useAuth();
   const location = useLocation();
 
-  if (isLoading) return <LoadingSpinner />;
+  if (isLoading) return <LoadingSpinner size="sm" label="Checking session..." />;
   if (!currentUser) {
     return <Navigate to={`/login?redirect=${location.pathname}`} replace />;
   }
@@ -79,13 +79,7 @@ const App: React.FC = () => {
     subscribeUser();
   }, []);
 
-  if (contentLoading || dataLoading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <LoadingSpinner />
-      </div>
-    );
-  }
+  const isHydrating = contentLoading || dataLoading;
 
   const routedContent = (
     <ErrorBoundary resetKey={location.pathname} title="This page could not be displayed.">
@@ -163,6 +157,11 @@ const App: React.FC = () => {
   return (
     <>
       <ScrollToTop />
+      {isHydrating && (
+        <div className="fixed inset-x-0 top-0 z-[60] h-1 overflow-hidden bg-blue-100" aria-label="Refreshing app data">
+          <div className="h-full w-1/3 animate-pulse rounded-r-full bg-blue-600" />
+        </div>
+      )}
       <Navbar onSearchClick={() => setSearchOpen(true)} />
 
             {isAdminRoute ? (

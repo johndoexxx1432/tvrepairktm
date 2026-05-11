@@ -8,6 +8,7 @@ import { uploadToCloudinary } from "../../../utils/cloudinaryUploader";
 import { useToast } from "@/contexts/ToastContext";
 import { useAdmin } from "@/contexts/AdminContext";
 import ImageHistoryButton from "../../../components/ImageHistoryButton";
+import { DraftRestoredNotice, usePersistentDraft } from "../../../utils/usePersistentDraft";
 import { PRODUCT_CONDITION_OPTIONS } from "../../../constants";
 
 interface AdminProductFormModalProps {
@@ -39,8 +40,15 @@ const AdminProductFormModal: React.FC<AdminProductFormModalProps> = ({ isOpen, o
     const [imageFiles, setImageFiles] = useState<File[]>([]);
     const [imagePreviews, setImagePreviews] = useState<string[]>([]);
     const [isUploading, setIsUploading] = useState(false);
+    const productDraft = usePersistentDraft(
+        `admin:product:${editingProduct?.id || "new"}`,
+        formData,
+        setFormData,
+        { fileNotice: "Local image files are not saved; please reselect unsaved product images after refresh." },
+    );
 
     useEffect(() => {
+        if (productDraft.restored) return;
         if (editingProduct) {
             setFormData({
                 name: editingProduct.name, description: editingProduct.description,
@@ -54,7 +62,7 @@ const AdminProductFormModal: React.FC<AdminProductFormModalProps> = ({ isOpen, o
             setImagePreviews([]);
         }
         setImageFiles([]);
-    }, [editingProduct, isOpen]);
+    }, [editingProduct, isOpen, productDraft.restored]);
 
     const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
         if (e.target.files) {
@@ -106,11 +114,15 @@ const AdminProductFormModal: React.FC<AdminProductFormModalProps> = ({ isOpen, o
             success = await addProductAsAdmin(finalData);
         }
         setIsUploading(false);
-        if (success) onSubmitSuccess();
+        if (success) {
+            productDraft.clearDraft();
+            onSubmitSuccess();
+        }
     };
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={editingProduct ? "Edit Product" : "Add Product"} maxWidthClass="max-w-2xl">
+            <DraftRestoredNotice restored={productDraft.restored} onClear={productDraft.clearDraft} fileNotice="Local image files are not saved; please reselect unsaved product images after refresh." />
             <form onSubmit={handleSubmit} className="space-y-4 max-h-[80vh] overflow-y-auto p-1">
                 <input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="Product Name" required className={inputStyle} />
                 <textarea name="description" value={formData.description} onChange={handleChange} placeholder="Description" rows={3} required className={inputStyle} />
