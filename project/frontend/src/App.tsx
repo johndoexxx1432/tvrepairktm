@@ -41,6 +41,10 @@ const SettingsPage = React.lazy(() => import("./pages/SettingsPage"));
 const ChangePasswordPage = React.lazy(() => import("./pages/ChangePasswordPage"));
 const ForgotPasswordPage = React.lazy(() => import("./pages/ForgotPasswordPage"));
 const ResetPasswordPage = React.lazy(() => import("./pages/ResetPasswordPage"));
+const PrivacyPolicyPage = React.lazy(() => import("./pages/PrivacyPolicyPage"));
+const TermsOfUsePage = React.lazy(() => import("./pages/TermsOfUsePage"));
+const WarrantyInfoPage = React.lazy(() => import("./pages/WarrantyInfoPage"));
+const CareersPage = React.lazy(() => import("./pages/CareersPage"));
 const NotFoundPage = React.lazy(() => import("./pages/NotFoundPage"));
 const AdminLayout = React.lazy(() => import("./pages/admin/AdminLayout"));
 
@@ -122,6 +126,10 @@ const App: React.FC = () => {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+        <Route path="/terms-of-use" element={<TermsOfUsePage />} />
+        <Route path="/warranty" element={<WarrantyInfoPage />} />
+        <Route path="/careers" element={<CareersPage />} />
         <Route
           path="/settings"
           element={
