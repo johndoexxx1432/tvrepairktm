@@ -167,6 +167,26 @@ export const submitReview = async (data) =>
 export const logActivity = async (data) =>
   (await api.post(`/activity`, data)).data;
 
+// ===================================================
+// NOTIFICATIONS
+// ===================================================
+export const fetchNotifications = async (params: { take?: number; skip?: number } = {}) =>
+  (await api.get(`/notifications`, { params: { take: params.take ?? 20, skip: params.skip ?? 0, t: Date.now() } })).data;
+
+export const fetchUnreadNotificationCount = async () =>
+  (await api.get(`/notifications/unread-count`, bust())).data;
+
+export const markNotificationRead = async (id: string) =>
+  (await api.patch(`/notifications/${id}/read`)).data;
+
+export const markNotificationsRead = async (ids: string[]) =>
+  (await api.post(`/notifications/read`, { ids })).data;
+
+export const markAllNotificationsRead = async () =>
+  (await api.post(`/notifications/read-all`)).data;
+
+export const deleteNotification = async (id: string) =>
+  (await api.delete(`/notifications/${id}`)).data;
 
 
 // ===================================================

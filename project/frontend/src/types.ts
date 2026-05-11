@@ -554,6 +554,15 @@ export enum NotificationTargetUser {
 }
 
 export enum NotificationType {
+  REPAIR_SUBMITTED = "REPAIR_SUBMITTED",
+  REPAIR_STATUS_CHANGED = "REPAIR_STATUS_CHANGED",
+  QUOTE_CREATED = "QUOTE_CREATED",
+  QUOTE_APPROVED = "QUOTE_APPROVED",
+  QUOTE_DECLINED = "QUOTE_DECLINED",
+  PICKUP_SCHEDULED = "PICKUP_SCHEDULED",
+  DELIVERY_SCHEDULED = "DELIVERY_SCHEDULED",
+  WARRANTY_CLAIM_SUBMITTED = "WARRANTY_CLAIM_SUBMITTED",
+  WARRANTY_CLAIM_UPDATED = "WARRANTY_CLAIM_UPDATED",
   NEW_BLOG_POST = "NEW_BLOG_POST",
   REPAIR_STATUS_UPDATE = "REPAIR_STATUS_UPDATE",
   NEW_GUEST_REPAIR_REQUEST_ADMIN = "NEW_GUEST_REPAIR_REQUEST_ADMIN",
@@ -566,16 +575,19 @@ export enum NotificationType {
 
 export interface AppNotification {
   id: string;
-  type: NotificationType;
+  userId?: string;
+  type: NotificationType | string;
   title: string;
   message: string;
   titleKey?: string;
   messageKey?: Record<string, any>;
   messageParams?: Record<string, any>;
-  link?: string;
+  link?: string | null;
   timestamp: string;
+  createdAt?: string;
   isRead: boolean;
-  targetUserIds: (string | NotificationTargetUser)[];
+  metadata?: Record<string, any> | null;
+  targetUserIds?: (string | NotificationTargetUser)[];
   actorUserId?: string;
 }
 

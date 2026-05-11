@@ -1,5 +1,5 @@
-import React, { Suspense, useMemo, useState } from "react";
-import { Navigate } from "react-router-dom";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
+import { Navigate, useLocation } from "react-router-dom";
 import {
   AdjustmentsHorizontalIcon,
   Bars3CenterLeftIcon,
@@ -32,6 +32,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useAdmin } from "@/contexts/AdminContext";
 import LoadingSpinner from "../../components/LoadingSpinner";
 import ErrorBoundary from "../../components/ErrorBoundary";
+import NotificationBell from "../../components/NotificationBell";
 
 const AdminUsers = React.lazy(() => import("./AdminUsers"));
 const AdminActivityLog = React.lazy(() => import("./AdminActivityLog"));
@@ -180,11 +181,18 @@ const AdminLayout: React.FC = () => {
   } = useAdmin();
   const [activeTab, setActiveTab] = useState<AdminTab>("users");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const location = useLocation();
   const [isMobileFocus, setIsMobileFocus] = useState(false);
 
   const adminTabsConfig = getAdminTabs();
   const alwaysVisibleAdminTabs = adminTabsConfig.alwaysVisible;
   const dropdownAdminTabs = adminTabsConfig.dropdown;
+
+  useEffect(() => {
+    if (location.pathname.startsWith("/admin/repairs")) {
+      setActiveTab("repairs");
+    }
+  }, [location.pathname, location.search]);
 
   if (!isAdmin && currentUser) {
     return <Navigate to="/" replace />;
@@ -474,11 +482,14 @@ const AdminLayout: React.FC = () => {
                 </div>
               </button>
               {currentUser && (
-                <div className="flex items-center gap-2 rounded-full bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 shadow-sm">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-[11px] uppercase">
-                    {currentUser.email.charAt(0).toUpperCase()}
-                  </span>
-                  <span className="capitalize">{currentUser.role}</span>
+                <div className="flex items-center gap-2">
+                  <NotificationBell className="rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm hover:text-blue-700" />
+                  <div className="flex items-center gap-2 rounded-full bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 shadow-sm">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-[11px] uppercase">
+                      {currentUser.email.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="capitalize">{currentUser.role}</span>
+                  </div>
                 </div>
               )}
             </div>
@@ -525,13 +536,16 @@ const AdminLayout: React.FC = () => {
               </div>
 
               {currentUser && (
-                <div className="hidden flex-col gap-1 rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-white shadow-lg backdrop-blur sm:flex sm:min-w-[260px]">
-                  <div className="flex items-center justify-between text-[11px] uppercase tracking-wide text-white/80">
-                    <span>Signed in</span>
-                    <span className="rounded-full bg-white/15 px-3 py-1 font-semibold">{currentUser.role}</span>
+                <div className="hidden items-center gap-3 sm:flex">
+                  <NotificationBell className="rounded-2xl border border-white/25 bg-white/10 p-3 text-white shadow-lg backdrop-blur hover:bg-white/20 hover:text-white" iconClassName="h-5 w-5 text-white" />
+                  <div className="flex min-w-[260px] flex-col gap-1 rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-white shadow-lg backdrop-blur">
+                    <div className="flex items-center justify-between text-[11px] uppercase tracking-wide text-white/80">
+                      <span>Signed in</span>
+                      <span className="rounded-full bg-white/15 px-3 py-1 font-semibold">{currentUser.role}</span>
+                    </div>
+                    <p className="break-all text-sm font-semibold">{currentUser.email}</p>
+                    <p className="text-xs text-white/80">You have elevated access to internal tools.</p>
                   </div>
-                  <p className="break-all text-sm font-semibold">{currentUser.email}</p>
-                  <p className="text-xs text-white/80">You have elevated access to internal tools.</p>
                 </div>
               )}
             </div>
