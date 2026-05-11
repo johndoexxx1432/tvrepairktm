@@ -60,12 +60,11 @@ const api = axios.create({
 });
 
 export const updateMyProfileWithImage = async (
-  userId: string,
   formData: FormData,
   onProgress?: (progress: number) => void
 ) =>
   (
-    await api.put(`/users/${userId}`, formData, {
+    await api.put(`/users/me`, formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
@@ -100,6 +99,10 @@ api.interceptors.response.use(
     const status = error?.response?.status;
     const serverMessage =
       error?.response?.data?.message || error?.response?.data?.error;
+
+    if (status === 413) {
+      return Promise.reject(new Error(serverMessage || "The image is too large. Please choose a smaller profile image."));
+    }
 
     if (serverMessage || status) {
       const formattedMessage = `${serverMessage || "Request failed"}${
@@ -181,8 +184,16 @@ export const register = async (data) =>
 export const socialLogin = async (provider: string, token: string) =>
   (await api.post(`/auth/social/${provider}`, { token })).data;
 
-export const updateMyProfile = async (data) =>
-  (await api.put(`/users/me`, data)).data;
+export const updateMyProfile = async (
+  data: FormData | Record<string, unknown>,
+  onProgress?: (progress: number) => void
+) => {
+  if (data instanceof FormData) {
+    return updateMyProfileWithImage(data, onProgress);
+  }
+
+  return (await api.put(`/users/me`, data)).data;
+};
 
 export const changeMyPassword = async (oldPassword, newPassword) =>
   (await api.post(`/users/me/change-password`, { oldPassword, newPassword })).data;
