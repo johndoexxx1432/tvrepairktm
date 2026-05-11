@@ -1,9 +1,10 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
+import React from "react";
 
-
-import LoadingSpinner from '../components/LoadingSpinner';
+import { useContent } from "@/contexts/ContentContext";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 const TermsOfUsePage: React.FC = () => {
+  const { termsOfUseContent, isLoading } = useContent();
 
   const createMarkup = (htmlContent: string) => {
     const sanitizedContent = htmlContent.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
