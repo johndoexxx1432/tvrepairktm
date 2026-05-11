@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
+import React, { type ChangeEvent, type FormEvent, useEffect, useState } from "react";
 
 
 
@@ -11,7 +11,7 @@ import { useToast } from "@/contexts/ToastContext";
 import LoadingSpinner from "../../components/LoadingSpinner";
 
 const MAX_IMAGE_SIZE_MB = 5;
-const MAX_VIDEO_SIZE_MB = 15; 
+const MAX_VIDEO_SIZE_MB = 15;
 const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024;
 const MAX_VIDEO_SIZE_BYTES = MAX_VIDEO_SIZE_MB * 1024 * 1024;
 
@@ -48,6 +48,31 @@ const smallSaveButton = "bg-green-600 hover:bg-green-700 text-white font-semibol
 const scrollableFormContainerStyle = "max-h-[70vh] md:max-h-[80vh] overflow-y-auto pr-3";
 const fileInputStyle = "w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100";
 
+const normalizeWhyChooseUsContent = (content: any): WhyChooseUsPageContent => ({
+  id: content?.id || "why-choose-us",
+  ...content,
+  header: {
+    title: content?.header?.title || content?.title || "Why Choose Us",
+    subtitle: content?.header?.subtitle || content?.body || "Reasons customers trust our TV repair team.",
+  },
+  benefitItems: Array.isArray(content?.benefitItems) ? content.benefitItems : [],
+  benefitItemsSection: {
+    title: content?.benefitItemsSection?.title || "Our Core Benefits",
+    backgroundImageUrl: content?.benefitItemsSection?.backgroundImageUrl || "",
+  },
+  closingCta: {
+    title: content?.closingCta?.title || "Ready to repair your TV?",
+    description: content?.closingCta?.description || "Contact us today for dependable service.",
+    cta1Text: content?.closingCta?.cta1Text || "Contact Us",
+    cta1Link: content?.closingCta?.cta1Link || "/contact",
+    cta2Text: content?.closingCta?.cta2Text || "",
+    cta2Link: content?.closingCta?.cta2Link || "",
+    backgroundImageUrl: content?.closingCta?.backgroundImageUrl || "",
+  },
+  headerBackgroundImageUrl: content?.headerBackgroundImageUrl || "",
+  headerBackgroundVideoUrl: content?.headerBackgroundVideoUrl || "",
+});
+
 const AdminPageContentWhyChooseUs: React.FC = () => {
   const { whyChooseUsContent, updateWhyChooseUsContentAsAdmin, isLoading: isAdminContextLoading } = useAdmin();
   const { addToast } = useToast();
@@ -64,7 +89,7 @@ const AdminPageContentWhyChooseUs: React.FC = () => {
 
   useEffect(() => {
     if (whyChooseUsContent) {
-      const contentCopy = JSON.parse(JSON.stringify(whyChooseUsContent));
+      const contentCopy = JSON.parse(JSON.stringify(normalizeWhyChooseUsContent(whyChooseUsContent)));
       setEditableWhyChooseUsContent(contentCopy);
       setWhyChooseUsHeaderForm(contentCopy.header || initialPageHeaderForm);
       setWhyChooseUsFiles({
@@ -79,7 +104,7 @@ const AdminPageContentWhyChooseUs: React.FC = () => {
       setEditableWhyChooseUsContent(null);
     }
   }, [whyChooseUsContent]);
-  
+
   const genericFormChange = (setter: Function, field: string, value: any, isNumber: boolean = false) => { setter((prev: any) => ({ ...prev, [field]: isNumber ? parseFloat(value) : value })); };
   const handlePageContentFileChange = (e: ChangeEvent<HTMLInputElement>, fileType: "image" | "video", setFileStates: React.Dispatch<React.SetStateAction<PageContentFileStates>> ) => { const file = e.target.files?.[0]; if (!file) { setFileStates(prev => ({ ...prev, ...(fileType === "image" ? {bgImageFile: null, bgImagePreview: prev.bgImageUrlToStore} : {bgVideoFile: null, bgVideoPreview: prev.bgVideoUrlToStore}) })); e.target.value = ""; return; } const MAX_SIZE = fileType === "image" ? MAX_IMAGE_SIZE_BYTES : MAX_VIDEO_SIZE_BYTES; if (file.size > MAX_SIZE) { addToast(`File too large (max ${fileType === "image" ? MAX_IMAGE_SIZE_MB : MAX_VIDEO_SIZE_MB}MB).`, "error"); e.target.value = ""; return; } if (fileType === "image" && !file.type.startsWith("image/")) { addToast("Invalid image file.", "error"); e.target.value = ""; return; } if (fileType === "video" && !file.type.startsWith("video/")) { addToast("Invalid video file.", "error"); e.target.value = ""; return; } const reader = new FileReader(); reader.onloadend = () => { if (fileType === "image") setFileStates(prev => ({ ...prev, bgImageFile: file, bgImagePreview: reader.result as string })); else setFileStates(prev => ({ ...prev, bgVideoFile: file, bgVideoPreview: reader.result as string })); }; reader.readAsDataURL(file); };
   const clearPageContentFile = (fileType: "image" | "video", setFileStates: React.Dispatch<React.SetStateAction<PageContentFileStates>>, inputId: string) => { setFileStates(prev => ({ ...prev, ...(fileType === "image" ? {bgImageFile: null, bgImagePreview: prev.bgImageUrlToStore} : {bgVideoFile: null, bgVideoPreview: prev.bgVideoUrlToStore}) })); const input = document.getElementById(inputId) as HTMLInputElement; if(input) input.value = ""; };
@@ -87,13 +112,13 @@ const AdminPageContentWhyChooseUs: React.FC = () => {
 
   const handleWhyChooseUsPageHeaderEdit = () => { if (editableWhyChooseUsContent) { setWhyChooseUsHeaderForm(editableWhyChooseUsContent.header); setIsWhyChooseUsHeaderModalOpen(true); }};
   const handleWhyChooseUsPageHeaderSubmit = async () => { if (!editableWhyChooseUsContent) return; setWhyChooseUsFiles(prev => ({ ...prev, isUploading: true })); let finalImageUrl = whyChooseUsFiles.bgImageUrlToStore; let finalVideoUrl = whyChooseUsFiles.bgVideoUrlToStore; try { if (whyChooseUsFiles.bgType === "image" && whyChooseUsFiles.bgImageFile) { finalImageUrl = await uploadToCloudinary(whyChooseUsFiles.bgImageFile, "image"); finalVideoUrl = ""; } else if (whyChooseUsFiles.bgType === "video" && whyChooseUsFiles.bgVideoFile) { finalVideoUrl = await uploadToCloudinary(whyChooseUsFiles.bgVideoFile, "video"); finalImageUrl = ""; } else if (whyChooseUsFiles.bgType === "none") { finalImageUrl = ""; finalVideoUrl = ""; } const updatedContent = { ...editableWhyChooseUsContent, header: whyChooseUsHeaderForm, headerBackgroundImageUrl: finalImageUrl || undefined, headerBackgroundVideoUrl: finalVideoUrl || undefined }; setEditableWhyChooseUsContent(updatedContent); setIsWhyChooseUsHeaderModalOpen(false); addToast("Why Choose Us Header updated locally. Save page to persist.", "info"); } catch (error: any) { addToast(`Background upload failed: ${error.message}`, "error"); } finally { setWhyChooseUsFiles(prev => ({ ...prev, isUploading: false, bgImageFile: null, bgVideoFile: null })); }};
-  const handleBenefitItemSubmit = (e: FormEvent) => { e.preventDefault(); if (!editableWhyChooseUsContent) return; const item = { ...benefitItemForm, id: editingBenefitItemId || `benefit-${Date.now()}` }; const items = [...editableWhyChooseUsContent.benefitItems]; const existingIndex = items.findIndex(i => i.id === editingBenefitItemId); if (existingIndex > -1) items[existingIndex] = item; else items.push(item); setEditableWhyChooseUsContent(prev => prev ? { ...prev, benefitItems: items.sort((a,b)=>a.order-b.order) } : null); addToast("Benefit item updated locally.", "info"); setIsBenefitItemModalOpen(false); setEditingBenefitItemId(null); };
+  const handleBenefitItemSubmit = (e: FormEvent) => { e.preventDefault(); if (!editableWhyChooseUsContent) return; const item = { ...benefitItemForm, id: editingBenefitItemId || `benefit-${Date.now()}` }; const items = [...(Array.isArray(editableWhyChooseUsContent.benefitItems) ? editableWhyChooseUsContent.benefitItems : [])]; const existingIndex = items.findIndex(i => i.id === editingBenefitItemId); if (existingIndex > -1) items[existingIndex] = item; else items.push(item); setEditableWhyChooseUsContent(prev => prev ? { ...prev, benefitItems: items.sort((a,b)=>a.order-b.order) } : null); addToast("Benefit item updated locally.", "info"); setIsBenefitItemModalOpen(false); setEditingBenefitItemId(null); };
   const openBenefitItemModal = (item?: BenefitItemDetail) => { if (item) { setBenefitItemForm({ iconIdentifier: item.iconIdentifier, title: item.title, description: item.description, order: item.order }); setEditingBenefitItemId(item.id); } else { setBenefitItemForm(initialBenefitItemForm); setEditingBenefitItemId(null); } setIsBenefitItemModalOpen(true); };
-  const deleteBenefitItem = (id: string) => { if (!editableWhyChooseUsContent) return; setEditableWhyChooseUsContent(prev => prev ? { ...prev, benefitItems: prev.benefitItems.filter(i => i.id !== id) } : null); addToast("Benefit item removed locally.", "info"); };
-  const handleWhyChooseUsCtaEdit = () => { if (editableWhyChooseUsContent) { setWhyChooseUsCtaForm(editableWhyChooseUsContent.closingCta); setIsWhyChooseUsCtaModalOpen(true); }};
+  const deleteBenefitItem = (id: string) => { if (!editableWhyChooseUsContent) return; setEditableWhyChooseUsContent(prev => prev ? { ...prev, benefitItems: (Array.isArray(prev.benefitItems) ? prev.benefitItems : []).filter(i => i.id !== id) } : null); addToast("Benefit item removed locally.", "info"); };
+  const handleWhyChooseUsCtaEdit = () => { if (editableWhyChooseUsContent) { setWhyChooseUsCtaForm({ ...initialWhyChooseUsCtaForm, ...editableWhyChooseUsContent.closingCta }); setIsWhyChooseUsCtaModalOpen(true); }};
   const handleWhyChooseUsCtaSubmit = (e: FormEvent) => { e.preventDefault(); if (!editableWhyChooseUsContent) return; setEditableWhyChooseUsContent(prev => prev ? { ...prev, closingCta: whyChooseUsCtaForm } : null); addToast("Why Choose Us CTA updated locally.", "info"); setIsWhyChooseUsCtaModalOpen(false); };
 
-  const saveWhyChooseUsPage = async () => { if (editableWhyChooseUsContent) await updateWhyChooseUsContentAsAdmin(editableWhyChooseUsContent); };
+  const saveWhyChooseUsPage = async () => { if (editableWhyChooseUsContent) { await updateWhyChooseUsContentAsAdmin(normalizeWhyChooseUsContent(editableWhyChooseUsContent)); addToast("Why Choose Us page saved successfully", "success"); } };
 
   if (isAppContextLoading && !editableWhyChooseUsContent) {
     return <LoadingSpinner />;
@@ -110,7 +135,7 @@ const AdminPageContentWhyChooseUs: React.FC = () => {
       </div>
       <div className="space-y-4">
         {/* Header Management */}
-        <div className="p-3 border rounded"> <div className="flex justify-between items-center"><h3 className="font-medium">Page Header</h3><button onClick={handleWhyChooseUsPageHeaderEdit} className={editButtonStyle}>Edit Header</button></div> <p className="text-xs">Title: {editableWhyChooseUsContent.header.title}</p> {editableWhyChooseUsContent.headerBackgroundImageUrl && <img src={editableWhyChooseUsContent.headerBackgroundImageUrl} alt="Header BG" className="h-12 w-auto my-1"/>} {editableWhyChooseUsContent.headerBackgroundVideoUrl && <p className="text-xs">Video BG: {editableWhyChooseUsContent.headerBackgroundVideoUrl.slice(-30)}</p>} </div>
+        <div className="p-3 border rounded"> <div className="flex justify-between items-center"><h3 className="font-medium">Page Header</h3><button onClick={handleWhyChooseUsPageHeaderEdit} className={editButtonStyle}>Edit Header</button></div> <p className="text-xs">Title: {editableWhyChooseUsContent.header?.title || "Why Choose Us"}</p> {editableWhyChooseUsContent.headerBackgroundImageUrl && <img src={editableWhyChooseUsContent.headerBackgroundImageUrl} alt="Header BG" className="h-12 w-auto my-1"/>} {editableWhyChooseUsContent.headerBackgroundVideoUrl && <p className="text-xs">Video BG: {editableWhyChooseUsContent.headerBackgroundVideoUrl.slice(-30)}</p>} </div>
         {isWhyChooseUsHeaderModalOpen && (<Modal isOpen={isWhyChooseUsHeaderModalOpen} onClose={()=>setIsWhyChooseUsHeaderModalOpen(false)} title="Edit Why Choose Us Page Header" maxWidthClass="max-w-lg">
             <form onSubmit={(e) => { e.preventDefault(); handleWhyChooseUsPageHeaderSubmit(); }} className={`${scrollableFormContainerStyle} space-y-3`}>
                 <input type="text" placeholder="Title" value={whyChooseUsHeaderForm.title} onChange={e => genericFormChange(setWhyChooseUsHeaderForm, "title", e.target.value)} className={inputStyle}/>
@@ -123,11 +148,11 @@ const AdminPageContentWhyChooseUs: React.FC = () => {
         </Modal>)}
 
         {/* Benefit Items */}
-        <div className="p-3 border rounded"> <div className="flex justify-between items-center"><h3 className="font-medium">Benefit Items</h3><button onClick={() => openBenefitItemModal()} className={editButtonStyle}>Add Item</button></div> <div className="space-y-1 mt-1 max-h-40 overflow-y-auto">{editableWhyChooseUsContent.benefitItems.map((item:any) => (<div key={item.id} className="text-xs p-1 border-t flex justify-between items-center"><span>{item.title} (Ord: {item.order})</span><div><button onClick={()=>openBenefitItemModal(item)} className={`${editButtonStyle} mr-1`}>Edit</button><button onClick={()=>deleteBenefitItem(item.id)} className={deleteButtonStyle}>Del</button></div></div>))}</div> </div>
+        <div className="p-3 border rounded"> <div className="flex justify-between items-center"><h3 className="font-medium">Benefit Items</h3><button onClick={() => openBenefitItemModal()} className={editButtonStyle}>Add Item</button></div> <div className="space-y-1 mt-1 max-h-40 overflow-y-auto">{(Array.isArray(editableWhyChooseUsContent.benefitItems) ? editableWhyChooseUsContent.benefitItems : []).map((item:any) => (<div key={item.id} className="text-xs p-1 border-t flex justify-between items-center"><span>{item.title} (Ord: {item.order})</span><div><button onClick={()=>openBenefitItemModal(item)} className={`${editButtonStyle} mr-1`}>Edit</button><button onClick={()=>deleteBenefitItem(item.id)} className={deleteButtonStyle}>Del</button></div></div>))}</div> </div>
         {isBenefitItemModalOpen && (<Modal isOpen={isBenefitItemModalOpen} onClose={()=>setIsBenefitItemModalOpen(false)} title={editingBenefitItemId ? "Edit Benefit Item" : "Add Benefit Item"}><form onSubmit={handleBenefitItemSubmit} className={`${scrollableFormContainerStyle} space-y-2`}><input type="text" placeholder="Icon ID" value={benefitItemForm.iconIdentifier} onChange={e=>genericFormChange(setBenefitItemForm, "iconIdentifier", e.target.value)} className={inputStyle}/><input type="text" placeholder="Title" value={benefitItemForm.title} onChange={e=>genericFormChange(setBenefitItemForm, "title", e.target.value)} className={inputStyle}/><textarea placeholder="Description" value={benefitItemForm.description} onChange={e=>genericFormChange(setBenefitItemForm, "description", e.target.value)} rows={2} className={inputStyle}/><input type="number" placeholder="Order" value={benefitItemForm.order} onChange={e=>genericFormChange(setBenefitItemForm, "order", e.target.value, true)} className={inputStyle}/><button type="submit" className={`${buttonStyle} w-full`}>Save Item</button></form></Modal>)}
 
         {/* Closing CTA */}
-        <div className="p-3 border rounded"> <div className="flex justify-between items-center"><h3 className="font-medium">Closing CTA</h3><button onClick={handleWhyChooseUsCtaEdit} className={editButtonStyle}>Edit</button></div> <p className="text-xs">Title: {editableWhyChooseUsContent.closingCta.title}</p> </div>
+        <div className="p-3 border rounded"> <div className="flex justify-between items-center"><h3 className="font-medium">Closing CTA</h3><button onClick={handleWhyChooseUsCtaEdit} className={editButtonStyle}>Edit</button></div> <p className="text-xs">Title: {editableWhyChooseUsContent.closingCta?.title || ""}</p> </div>
         {isWhyChooseUsCtaModalOpen && (<Modal isOpen={isWhyChooseUsCtaModalOpen} onClose={()=>setIsWhyChooseUsCtaModalOpen(false)} title="Edit Why Choose Us CTA"><form onSubmit={handleWhyChooseUsCtaSubmit} className={`${scrollableFormContainerStyle} space-y-2`}><input type="text" placeholder="Title" value={whyChooseUsCtaForm.title} onChange={e=>genericFormChange(setWhyChooseUsCtaForm, "title", e.target.value)} className={inputStyle}/><textarea placeholder="Description" value={whyChooseUsCtaForm.description} onChange={e=>genericFormChange(setWhyChooseUsCtaForm, "description", e.target.value)} rows={2} className={inputStyle}/><input type="text" placeholder="CTA 1 Text" value={whyChooseUsCtaForm.cta1Text} onChange={e=>genericFormChange(setWhyChooseUsCtaForm, "cta1Text", e.target.value)} className={inputStyle}/><input type="text" placeholder="CTA 1 Link" value={whyChooseUsCtaForm.cta1Link} onChange={e=>genericFormChange(setWhyChooseUsCtaForm, "cta1Link", e.target.value)} className={inputStyle}/><input type="text" placeholder="CTA 2 Text" value={whyChooseUsCtaForm.cta2Text || ""} onChange={e=>genericFormChange(setWhyChooseUsCtaForm, "cta2Text", e.target.value)} className={inputStyle}/><input type="text" placeholder="CTA 2 Link" value={whyChooseUsCtaForm.cta2Link || ""} onChange={e=>genericFormChange(setWhyChooseUsCtaForm, "cta2Link", e.target.value)} className={inputStyle}/><button type="submit" className={`${buttonStyle} w-full`}>Save CTA</button></form></Modal>)}
       </div>
     </div>

@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { useContent } from "@/contexts/ContentContext";
 import LoadingSpinner from "../components/LoadingSpinner";
 import { BenefitItemDetail } from "../types";
-import BenefitHeaderSlider from "../components/BenefitHeaderSlider"; 
+import BenefitHeaderSlider from "../components/BenefitHeaderSlider";
 
 const BenefitIconMap: React.FC<{icon: string, className?:string}> = ({icon, className="h-7 w-7 text-blue-600"}) => {
     const svgIcons: Record<string, JSX.Element> = {
@@ -35,28 +35,40 @@ const WhyChooseUsPage: React.FC = () => {
     );
   }
 
-  const { 
-    header, 
-    benefitItems, 
-    benefitItemsSection,
-    closingCta,
-    headerBackgroundImageUrl, 
-    headerBackgroundVideoUrl 
-  } = whyChooseUsContent;
-  
-  const sortedBenefitItems = [...benefitItems].sort((a,b) => a.order - b.order);
+  const header = {
+    title: whyChooseUsContent?.header?.title || whyChooseUsContent?.title || "Why Choose Us",
+    subtitle: whyChooseUsContent?.header?.subtitle || "Reasons customers trust our team.",
+  };
+  const benefitItems = Array.isArray(whyChooseUsContent?.benefitItems) ? whyChooseUsContent.benefitItems : [];
+  const benefitItemsSection = {
+    title: whyChooseUsContent?.benefitItemsSection?.title || "Our Core Benefits",
+    backgroundImageUrl: whyChooseUsContent?.benefitItemsSection?.backgroundImageUrl || "",
+  };
+  const closingCta = {
+    title: whyChooseUsContent?.closingCta?.title || "Ready to repair your TV?",
+    description: whyChooseUsContent?.closingCta?.description || "Contact us today for dependable service.",
+    cta1Text: whyChooseUsContent?.closingCta?.cta1Text || "Contact Us",
+    cta1Link: whyChooseUsContent?.closingCta?.cta1Link || "/contact",
+    cta2Text: whyChooseUsContent?.closingCta?.cta2Text || "",
+    cta2Link: whyChooseUsContent?.closingCta?.cta2Link || "",
+    backgroundImageUrl: whyChooseUsContent?.closingCta?.backgroundImageUrl || "",
+  };
+  const headerBackgroundImageUrl = whyChooseUsContent?.headerBackgroundImageUrl || "";
+  const headerBackgroundVideoUrl = whyChooseUsContent?.headerBackgroundVideoUrl || "";
 
-  const headerStyle: React.CSSProperties = 
-    !headerBackgroundVideoUrl && headerBackgroundImageUrl 
+  const sortedBenefitItems = [...benefitItems].sort((a,b) => Number(a.order || 0) - Number(b.order || 0));
+
+  const headerStyle: React.CSSProperties =
+    !headerBackgroundVideoUrl && headerBackgroundImageUrl
     ? { backgroundImage: `url(${headerBackgroundImageUrl})` }
     : {};
-  
+
   const sectionBgStyle = (url?: string): React.CSSProperties => url ? { backgroundImage: `url(${url})` } : {};
 
 
   return (
     <div className="bg-gray-50">
-       <div 
+       <div
         className="py-16 md:py-20 bg-cover bg-center relative text-white overflow-hidden min-h-[300px] flex flex-col justify-center items-center rounded-2xl shadow-lg"
         style={!headerBackgroundVideoUrl && !headerBackgroundImageUrl ? { backgroundColor: '#4a4a4a' } : headerStyle}
         role="banner"
@@ -119,7 +131,7 @@ const WhyChooseUsPage: React.FC = () => {
             </section>
           )}
 
-          <section 
+          <section
             className={`text-center py-16 mt-12 md:mt-16 rounded-xl shadow-2xl section-with-custom-bg ${closingCta.backgroundImageUrl ? 'text-white' : 'bg-indigo-700 text-white'}`}
             style={sectionBgStyle(closingCta.backgroundImageUrl)}
           >

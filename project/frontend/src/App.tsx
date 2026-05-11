@@ -14,6 +14,7 @@ import InstallAppBanner from "./components/InstallAppBanner";
 import PWAInstallPrompt from "./components/PWAInstallPrompt";
 import LoadingSpinner from "./components/LoadingSpinner";
 import OfflineBanner from "./components/OfflineBanner";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 import { useAuth } from "./contexts/AuthContext";
 import { useContent } from "./contexts/ContentContext";
@@ -65,7 +66,7 @@ const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
 
 const App: React.FC = () => {
   const { isLoading: contentLoading } = useContent();
-  const { isLoading: dataLoading } = useData(); 
+  const { isLoading: dataLoading } = useData();
   const [searchOpen, setSearchOpen] = useState(false);
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith("/admin");
@@ -81,9 +82,10 @@ const App: React.FC = () => {
       </div>
     );
   }
-  
+
   const routedContent = (
-    <Suspense fallback={<RouteLoadingFallback />}>
+    <ErrorBoundary resetKey={location.pathname} title="This page could not be displayed.">
+      <Suspense fallback={<RouteLoadingFallback />}>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route
@@ -146,14 +148,15 @@ const App: React.FC = () => {
         />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
-    </Suspense>
+      </Suspense>
+    </ErrorBoundary>
   );
 
   return (
     <>
       <ScrollToTop />
       <Navbar onSearchClick={() => setSearchOpen(true)} />
-       
+
             {isAdminRoute ? (
         <div className="bg-gray-50" style={{ paddingTop: "calc(var(--navbar-height, 112px) + 12px)" }}>
          <main className="min-h-screen">{routedContent}</main>

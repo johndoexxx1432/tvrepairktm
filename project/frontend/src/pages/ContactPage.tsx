@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
+import React, { type ChangeEvent, type FormEvent, useEffect, useState } from "react";
 
 
 
@@ -66,34 +66,37 @@ interface ExpectedContactContent {
     }
   }, [currentUser]);
 
-   
 
-   // 🔥 ADAPTER: Handle simple API data
-  const adaptedContactContent = contactContent?.contactInfo ? contactContent : {
+
+  const adaptedContactContent: ExpectedContactContent = {
     ...contactContent,
-    contactInfo: {
-      address: contactContent?.body || "New Road, Kathmandu, Nepal",
-      phones: ["+977-980-000-0000"],
-      email: "info@tvrepairkathmandu.com",
-      hours: "Sun-Sat: 9AM-6PM, Everyday: Open"
-    },
     header: {
-      title: contactContent?.title || "Contact Us",
-      subtitle: "Get in touch with our TV repair experts in Kathmandu"
+      title: contactContent?.header?.title || contactContent?.title || "Contact Us",
+      subtitle: contactContent?.header?.subtitle || "Get in touch with our TV repair experts in Kathmandu",
+      backgroundImageUrl: contactContent?.header?.backgroundImageUrl || "",
+      backgroundVideoUrl: contactContent?.header?.backgroundVideoUrl || "",
+    },
+    contactInfo: {
+      address: contactContent?.contactInfo?.address || contactContent?.body || "New Road, Kathmandu, Nepal",
+      phones: Array.isArray(contactContent?.contactInfo?.phones) ? contactContent.contactInfo.phones : ["+977-980-000-0000"],
+      email: contactContent?.contactInfo?.email || "info@tvrepairkathmandu.com",
+      hours: contactContent?.contactInfo?.hours || "Sun-Sat: 9AM-6PM, Everyday: Open",
     },
     locationInfo: {
-      mapEmbedUrl: "",  // Empty for now
-      mapPlaceholderText: "Map will be available soon",
-      accessibilityInfo: "Our shop is located on the ground floor with easy access."
+      mapEmbedUrl: contactContent?.locationInfo?.mapEmbedUrl || "",
+      mapPlaceholderText: contactContent?.locationInfo?.mapPlaceholderText || "Map will be available soon",
+      accessibilityInfo: contactContent?.locationInfo?.accessibilityInfo || "Our shop is located on the ground floor with easy access.",
     },
     formSection: {
-      title: "Send Us a Message"
+      title: contactContent?.formSection?.title || "Send Us a Message",
+      backgroundImageUrl: contactContent?.formSection?.backgroundImageUrl || "",
     },
     detailsSection: {
-      title: "Contact Information"
+      title: contactContent?.detailsSection?.title || "Contact Information",
+      backgroundImageUrl: contactContent?.detailsSection?.backgroundImageUrl || "",
     },
-    headerBackgroundImageUrl: "",
-    headerBackgroundVideoUrl: ""
+    headerBackgroundImageUrl: contactContent?.headerBackgroundImageUrl || "",
+    headerBackgroundVideoUrl: contactContent?.headerBackgroundVideoUrl || "",
   };
 
   // 🔥 USE ADAPTED DATA FOR DESTRUCTURING
@@ -106,7 +109,7 @@ interface ExpectedContactContent {
     headerBackgroundImageUrl,
     headerBackgroundVideoUrl
   } = adaptedContactContent;
- 
+
  // Debug logging
   useEffect(() => {
     console.log("🔍 ContactPage: Adapted contactContent:", adaptedContactContent);
@@ -167,7 +170,7 @@ interface ExpectedContactContent {
         className="w-full px-0.5 py-0.5 bg-cover bg-center relative text-white overflow-hidden min-h-[200px] flex flex-col justify-center items-center rounded-lg shadow-lg"
         style={headerStyle}
         role="banner"
-        aria-label={header.title}
+        aria-label={header?.title || "Contact Us"}
       >
         {headerBackgroundVideoUrl && (
           <video
@@ -183,11 +186,11 @@ interface ExpectedContactContent {
         <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/30 z-10 rounded-lg"></div>
         <div className="relative z-20 max-w-[98%] mx-auto px-0.5 text-center">
           <h1 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold tracking-tight mt-0.5 mb-0.5">
-            {header.title}
+            {header?.title || "Contact Us"}
           </h1>
-          {header.subtitle && (
+          {header?.subtitle && (
             <p className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-200 max-w-3xl mx-auto mt-0.5 mb-0.5">
-              {header.subtitle}
+              {header?.subtitle}
             </p>
           )}
         </div>

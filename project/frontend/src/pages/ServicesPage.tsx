@@ -8,7 +8,7 @@ import { useData } from "@/contexts/DataContext";
 import LoadingSpinner from "../components/LoadingSpinner";
 //import ServiceHeaderSlider from "../components/ServiceHeaderSlider";
 //import BrandLogoSlider from "../components/BrandLogoSlider";
-//import ServiceIconMap from "../components/ServiceIconMap";
+import ServiceIconMap from "../components/ServiceIconMap";
 import StarRating from "../components/StarRating";
 
 interface TempServicesPageContent {
@@ -77,7 +77,7 @@ const ErrorBoundary: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 const ServicesPage: React.FC = () => {
   const { servicesContent, contactContent, isLoading: isContentLoading } = useContent();
   const { reviews, isLoading: isDataLoading } = useData();
-  
+
   const sanitizeImageUrl = (url?: string) => {
     if (!url) return undefined;
     const normalizedUrl = url.trim();
@@ -85,13 +85,15 @@ const ServicesPage: React.FC = () => {
     return legacyRepairImagePattern.test(normalizedUrl) ? undefined : normalizedUrl;
   };
 
-  const businessReviews = reviews.filter(r => (r.targetType === "repair" || r.targetType === "general") && r.isApproved);
+  const safeReviews = Array.isArray(reviews) ? reviews : [];
+  const businessReviews = safeReviews.filter(r => (r.targetType === "repair" || r.targetType === "general") && r.isApproved);
   const reviewCount = businessReviews.length;
   const averageRating = reviewCount > 0
     ? (businessReviews.reduce((sum, review) => sum + (review.rating || 0), 0) / reviewCount).toFixed(1)
     : "0";
 
-  const sanitizedServiceItems = (servicesContent?.serviceItems || []).map((item) => ({
+  const safeServiceItems = Array.isArray(servicesContent?.serviceItems) ? servicesContent.serviceItems : [];
+  const sanitizedServiceItems = safeServiceItems.map((item) => ({
     ...item,
     imageUrl: sanitizeImageUrl(item.imageUrl),
   }));
@@ -123,7 +125,7 @@ const ServicesPage: React.FC = () => {
     },
     headerBackgroundImageUrl: servicesContent?.headerBackgroundImageUrl || "",
     headerBackgroundVideoUrl: servicesContent?.headerBackgroundVideoUrl || "",
-    supportedBrands: servicesContent?.supportedBrandsSection?.brands || [],
+    supportedBrands: Array.isArray(servicesContent?.supportedBrands) ? servicesContent.supportedBrands : (Array.isArray(servicesContent?.supportedBrandsSection?.brands) ? servicesContent.supportedBrandsSection.brands : []),
     supportedBrandsSection: {
       title: servicesContent?.supportedBrandsSection?.title || "Trusted Brands We Service",
       backgroundImageUrl: servicesContent?.supportedBrandsSection?.backgroundImageUrl || ""
@@ -203,10 +205,10 @@ const ServicesPage: React.FC = () => {
     );
   }
 
-  const sortedServiceItems = [...serviceItems].sort((a, b) => a.order - b.order);
+  const sortedServiceItems = [...(Array.isArray(serviceItems) ? serviceItems : [])].sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
 
-  const headerStyle: React.CSSProperties = 
-    !headerBackgroundVideoUrl && headerBackgroundImageUrl 
+  const headerStyle: React.CSSProperties =
+    !headerBackgroundVideoUrl && headerBackgroundImageUrl
     ? { backgroundImage: `url(${headerBackgroundImageUrl})` }
     : {};
 
@@ -215,7 +217,7 @@ const ServicesPage: React.FC = () => {
   return (
     <ErrorBoundary>
       <div className="bg-gray-50">
-        <div 
+        <div
           className="w-full px-0.5 py-0.5 bg-cover bg-center relative text-white overflow-hidden min-h-[300px] flex flex-col justify-center items-center rounded-lg shadow-lg"
           style={!headerBackgroundVideoUrl && !headerBackgroundImageUrl ? { backgroundColor: "#2c3e50" } : headerStyle}
           role="banner"
@@ -237,7 +239,7 @@ const ServicesPage: React.FC = () => {
             {sortedServiceItems.length > 0 ? (
               <ServiceHeaderSlider items={sortedServiceItems} />
             ) : (
-              <> 
+              <>
                 <h1 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold tracking-tight mt-0.5 mb-0.5">
                   {header.title}
                 </h1>
@@ -265,8 +267,8 @@ const ServicesPage: React.FC = () => {
         )}
 
         {sortedServiceItems.length > 0 && (
-          <section 
-            className={`my-7 px-0.5 py-0.5 rounded-lg shadow-lg section-with-custom-bg ${serviceItemsSection.backgroundImageUrl ? "" : "bg-white"}`} 
+          <section
+            className={`my-7 px-0.5 py-0.5 rounded-lg shadow-lg section-with-custom-bg ${serviceItemsSection.backgroundImageUrl ? "" : "bg-white"}`}
             style={sectionBgStyle(serviceItemsSection.backgroundImageUrl)}
           >
             {serviceItemsSection.backgroundImageUrl && <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/30 rounded-lg z-0"></div>}
@@ -297,7 +299,7 @@ const ServicesPage: React.FC = () => {
                     </div>
                   ))}
                 </div>
-                
+
                 {serviceItemsImageSection && (
                   <div className="lg:col-span-1 sticky top-[var(--navbar-height,112px)]">
                     <div className="bg-white rounded-lg shadow-lg overflow-hidden border">
@@ -326,8 +328,8 @@ const ServicesPage: React.FC = () => {
         )}
 
         {supportedBrands.length > 0 && (
-          <section 
-            className={`my-7 px-0.5 py-0.5 rounded-lg shadow-lg section-with-custom-bg ${supportedBrandsSection.backgroundImageUrl ? "" : "bg-white"}`} 
+          <section
+            className={`my-7 px-0.5 py-0.5 rounded-lg shadow-lg section-with-custom-bg ${supportedBrandsSection.backgroundImageUrl ? "" : "bg-white"}`}
             style={sectionBgStyle(supportedBrandsSection.backgroundImageUrl)}
           >
             {supportedBrandsSection.backgroundImageUrl && <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/30 rounded-lg z-0"></div>}
@@ -340,7 +342,7 @@ const ServicesPage: React.FC = () => {
           </section>
         )}
 
-        <section 
+        <section
           className={`text-center my-7 px-0.5 py-0.5 rounded-lg shadow-2xl section-with-custom-bg ${closingCta.backgroundImageUrl ? "text-white" : "bg-blue-700 text-white"}`}
           style={sectionBgStyle(closingCta.backgroundImageUrl)}
         >

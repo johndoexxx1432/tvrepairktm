@@ -8,6 +8,7 @@ import * as api from "@/services/apiService";
 import { User } from "@/types";
 
 const MAX_PROFILE_IMAGE_BYTES = 3 * 1024 * 1024;
+const MAX_ORIGINAL_PROFILE_IMAGE_BYTES = 15 * 1024 * 1024;
 const MAX_PROFILE_IMAGE_MB = MAX_PROFILE_IMAGE_BYTES / (1024 * 1024);
 const MAX_IMAGE_DIMENSION = 768;
 const PROFILE_IMAGE_QUALITY = 0.8;
@@ -54,6 +55,10 @@ const blobFromCanvas = (canvas: HTMLCanvasElement, type: string, quality: number
 const prepareProfileImage = async (file: File): Promise<File> => {
   if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
     throw new Error("Please choose a JPEG, PNG, or WebP image.");
+  }
+
+  if (file.size > MAX_ORIGINAL_PROFILE_IMAGE_BYTES) {
+    throw new Error(`Please choose an image under ${formatFileSize(MAX_ORIGINAL_PROFILE_IMAGE_BYTES)} before compression.`);
   }
 
   const image = await loadImage(file);
@@ -262,7 +267,7 @@ const ProfilePage: React.FC = () => {
       setUpdateMessage("Profile updated successfully.");
     } catch (err) {
       const message = err instanceof Error ? err.message : "Failed to update profile.";
-      setError(message.includes("413") ? "The image is too large. Please choose a smaller profile image." : message);
+      setError(message.includes("413") || message.toLowerCase().includes("too large") ? "The image is too large for the server after compression. Please choose a smaller profile image." : message);
       setUploadProgress(0);
     } finally {
       setIsUpdating(false);

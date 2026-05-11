@@ -31,6 +31,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { useAdmin } from "@/contexts/AdminContext";
 import LoadingSpinner from "../../components/LoadingSpinner";
+import ErrorBoundary from "../../components/ErrorBoundary";
 
 const AdminUsers = React.lazy(() => import("./AdminUsers"));
 const AdminActivityLog = React.lazy(() => import("./AdminActivityLog"));
@@ -450,13 +451,13 @@ const AdminLayout: React.FC = () => {
           <div className="px-4 pb-12 pt-4">
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
               {isAppContextLoading && !["users", "activityLog", "appSettings"].includes(activeTab) && <LoadingSpinner />}
-              <Suspense fallback={<AdminTabLoadingFallback />}>{renderActiveTabContent()}</Suspense>
+              <ErrorBoundary resetKey={activeTab} title="This admin section could not be displayed."><Suspense fallback={<AdminTabLoadingFallback />}>{renderActiveTabContent()}</Suspense></ErrorBoundary>
             </div>
           </div>
         </div>
       )}
 
-     
+
       <div className="relative z-10 flex-1 px-3 pb-8 pt-3 sm:px-6 lg:h-full lg:overflow-y-auto lg:pl-0 lg:pr-8">
         <div className="mx-auto max-w-6xl space-y-4">
           <div className="sticky top-0 z-20 -mx-3 mb-2 bg-slate-50/80 px-3 py-2 backdrop-blur lg:hidden">
@@ -536,7 +537,7 @@ const AdminLayout: React.FC = () => {
             </div>
           </div>
 
-          
+
           {!isMobileFocus && (
             <>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -567,7 +568,7 @@ const AdminLayout: React.FC = () => {
 
           <div className="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-2xl sm:p-5">
             {isAppContextLoading && !["users", "activityLog", "appSettings"].includes(activeTab) && <LoadingSpinner />}
-            <Suspense fallback={<AdminTabLoadingFallback />}>{renderActiveTabContent()}</Suspense>
+            <ErrorBoundary resetKey={activeTab} title="This admin section could not be displayed."><Suspense fallback={<AdminTabLoadingFallback />}>{renderActiveTabContent()}</Suspense></ErrorBoundary>
           </div>
         </div>
       </div>
