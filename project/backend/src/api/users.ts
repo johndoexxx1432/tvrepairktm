@@ -13,7 +13,8 @@ import { requireAdmin } from "../middleware/requireAdmin.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PROFILE_UPLOAD_DIR = path.resolve(__dirname, "../../uploads/profiles");
-const MAX_PROFILE_IMAGE_BYTES = 7 * 1024 * 1024;
+const MAX_PROFILE_IMAGE_BYTES = 3 * 1024 * 1024;
+const ALLOWED_PROFILE_IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 const router = Router();
 const ADMIN_EMAIL = "tvrepairkathmandu@gmail.com";
@@ -27,59 +28,92 @@ interface ParsedMultipartData {
   };
 }
 
-function readRawBody(req: Request): Promise<Buffer> {
+class HttpError extends Error {
+  statusCode: number;
+
+  constructor(statusCode: number, message: string) {
+    super(message);
+    this.statusCode = statusCode;
+  }
+}
+
+function readRawBody(req: Request, maxBytes = MAX_PROFILE_IMAGE_BYTES + 256 * 1024): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
+    let totalBytes = 0;
+    let rejected = false;
 
     req.on("data", (chunk) => {
-      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      if (rejected) return;
+
+      const bufferChunk = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      totalBytes += bufferChunk.length;
+
+      if (totalBytes > maxBytes) {
+        rejected = true;
+        reject(new HttpError(413, "Profile image is too large. Please choose an image under 3 MB."));
+        req.destroy();
+        return;
+      }
+
+      chunks.push(bufferChunk);
     });
 
     req.on("end", () => {
-      resolve(Buffer.concat(chunks));
+      if (!rejected) {
+        resolve(Buffer.concat(chunks));
+      }
     });
 
     req.on("error", (err) => {
-      reject(err);
+      if (!rejected) {
+        reject(err);
+      }
     });
   });
 }
 
 function parseMultipartFormData(body: Buffer, boundary: string): ParsedMultipartData {
-  const boundaryText = `--${boundary}`;
-  const allParts = body.toString("binary").split(boundaryText);
+  const boundaryBuffer = Buffer.from(`--${boundary}`);
   const parsed: ParsedMultipartData = { fields: {} };
+  let cursor = 0;
 
-  for (const part of allParts) {
-    if (!part || part === "--" || part === "--\r\n") {
-      continue;
+  while (cursor < body.length) {
+    const boundaryIndex = body.indexOf(boundaryBuffer, cursor);
+    if (boundaryIndex === -1) break;
+
+    let partStart = boundaryIndex + boundaryBuffer.length;
+    if (body.subarray(partStart, partStart + 2).toString() === "--") break;
+    if (body.subarray(partStart, partStart + 2).toString() === "\r\n") partStart += 2;
+
+    const nextBoundaryIndex = body.indexOf(boundaryBuffer, partStart);
+    if (nextBoundaryIndex === -1) break;
+
+    let part = body.subarray(partStart, nextBoundaryIndex);
+    if (part.subarray(part.length - 2).toString() === "\r\n") {
+      part = part.subarray(0, part.length - 2);
     }
 
-    const cleanedPart = part.startsWith("\r\n") ? part.slice(2) : part;
-    const headerEndIndex = cleanedPart.indexOf("\r\n\r\n");
+    const headerEndIndex = part.indexOf(Buffer.from("\r\n\r\n"));
     if (headerEndIndex === -1) {
+      cursor = nextBoundaryIndex;
       continue;
     }
 
-    const rawHeaders = cleanedPart.slice(0, headerEndIndex);
-    let rawValue = cleanedPart.slice(headerEndIndex + 4);
-
-    if (rawValue.endsWith("\r\n")) {
-      rawValue = rawValue.slice(0, -2);
-    }
-    if (rawValue.endsWith("--")) {
-      rawValue = rawValue.slice(0, -2);
-    }
-
+    const rawHeaders = part.subarray(0, headerEndIndex).toString("utf8");
+    const value = part.subarray(headerEndIndex + 4);
     const dispositionLine = rawHeaders
       .split("\r\n")
       .find((line) => line.toLowerCase().startsWith("content-disposition"));
+
     if (!dispositionLine) {
+      cursor = nextBoundaryIndex;
       continue;
     }
 
     const nameMatch = dispositionLine.match(/name="([^"]+)"/i);
     if (!nameMatch) {
+      cursor = nextBoundaryIndex;
       continue;
     }
 
@@ -87,47 +121,92 @@ function parseMultipartFormData(body: Buffer, boundary: string): ParsedMultipart
     const filenameMatch = dispositionLine.match(/filename="([^"]*)"/i);
 
     if (!filenameMatch) {
-      parsed.fields[fieldName] = Buffer.from(rawValue, "binary").toString("utf8");
+      parsed.fields[fieldName] = value.toString("utf8");
+      cursor = nextBoundaryIndex;
       continue;
     }
 
     const fileName = filenameMatch[1];
-    if (!fileName || fieldName !== "image") {
-      continue;
+    if (fileName && fieldName === "image") {
+      const contentTypeLine = rawHeaders
+        .split("\r\n")
+        .find((line) => line.toLowerCase().startsWith("content-type"));
+      const contentType = contentTypeLine?.split(":")[1]?.trim().toLowerCase() || "application/octet-stream";
+
+      parsed.image = {
+        filename: fileName,
+        contentType,
+        buffer: value,
+      };
     }
 
-    const contentTypeLine = rawHeaders
-      .split("\r\n")
-      .find((line) => line.toLowerCase().startsWith("content-type"));
-    const contentType = contentTypeLine?.split(":")[1]?.trim() || "application/octet-stream";
-
-    parsed.image = {
-      filename: fileName,
-      contentType,
-      buffer: Buffer.from(rawValue, "binary"),
-    };
+    cursor = nextBoundaryIndex;
   }
 
   return parsed;
 }
 
+function getProfileImageExtension(contentType: string) {
+  if (contentType === "image/png") return ".png";
+  if (contentType === "image/webp") return ".webp";
+  return ".jpg";
+}
+
 async function saveProfileImage(file: { filename: string; contentType: string; buffer: Buffer }, req: Request) {
-  if (!file.contentType.startsWith("image/")) {
-    throw new Error("Uploaded file must be an image");
+  if (!ALLOWED_PROFILE_IMAGE_MIME_TYPES.has(file.contentType)) {
+    throw new HttpError(400, "Profile image must be a JPEG, PNG, or WebP file.");
   }
   if (file.buffer.length > MAX_PROFILE_IMAGE_BYTES) {
-    throw new Error("Profile image must be 7 MB or smaller");
+    throw new HttpError(413, "Profile image is too large. Please choose an image under 3 MB.");
   }
 
-  const ext = path.extname(file.filename) || ".jpg";
-  const safeExt = ext.slice(0, 10).replace(/[^a-zA-Z0-9.]/g, "") || ".jpg";
-  const storedFileName = `${Date.now()}-${randomUUID()}${safeExt}`;
+  const storedFileName = `${Date.now()}-${randomUUID()}${getProfileImageExtension(file.contentType)}`;
 
   await fs.mkdir(PROFILE_UPLOAD_DIR, { recursive: true });
   await fs.writeFile(path.join(PROFILE_UPLOAD_DIR, storedFileName), file.buffer);
 
   const baseUrl = `${req.protocol}://${req.get("host")}`;
   return `${baseUrl}/uploads/profiles/${storedFileName}`;
+}
+
+async function readProfileUpdateRequest(req: Request) {
+  let phoneFromRequest: string | null | undefined;
+  let profileImageUrl: string | null | undefined;
+  let nameFromRequest: string | undefined;
+
+  const contentType = req.headers["content-type"] || "";
+  if (contentType.includes("multipart/form-data")) {
+    const boundaryMatch = contentType.match(/boundary=(?:"([^"]+)"|([^;]+))/i);
+    const boundary = boundaryMatch?.[1] || boundaryMatch?.[2];
+    if (!boundary) {
+      throw new HttpError(400, "Invalid multipart request boundary.");
+    }
+
+    const rawBody = await readRawBody(req);
+    const parsedForm = parseMultipartFormData(rawBody, boundary.trim());
+    nameFromRequest = parsedForm.fields.name;
+    phoneFromRequest = parsedForm.fields.contactNumber ?? parsedForm.fields.phone;
+
+    if (parsedForm.image) {
+      profileImageUrl = await saveProfileImage(parsedForm.image, req);
+    }
+  } else {
+    const body = req.body ?? {};
+    nameFromRequest = body.name;
+    phoneFromRequest = body.contactNumber ?? body.phone;
+    profileImageUrl = body.profilePictureUrl ?? body.profileImage;
+  }
+
+  return { nameFromRequest, phoneFromRequest, profileImageUrl };
+}
+
+function handleProfileUpdateError(res: import("express").Response, e: unknown, fallbackMessage: string) {
+  if (e instanceof HttpError) {
+    return res.status(e.statusCode).json({ message: e.message });
+  }
+
+  const errorMessage = e instanceof Error ? e.message : "Unknown error";
+  return res.status(500).json({ message: fallbackMessage, error: errorMessage });
 }
 
 function sanitizeUser(user: { password: string | null } & Record<string, unknown>) {
@@ -178,42 +257,41 @@ router.post("/", requireAdmin, async (req, res) => {
 // Current User: Update own profile
 router.put("/me", authMiddleware, async (req, res) => {
   const { id } = (req as AuthRequest).user;
-  const { name, contactNumber, profilePictureUrl } = req.body ?? {};
 
-  const dataToUpdate: { name?: string; contactNumber?: string | null; profilePictureUrl?: string | null } = {};
-
-  if (name !== undefined) {
-    if (typeof name !== "string" || !name.trim()) {
-      return res.status(400).json({ message: "Name must be a non-empty string" });
-    }
-    dataToUpdate.name = name.trim();
-  }
-
-  if (contactNumber !== undefined) {
-    if (contactNumber !== null && typeof contactNumber !== "string") {
-      return res.status(400).json({ message: "Contact number must be a string or null" });
-    }
-    dataToUpdate.contactNumber = contactNumber;
-  }
-  if (profilePictureUrl !== undefined) {
-    if (profilePictureUrl !== null && typeof profilePictureUrl !== "string") {
-      return res.status(400).json({ message: "Profile picture URL must be a string or null" });
-    }
-    dataToUpdate.profilePictureUrl = profilePictureUrl;
-  }
-
-  if (Object.keys(dataToUpdate).length === 0) {
-    return res.status(400).json({ message: "No valid profile fields were provided" });
-  }
   try {
+    const { nameFromRequest, phoneFromRequest, profileImageUrl } = await readProfileUpdateRequest(req);
+    const dataToUpdate: { name?: string; contactNumber?: string | null; profilePictureUrl?: string | null } = {};
+
+    if (nameFromRequest !== undefined) {
+      if (typeof nameFromRequest !== "string" || !nameFromRequest.trim()) {
+        return res.status(400).json({ message: "Name must be a non-empty string" });
+      }
+      dataToUpdate.name = nameFromRequest.trim();
+    }
+
+    if (phoneFromRequest !== undefined) {
+      if (phoneFromRequest !== null && typeof phoneFromRequest !== "string") {
+        return res.status(400).json({ message: "Contact number must be a string or null" });
+      }
+      dataToUpdate.contactNumber = phoneFromRequest;
+    }
+
+    if (profileImageUrl !== undefined) {
+      dataToUpdate.profilePictureUrl = profileImageUrl;
+    }
+
+    if (Object.keys(dataToUpdate).length === 0) {
+      return res.status(400).json({ message: "No valid profile fields were provided" });
+    }
+
     const updatedUser = await prisma.user.update({
       where: { id },
       data: dataToUpdate,
     });
+
     res.json(sanitizeUser(updatedUser));
   } catch (e: unknown) {
-    const errorMessage = e instanceof Error ? e.message : "Unknown error";
-    res.status(500).json({ message: "Failed to update profile", error: errorMessage });
+    return handleProfileUpdateError(res, e, "Failed to update profile");
   }
 });
 
@@ -306,31 +384,7 @@ router.put("/:id", async (req, res) => {
   }
 
   try {
-    let phoneFromRequest: string | null | undefined;
-    let profileImageUrl: string | null | undefined;
-    let nameFromRequest: string | undefined;
-
-    const contentType = req.headers["content-type"] || "";
-    if (contentType.includes("multipart/form-data")) {
-      const boundaryMatch = contentType.match(/boundary=(.+)$/i);
-      if (!boundaryMatch) {
-        return res.status(400).json({ message: "Invalid multipart request boundary" });
-      }
-
-      const rawBody = await readRawBody(req);
-      const parsedForm = parseMultipartFormData(rawBody, boundaryMatch[1]);
-      nameFromRequest = parsedForm.fields.name;
-      phoneFromRequest = parsedForm.fields.phone ?? parsedForm.fields.contactNumber;
-
-      if (parsedForm.image) {
-        profileImageUrl = await saveProfileImage(parsedForm.image, req);
-      }
-    } else {
-      const body = req.body ?? {};
-      nameFromRequest = body.name;
-      phoneFromRequest = body.phone ?? body.contactNumber;
-      profileImageUrl = body.profileImage ?? body.profilePictureUrl;
-    }
+    const { nameFromRequest, phoneFromRequest, profileImageUrl } = await readProfileUpdateRequest(req);
 
     const targetUser = await prisma.user.findUnique({ where: { id } });
     if (!targetUser) {
@@ -393,11 +447,7 @@ router.put("/:id", async (req, res) => {
 
     res.json(sanitizeUser(updatedUser));
   } catch (e: unknown) {
-    if (e instanceof Error && e.message.includes("7 MB or smaller")) {
-      return res.status(400).json({ message: e.message });
-    }
-    const errorMessage = e instanceof Error ? e.message : "Unknown error";
-    res.status(500).json({ message: "Failed to update user", error: errorMessage });
+    return handleProfileUpdateError(res, e, "Failed to update user");
   }
 });
 
