@@ -7,7 +7,6 @@ import React, {
   ReactNode,
 } from "react";
 
-import SkeletonPage from "../components/SkeletonPage";
 import * as api from "../services/apiService";
 import { useToast } from "./ToastContext";
 import {
@@ -39,6 +38,7 @@ import {
   CareersPageInfo,
   WorksPageContent,
 } from "../types";
+import { readCache, writeCache } from "../utils/clientCache";
 
 interface ContentContextType {
   aboutUsContent: AboutUsPageContent | null;
@@ -73,7 +73,7 @@ export const useContent = (): ContentContextType => {
 export const ContentProvider = ({ children }: { children: ReactNode }) => {
   const { addToast } = useToast();
 
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [aboutUsContent, setAboutUsContent] = useState<AboutUsPageContent | null>(null);
   const [servicesContent, setServicesContent] = useState<ServicesPageContent | null>(null);
@@ -152,16 +152,62 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
       },
     };
   };
+
+  const hydrateFromCache = useCallback(() => {
+    const cachedAbout = readCache<any>("content:about-us")?.data;
+    const cachedServices = readCache<any>("content:services")?.data;
+    const cachedWhyChoose = readCache<any>("content:why-choose-us")?.data;
+    const cachedContact = readCache<any>("content:contact")?.data;
+    const cachedFaq = readCache<any>("content:faq")?.data;
+    const cachedPrivacy = readCache<any>("content:privacy-policy")?.data;
+    const cachedTerms = readCache<any>("content:terms-of-use")?.data;
+    const cachedWarranty = readCache<any>("content:warranty-info")?.data;
+    const cachedCareers = readCache<any>("content:careers")?.data;
+    const cachedWorks = readCache<any>("content:our-works")?.data;
+    const cachedFaqItems = readCache<any[]>("data:faq-items")?.data;
+    const cachedHeroSlides = readCache<any[]>("data:hero-slides")?.data;
+    const cachedBlogPosts = readCache<any[]>("data:blog-posts")?.data;
+    const cachedReviews = readCache<any[]>("data:reviews")?.data;
+    const cachedProducts = readCache<any[]>("data:products")?.data;
+    const cachedJobs = readCache<any[]>("data:job-openings")?.data;
+
+    if (cachedAbout) setAboutUsContent(safeParseContent(cachedAbout, { title: "", body: "" }));
+    if (cachedServices) setServicesContent(safeParseContent(cachedServices, { title: "", body: "" }));
+    if (cachedWhyChoose) setWhyChooseUsContent(safeParseContent(cachedWhyChoose, { title: "", body: "" }));
+    if (cachedContact) setContactContent(safeParseContent(cachedContact, { title: "", body: "" }));
+    if (cachedFaq) setFaqPageContent(normalizeFaqPage(cachedFaq));
+    if (cachedPrivacy) setPrivacyPolicyContent(safeParseContent(cachedPrivacy, { content: "" }));
+    if (cachedTerms) setTermsOfUseContent(safeParseContent(cachedTerms, { content: "" }));
+    if (cachedWarranty) setWarrantyInfoContent(safeParseContent(cachedWarranty, { content: "" }));
+    if (cachedCareers) setCareersPageInfo(safeParseContent(cachedCareers, { content: "" }));
+    if (cachedWorks) setWorksPageContent(safeParseContent(cachedWorks, offlineWorksPageContent));
+    if (cachedFaqItems) setFaqItems(cachedFaqItems);
+    if (cachedHeroSlides) setHeroSlides(cachedHeroSlides);
+    if (cachedBlogPosts) setBlogPosts(cachedBlogPosts);
+    if (cachedReviews) setReviews(cachedReviews);
+    if (cachedProducts) setProducts(cachedProducts);
+    if (cachedJobs) setJobOpenings(cachedJobs);
+
+    return Boolean(cachedAbout || cachedServices || cachedWhyChoose || cachedContact || cachedFaq || cachedPrivacy || cachedTerms || cachedWarranty || cachedCareers || cachedWorks || cachedFaqItems || cachedHeroSlides || cachedBlogPosts || cachedReviews || cachedProducts || cachedJobs);
+  }, []);
+
     const fetchWithFallback = useCallback(
     async <T,>(
       fn: () => Promise<T>,
       fallback: T,
       label: string
     ): Promise<{ data: T; hadError: boolean }> => {
+      const cacheKey = label.startsWith("content:") || label.startsWith("data:") ? label : `content:${label}`;
       try {
         const data = await fn();
+        writeCache(cacheKey, data);
         return { data, hadError: false };
       } catch (err: any) {
+        const cached = readCache<T>(cacheKey)?.data;
+        if (cached) {
+          console.warn(`Using cached data for ${label}:`, err?.message || err);
+          return { data: cached, hadError: true };
+        }
         console.warn(`Falling back for ${label}:`, err?.message || err);
         return { data: fallback, hadError: true };
       }
@@ -178,30 +224,6 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
       setIsLoading(true);
     }
   
-  try {
-      await api.checkHealth();
-    } catch (err: any) {
-      apiAvailableRef.current = false;
-      if (pollerRef.current) {
-        clearInterval(pollerRef.current);
-        pollerRef.current = null;
-      }
-
-      if (!warningToastShownRef.current) {
-        warningToastShownRef.current = true;
-        addToast(
-          "Backend unreachable. Showing offline demo content until you set VITE_API_BASE_URL to a working API.",
-          "warning"
-        );
-      }
-
-      console.warn(
-        "API health check failed; using offline content to avoid repeated network errors.",
-        err?.message || err
-      );
-      applyOfflineFallback();
-      return;
-    }
     try {
       const [
         about,
@@ -270,37 +292,37 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
         fetchWithFallback(
           () => api.fetchFAQItems(),
           offlineFaqItems,
-          "faq-items"
+          "data:faq-items"
         ),
         fetchWithFallback(
           () => api.fetchHeroSlides(),
           offlineHeroSlides,
-          "hero-slides"
+          "data:hero-slides"
         ),
         fetchWithFallback(
           () => api.fetchBlogPosts(),
           offlineBlogPosts,
-          "blog-posts"
+          "data:blog-posts"
         ),
         fetchWithFallback(
           () => api.fetchReviews(),
           offlineReviews,
-          "reviews"
+          "data:reviews"
         ),
         fetchWithFallback(
-          () => api.fetchRepairRequests(),
+          () => Promise.resolve(repairRequests ?? offlineRepairRequests),
           offlineRepairRequests,
-          "repairs"
+          "data:repair-requests"
         ),
         fetchWithFallback(
           () => api.fetchProducts(),
           offlineProducts,
-          "products"
+          "data:products"
         ),
         fetchWithFallback(
           () => api.fetchJobOpenings(),
           offlineJobOpenings,
-          "job-openings"
+          "data:job-openings"
         ),
         fetchWithFallback(
           () => api.fetchPageContent("our-works"),
@@ -423,14 +445,15 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
   }, [addToast, applyOfflineFallback, hasLoadedOnce]);
 
   useEffect(() => {
-    fetchContent(true);
+    const hadCache = hydrateFromCache();
+    fetchContent(!hadCache);
     if (!pollerRef.current && apiAvailableRef.current) {
       pollerRef.current = setInterval(() => fetchContent(false), 30000);
     }
     return () => {
       if (pollerRef.current) clearInterval(pollerRef.current);
     };
-  }, [fetchContent]);
+  }, [fetchContent, hydrateFromCache]);
 
   const value: ContentContextType = {
     aboutUsContent,

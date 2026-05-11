@@ -9,6 +9,7 @@ import { useData } from "@/contexts/DataContext";
 import { useAuth } from "@/contexts/AuthContext";
 import LoadingSpinner from "../components/LoadingSpinner";
 import { GUEST_USER_ID } from "../constants";
+import { DraftRestoredNotice, usePersistentDraft } from "../utils/usePersistentDraft";
 
 // Expected contact content structure
 interface ExpectedContactContent {
@@ -54,6 +55,12 @@ interface ExpectedContactContent {
     message: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const contactDraft = usePersistentDraft(
+    `client:contact:${currentUser?.id || "guest"}`,
+    formData,
+    setFormData,
+    { isEmpty: (draft) => !draft.subject.trim() && !draft.message.trim() && !draft.name.trim() && !draft.email.trim() },
+  );
 
   useEffect(() => {
    console.log("🔍 ContactPage: Original contactContent:", contactContent); // Debug
@@ -143,6 +150,7 @@ interface ExpectedContactContent {
       } else {
         setFormData(prev => ({ ...prev, subject: "", message: "" }));
       }
+      contactDraft.clearDraft();
     }
     setIsSubmitting(false);
   };
@@ -210,6 +218,7 @@ interface ExpectedContactContent {
               <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold text-gray-800 mb-0.5 mt-0.5">
                 {formSection?.title || "Send Us a Message"}
               </h2>
+              <DraftRestoredNotice restored={contactDraft.restored} onClear={contactDraft.clearDraft} />
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label

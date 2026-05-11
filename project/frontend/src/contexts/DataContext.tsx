@@ -22,6 +22,7 @@ import {
   ActivityActionType,
 } from "../types";
 import { useAuth } from "./AuthContext";
+import { readCache, writeCache } from "../utils/clientCache";
 
 interface DataContextType {
   heroSlides: HeroSlide[];
@@ -66,7 +67,7 @@ export const useData = (): DataContextType => {
 export const DataProvider = ({ children }: { children: ReactNode }) => {
   const { addToast } = useToast();
   const { currentUser } = useAuth();
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const legacyImagePattern = /(?:^|\/)images\/(?:prod[1-2]|repair[1-3])\.jpg$/i;
   const sanitizeImageUrls = (urls?: string[]) => {
     if (!urls?.length) return urls;
@@ -112,8 +113,46 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
       setIsNotificationsLoading(false);
     }
   }, [currentUser]);
- const fetchData = useCallback(async () => {
-  setIsLoading(true);
+ const hydrateFromCache = useCallback(() => {
+  const cachedHeroSlides = readCache<HeroSlide[]>("data:hero-slides")?.data;
+  const cachedBlogPosts = readCache<BlogPost[]>("data:blog-posts")?.data;
+  const cachedFaqItems = readCache<FAQItem[]>("data:faq-items")?.data;
+  const cachedReviews = readCache<Review[]>("data:reviews")?.data;
+  const cachedProducts = readCache<Product[]>("data:products")?.data;
+  const cachedJobOpenings = readCache<JobOpening[]>("data:job-openings")?.data;
+  const cachedRepairs = readCache<RepairRequest[]>("data:repair-requests")?.data;
+
+  if (cachedHeroSlides) setHeroSlides(cachedHeroSlides);
+  if (cachedBlogPosts) setBlogPosts(cachedBlogPosts);
+  if (cachedFaqItems) setFaqItems(cachedFaqItems);
+  if (cachedReviews) setReviews(cachedReviews);
+  if (cachedProducts) setProducts(cachedProducts.map((product) => ({ ...product, imageUrls: sanitizeImageUrls(product.imageUrls) })));
+  if (cachedJobOpenings) setJobOpenings(cachedJobOpenings);
+  if (cachedRepairs) {
+    setRepairRequests(cachedRepairs.map((request) => ({ ...request, issueImageUrls: sanitizeImageUrls(request.issueImageUrls) })));
+  }
+
+  return Boolean(cachedHeroSlides || cachedBlogPosts || cachedFaqItems || cachedReviews || cachedProducts || cachedJobOpenings || cachedRepairs);
+}, []);
+
+ const fetchData = useCallback(async (manual = false) => {
+  const hadCache = hydrateFromCache();
+  if (manual || !hadCache) setIsLoading(true);
+
+  const applyResult = <T,>(
+    result: PromiseSettledResult<T>,
+    cacheKey: string,
+    setter: (value: T) => void,
+    _currentValue?: T,
+  ) => {
+    if (result.status === "fulfilled") {
+      writeCache(cacheKey, result.value);
+      setter(result.value);
+      return;
+    }
+
+    console.warn(`Global data refresh failed for ${cacheKey}:`, result.reason);
+  };
 
   try {
     const [
@@ -129,62 +168,51 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
       api.fetchBlogPosts(),
       api.fetchFAQItems(),
       api.fetchReviews(),
-      api.fetchRepairRequests(), // may 401
+      currentUser ? api.fetchRepairRequests() : Promise.resolve([] as RepairRequest[]),
       api.fetchProducts(),
       api.fetchJobOpenings(),
     ]);
 
-    setHeroSlides(
-      heroSlidesResult.status === "fulfilled" ? heroSlidesResult.value : []
-    );
+    applyResult(heroSlidesResult, "data:hero-slides", setHeroSlides);
+    applyResult(blogPostsResult, "data:blog-posts", setBlogPosts);
+    applyResult(faqItemsResult, "data:faq-items", setFaqItems);
+    applyResult(reviewsResult, "data:reviews", setReviews);
+    applyResult(jobOpeningsResult, "data:job-openings", setJobOpenings);
 
-    setBlogPosts(
-      blogPostsResult.status === "fulfilled" ? blogPostsResult.value : []
-    );
+    if (repairRequestsResult.status === "fulfilled") {
+      const repaired = repairRequestsResult.value.map((request) => ({
+        ...request,
+        issueImageUrls: sanitizeImageUrls(request.issueImageUrls),
+      }));
+      writeCache("data:repair-requests", repaired);
+      setRepairRequests(repaired);
+    } else {
+      console.warn("Repair request refresh failed:", repairRequestsResult.reason);
+    }
 
-    setFaqItems(
-      faqItemsResult.status === "fulfilled" ? faqItemsResult.value : []
-    );
-
-    setReviews(
-      reviewsResult.status === "fulfilled" ? reviewsResult.value : []
-    );
-
-    setRepairRequests(
-      repairRequestsResult.status === "fulfilled"
-        ? repairRequestsResult.value.map((request) => ({
-            ...request,
-            issueImageUrls: sanitizeImageUrls(request.issueImageUrls),
-          }))
-        : []
-    );
-
-    setProducts(
-      productsResult.status === "fulfilled"
-        ? productsResult.value.map((product) => ({
-            ...product,
-            imageUrls: sanitizeImageUrls(product.imageUrls),
-          }))
-        : []
-    );
-
-    setJobOpenings(
-      jobOpeningsResult.status === "fulfilled"
-        ? jobOpeningsResult.value
-        : []
-    );
+    if (productsResult.status === "fulfilled") {
+      const cleanProducts = productsResult.value.map((product) => ({
+        ...product,
+        imageUrls: sanitizeImageUrls(product.imageUrls),
+      }));
+      writeCache("data:products", cleanProducts);
+      setProducts(cleanProducts);
+    } else {
+      console.warn("Product refresh failed:", productsResult.reason);
+    }
   } catch (error: any) {
     console.error("Global data fetch failed:", error);
-    addToast("Some data could not be loaded.", "error");
+    if (manual) addToast("Some data could not be refreshed. Showing cached data when available.", "error");
   } finally {
     setIsLoading(false);
   }
-}, [addToast]);
+}, [addToast, hydrateFromCache, currentUser]);
 
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    hydrateFromCache();
+    fetchData(false);
+  }, [fetchData, hydrateFromCache]);
 
   const getRepairRequestById = async (id: string): Promise<RepairRequest | undefined> => {
     const normalizedId = id.trim();
@@ -312,7 +340,7 @@ const markNotificationAsRead = async (notificationId: string) => {
     unreadNotificationCount,
     isNotificationsLoading,
     isLoading,
-    refetchData: fetchData,
+    refetchData: () => fetchData(true),
     addRepairRequest,
     getRepairRequestById,
     submitReview,

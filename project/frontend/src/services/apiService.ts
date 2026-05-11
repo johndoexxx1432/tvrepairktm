@@ -54,6 +54,7 @@ if (!resolvedEnvBase) {
 const api = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
+  timeout: 12000,
   headers: {
     "Content-Type": "application/json",
   },
@@ -100,6 +101,10 @@ api.interceptors.response.use(
     const serverMessage =
       error?.response?.data?.message || error?.response?.data?.error;
 
+    if (error?.code === "ECONNABORTED") {
+      return Promise.reject(new Error("Request timed out. Showing cached data when available."));
+    }
+
     if (status === 413) {
       return Promise.reject(new Error(serverMessage || "The image is too large. Please choose a smaller profile image."));
     }
@@ -114,43 +119,45 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
-// Cache buster
-const bust = () => ({ params: { t: Date.now() } });
+// Normal GET requests intentionally avoid automatic cache-busting so browser and
+// service-worker stale-while-revalidate caches can be reused. Use manualFresh()
+// only for user-triggered/admin-critical freshness checks.
+export const manualFresh = () => ({ params: { t: Date.now() } });
 
 // ===================================================
 // CONTENT FETCHERS
 // ===================================================
    export const fetchPageContent = async (slug) =>
-  (await api.get(`/content/${slug}`, bust())).data;
+  (await api.get(`/content/${slug}`)).data;
 
 export const updatePageContent = async (slug, content) =>
   (await api.put(`/content/${slug}`, { content })).data;
 
 export const fetchFAQItems = async () =>
-  (await api.get(`/content/faq-items`, bust())).data;
+  (await api.get(`/content/faq-items`)).data;
 
 export const fetchHeroSlides = async () =>
-  (await api.get(`/content/hero-slides`, bust())).data;
+  (await api.get(`/content/hero-slides`)).data;
 
 export const fetchBlogPosts = async () =>
-  (await api.get(`/blog/posts`, bust())).data;
+  (await api.get(`/blog/posts`)).data;
 
 export const fetchReviews = async () =>
-  (await api.get(`/reviews`, bust())).data;
+  (await api.get(`/reviews`)).data;
 
 export const fetchRepairRequests = async () =>
-  (await api.get(`/repairs`, bust())).data;
+  (await api.get(`/repairs`)).data;
 
 export const fetchProducts = async () =>
-  (await api.get(`/products`, bust())).data;
+  (await api.get(`/products`)).data;
 
 export const fetchJobOpenings = async () =>
-  (await api.get(`/content/job-openings`, bust())).data;
+  (await api.get(`/content/job-openings`)).data;
 
-export const checkHealth = async () => (await api.get(`/health`, bust())).data;
+export const checkHealth = async () => (await api.get(`/health`)).data;
 
 export const fetchCommentsForPost = async (postId) =>
-  (await api.get(`/blog/posts/${postId}/comments`, bust())).data;
+  (await api.get(`/blog/posts/${postId}/comments`)).data;
 
 export const submitComment = async (commentData) =>
   (await api.post(`/blog/posts/${commentData.postId}/comments`, commentData)).data;
@@ -171,10 +178,10 @@ export const logActivity = async (data) =>
 // NOTIFICATIONS
 // ===================================================
 export const fetchNotifications = async (params: { take?: number; skip?: number } = {}) =>
-  (await api.get(`/notifications`, { params: { take: params.take ?? 20, skip: params.skip ?? 0, t: Date.now() } })).data;
+  (await api.get(`/notifications`, { params: { take: params.take ?? 20, skip: params.skip ?? 0 } })).data;
 
 export const fetchUnreadNotificationCount = async () =>
-  (await api.get(`/notifications/unread-count`, bust())).data;
+  (await api.get(`/notifications/unread-count`)).data;
 
 export const markNotificationRead = async (id: string) =>
   (await api.patch(`/notifications/${id}/read`)).data;
