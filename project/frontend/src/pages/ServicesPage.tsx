@@ -6,8 +6,8 @@ import { Link } from "react-router-dom";
 import { useContent } from "@/contexts/ContentContext";
 import { useData } from "@/contexts/DataContext";
 import LoadingSpinner from "../components/LoadingSpinner";
-//import ServiceHeaderSlider from "../components/ServiceHeaderSlider";
-//import BrandLogoSlider from "../components/BrandLogoSlider";
+import ServiceHeaderSlider from "../components/ServiceHeaderSlider";
+import BrandLogoSlider from "../components/BrandLogoSlider";
 import ServiceIconMap from "../components/ServiceIconMap";
 import StarRating from "../components/StarRating";
 
