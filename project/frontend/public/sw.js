@@ -11,7 +11,7 @@
   - Static assets: CacheFirst with app shell precache
 */
 
-const SW_VERSION = "v4";
+const SW_VERSION = "v5";
 const APP_SHELL_CACHE = `app-shell-${SW_VERSION}`;
 const API_CACHE = "api-cache-v1";
 const IMAGE_CACHE = "image-cache-v1";
@@ -82,6 +82,80 @@ self.addEventListener("sync", (event) => {
     event.waitUntil(replayQueuedMutations());
   }
 });
+
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "UNREAD_COUNT") {
+    event.waitUntil(updateBadge(Number(event.data.count) || 0));
+  }
+});
+
+self.addEventListener("push", (event) => {
+  event.waitUntil((async () => {
+    const payload = parsePushPayload(event);
+    await updateBadge(Number(payload.unreadCount) || 0);
+    await self.registration.showNotification(payload.title || "TV Repair Kathmandu", {
+      body: payload.body || payload.message || "You have a new notification.",
+      icon: payload.icon || "/icons/icon-192x192.png",
+      badge: "/icons/icon-192x192.png",
+      tag: payload.notificationId || payload.link || "tv-repair-notification",
+      data: {
+        link: payload.link || "/notifications",
+        notificationId: payload.notificationId || null,
+        unreadCount: Number(payload.unreadCount) || 0,
+      },
+      vibrate: [80, 40, 80],
+    });
+  })());
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const rawLink = event.notification.data?.link || "/notifications";
+  const targetUrl = new URL(rawLink, self.location.origin).href;
+
+  event.waitUntil((async () => {
+    if (new URL(targetUrl).origin !== self.location.origin) {
+      await self.clients.openWindow(targetUrl);
+      return;
+    }
+
+    const allClients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const sameOriginClients = allClients.filter((client) => new URL(client.url).origin === self.location.origin);
+
+    for (const client of sameOriginClients) {
+      await client.focus();
+      client.postMessage({ type: "OPEN_NOTIFICATION_LINK", link: new URL(targetUrl).pathname + new URL(targetUrl).search });
+      return;
+    }
+
+    await self.clients.openWindow(targetUrl);
+  })());
+});
+
+function parsePushPayload(event) {
+  if (!event.data) return {};
+  try {
+    return event.data.json();
+  } catch {
+    return { title: "TV Repair Kathmandu", body: event.data.text() };
+  }
+}
+
+async function updateBadge(count) {
+  try {
+    if ("setAppBadge" in self.registration && "clearAppBadge" in self.registration) {
+      if (count > 0) {
+        await self.registration.setAppBadge(count);
+      } else {
+        await self.registration.clearAppBadge();
+      }
+    }
+  } catch (error) {
+    console.warn("[SW] Badge update failed:", error);
+  }
+}
+
 
 async function precacheAppShell() {
   const cache = await caches.open(APP_SHELL_CACHE);

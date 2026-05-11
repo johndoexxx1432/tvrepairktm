@@ -1,5 +1,5 @@
 import { Router } from 'express';
-//import pushRouter from "./push.js";
+import pushRouter from "./push.js";
 // Import routers
 import authRouter from './auth.js';
 import adminRoutes from "./admin.js";
@@ -33,7 +33,7 @@ const router = Router();
 router.use('/auth', authRouter);
 router.use('/contact', contactRouter);
 router.use('/health', healthRouter);
-//router.use("/push", pushRouter);
+router.use("/push", authMiddleware, pushRouter);
 // Public GET routes
 router.use('/content', contentRouter);
 router.use('/blog', blogRouter);

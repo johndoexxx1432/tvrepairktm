@@ -4,6 +4,7 @@ import React, {
   useEffect,
   useState,
   useCallback,
+  useRef,
   ReactNode
 } from "react";
 
@@ -23,6 +24,7 @@ import {
 } from "../types";
 import { useAuth } from "./AuthContext";
 import { readCache, writeCache } from "../utils/clientCache";
+import { updateAppBadge } from "../services/pushService";
 
 interface DataContextType {
   heroSlides: HeroSlide[];
@@ -37,6 +39,7 @@ interface DataContextType {
   unreadNotificationCount: number;
   isNotificationsLoading: boolean;
   isLoading: boolean;
+  hasMoreNotifications: boolean;
 
   refetchData: () => Promise<void>;
   getRepairRequestById: (id: string) => Promise<RepairRequest | undefined>;
@@ -49,9 +52,11 @@ interface DataContextType {
     authorEmailOrPhone?: string;
     content: string;
   }) => Promise<BlogComment | undefined>;
-  fetchNotifications: () => Promise<void>;
+  fetchNotifications: (options?: { append?: boolean; take?: number; skip?: number; silent?: boolean }) => Promise<void>;
+  loadMoreNotifications: () => Promise<void>;
   markNotificationAsRead: (notificationId: string) => Promise<void>;
   markAllCurrentUserNotificationsAsRead: () => Promise<void>;
+  deleteCurrentUserNotification: (notificationId: string) => Promise<void>;
   logGeminiQuery: (question: string, answer: string) => void;
   subscribeNewsletter: (email: string) => Promise<boolean>;
 }
@@ -84,6 +89,8 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
   const [isNotificationsLoading, setIsNotificationsLoading] = useState(false);
+  const [hasMoreNotifications, setHasMoreNotifications] = useState(false);
+  const notificationsFetchRef = useRef<Promise<void> | null>(null);
   const [activePostComments, setActivePostComments] = useState<BlogComment[]>([]);
 
   const normalizeNotification = (notification: any): AppNotification => ({
@@ -92,27 +99,58 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     link: typeof notification.link === "string" ? notification.link.replace(/^#/, "") : notification.link,
   });
 
-  const fetchNotifications = useCallback(async () => {
+  const notificationCacheKey = currentUser ? `data:notifications:${currentUser.id}` : "data:notifications";
+  const notificationCountCacheKey = currentUser ? `data:notifications-unread:${currentUser.id}` : "data:notifications-unread";
+
+  const applyUnreadCount = useCallback((count: number) => {
+    const safeCount = Math.max(Number(count) || 0, 0);
+    setUnreadNotificationCount(safeCount);
+    if (currentUser) writeCache(notificationCountCacheKey, safeCount);
+    updateAppBadge(safeCount).catch(() => undefined);
+  }, [currentUser, notificationCountCacheKey]);
+
+  const fetchNotifications = useCallback(async (options: { append?: boolean; take?: number; skip?: number; silent?: boolean } = {}) => {
     if (!currentUser) {
       setNotifications([]);
-      setUnreadNotificationCount(0);
+      applyUnreadCount(0);
+      setHasMoreNotifications(false);
       return;
     }
 
-    setIsNotificationsLoading(true);
-    try {
-      const [items, unreadResult] = await Promise.all([
-        api.fetchNotifications({ take: 20, skip: 0 }),
-        api.fetchUnreadNotificationCount(),
-      ]);
-      setNotifications(items.map(normalizeNotification));
-      setUnreadNotificationCount(Number(unreadResult?.count || 0));
-    } catch (error) {
-      console.error("Failed to fetch notifications:", error);
-    } finally {
-      setIsNotificationsLoading(false);
-    }
-  }, [currentUser]);
+    if (notificationsFetchRef.current && !options.append) return notificationsFetchRef.current;
+
+    const take = options.take ?? 20;
+    const skip = options.skip ?? (options.append ? notifications.length : 0);
+
+    const run = (async () => {
+      if (!options.silent) setIsNotificationsLoading(true);
+      try {
+        const [items, unreadResult] = await Promise.all([
+          api.fetchNotifications({ take, skip }),
+          api.fetchUnreadNotificationCount(),
+        ]);
+        const normalizedItems = items.map(normalizeNotification);
+        setNotifications((prev) => {
+          const next = options.append
+            ? [...prev, ...normalizedItems.filter((item: AppNotification) => !prev.some((existing) => existing.id === item.id))]
+            : normalizedItems;
+          writeCache(notificationCacheKey, next);
+          return next;
+        });
+        setHasMoreNotifications(normalizedItems.length === take);
+        applyUnreadCount(Number(unreadResult?.count || 0));
+      } catch (error) {
+        console.error("Failed to fetch notifications:", error);
+      } finally {
+        if (!options.silent) setIsNotificationsLoading(false);
+        notificationsFetchRef.current = null;
+      }
+    })();
+
+    notificationsFetchRef.current = run;
+    return run;
+  }, [applyUnreadCount, currentUser, notificationCacheKey, notifications.length]);
+
  const hydrateFromCache = useCallback(() => {
   const cachedHeroSlides = readCache<HeroSlide[]>("data:hero-slides")?.data;
   const cachedBlogPosts = readCache<BlogPost[]>("data:blog-posts")?.data;
@@ -121,6 +159,8 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
   const cachedProducts = readCache<Product[]>("data:products")?.data;
   const cachedJobOpenings = readCache<JobOpening[]>("data:job-openings")?.data;
   const cachedRepairs = readCache<RepairRequest[]>("data:repair-requests")?.data;
+  const cachedNotifications = currentUser ? readCache<AppNotification[]>(notificationCacheKey)?.data : undefined;
+  const cachedUnreadCount = currentUser ? readCache<number>(notificationCountCacheKey)?.data : undefined;
 
   if (cachedHeroSlides) setHeroSlides(cachedHeroSlides);
   if (cachedBlogPosts) setBlogPosts(cachedBlogPosts);
@@ -131,9 +171,11 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
   if (cachedRepairs) {
     setRepairRequests(cachedRepairs.map((request) => ({ ...request, issueImageUrls: sanitizeImageUrls(request.issueImageUrls) })));
   }
+  if (cachedNotifications) setNotifications(cachedNotifications.map(normalizeNotification));
+  if (typeof cachedUnreadCount === "number") applyUnreadCount(cachedUnreadCount);
 
-  return Boolean(cachedHeroSlides || cachedBlogPosts || cachedFaqItems || cachedReviews || cachedProducts || cachedJobOpenings || cachedRepairs);
-}, []);
+  return Boolean(cachedHeroSlides || cachedBlogPosts || cachedFaqItems || cachedReviews || cachedProducts || cachedJobOpenings || cachedRepairs || cachedNotifications);
+}, [applyUnreadCount, currentUser, notificationCacheKey, notificationCountCacheKey]);
 
  const fetchData = useCallback(async (manual = false) => {
   const hadCache = hydrateFromCache();
@@ -298,13 +340,13 @@ const markNotificationAsRead = async (notificationId: string) => {
       )
     );
     if (existing && !existing.isRead) {
-      setUnreadNotificationCount((count) => Math.max(count - 1, 0));
+      applyUnreadCount(unreadNotificationCount - 1);
     }
 
     try {
       await api.markNotificationRead(notificationId);
       const unreadResult = await api.fetchUnreadNotificationCount();
-      setUnreadNotificationCount(Number(unreadResult?.count || 0));
+      applyUnreadCount(Number(unreadResult?.count || 0));
     } catch (error) {
       console.error("Failed to mark notification as read:", error);
       await fetchNotifications();
@@ -317,12 +359,36 @@ const markNotificationAsRead = async (notificationId: string) => {
         notification.isRead ? notification : { ...notification, isRead: true }
       )
     );
-    setUnreadNotificationCount(0);
+    applyUnreadCount(0);
 
     try {
       await api.markAllNotificationsRead();
     } catch (error) {
       console.error("Failed to mark all notifications as read:", error);
+      await fetchNotifications();
+    }
+  };
+
+  const loadMoreNotifications = async () => {
+    if (!hasMoreNotifications || isNotificationsLoading) return;
+    await fetchNotifications({ append: true, skip: notifications.length, take: 20 });
+  };
+
+  const deleteCurrentUserNotification = async (notificationId: string) => {
+    const existing = notifications.find((notification) => notification.id === notificationId);
+    setNotifications((prev) => {
+      const next = prev.filter((notification) => notification.id !== notificationId);
+      writeCache(notificationCacheKey, next);
+      return next;
+    });
+    if (existing && !existing.isRead) applyUnreadCount(unreadNotificationCount - 1);
+
+    try {
+      await api.deleteNotification(notificationId);
+      const unreadResult = await api.fetchUnreadNotificationCount();
+      applyUnreadCount(Number(unreadResult?.count || 0));
+    } catch (error) {
+      console.error("Failed to delete notification:", error);
       await fetchNotifications();
     }
   };
@@ -340,6 +406,7 @@ const markNotificationAsRead = async (notificationId: string) => {
     unreadNotificationCount,
     isNotificationsLoading,
     isLoading,
+    hasMoreNotifications,
     refetchData: () => fetchData(true),
     addRepairRequest,
     getRepairRequestById,
@@ -349,20 +416,30 @@ const markNotificationAsRead = async (notificationId: string) => {
     logGeminiQuery,
     subscribeNewsletter,
     fetchNotifications,
+    loadMoreNotifications,
     markNotificationAsRead,
     markAllCurrentUserNotificationsAsRead,
+    deleteCurrentUserNotification,
   };
   
   useEffect(() => {
-    fetchNotifications();
+    fetchNotifications({ silent: true });
 
     if (!currentUser) return;
 
-    const intervalId = window.setInterval(() => {
-      fetchNotifications();
-    }, 30000);
+    const handleVisibilityChange = () => {
+      if (!document.hidden) fetchNotifications({ silent: true });
+    };
 
-    return () => window.clearInterval(intervalId);
+    const intervalId = window.setInterval(() => {
+      fetchNotifications({ silent: true });
+    }, document.hidden ? 120000 : 30000);
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, [currentUser, fetchNotifications]);
 
   return (
