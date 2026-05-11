@@ -12,10 +12,12 @@ import ServiceIconMap, { serviceIconMapKeys } from "../../components/ServiceIcon
 
 const MAX_IMAGE_SIZE_MB = 5;
 const MAX_VIDEO_SIZE_MB = 15;
-const MAX_LOGO_SIZE_MB = 1;
+const MAX_LOGO_SIZE_MB = 3;
 const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024;
 const MAX_VIDEO_SIZE_BYTES = MAX_VIDEO_SIZE_MB * 1024 * 1024;
 const MAX_LOGO_SIZE_BYTES = MAX_LOGO_SIZE_MB * 1024 * 1024;
+const SUPPORTED_LOGO_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image/svg+xml"];
+const LOGO_FILE_ACCEPT = SUPPORTED_LOGO_MIME_TYPES.join(",");
 
 type PageBackgroundType = "image" | "video" | "none";
 
@@ -259,8 +261,8 @@ const AdminPageContentServices: React.FC = () => {
         e.target.value = "";
         return;
       }
-      if (!file.type.startsWith("image/")) {
-        addToast("Invalid image file for logo.", "error");
+      if (!SUPPORTED_LOGO_MIME_TYPES.includes(file.type)) {
+        addToast("Invalid logo file. Use JPEG, PNG, WebP, or SVG.", "error");
         e.target.value = "";
         return;
       }
@@ -307,7 +309,8 @@ const AdminPageContentServices: React.FC = () => {
     const existingIndex = items.findIndex(i => i.id === editingBrandItemId);
     if (existingIndex > -1) items[existingIndex] = item;
     else items.push(item);
-    setEditableServicesContent(prev => prev ? { ...prev, supportedBrands: items.sort((a,b)=>a.order-b.order), supportedBrandsSection: { ...prev.supportedBrandsSection, brands: items } } : null); // 🔥 Fixed
+    const sortedItems = items.sort((a,b)=>Number(a.order || 0)-Number(b.order || 0));
+    setEditableServicesContent(prev => prev ? { ...prev, supportedBrands: sortedItems, supportedBrandsSection: { ...prev.supportedBrandsSection, brands: sortedItems } } : null); // 🔥 Fixed
     addToast("Brand item updated locally.", "info");
     setIsBrandItemModalOpen(false);
     setEditingBrandItemId(null);
@@ -507,25 +510,39 @@ const AdminPageContentServices: React.FC = () => {
         )}
 
         {/* Supported Brands Items (Logos) */}
-        <div className="p-3 border rounded">
-          <div className="flex justify-between items-center">
-            <h3 className="font-medium">Supported Brand Logos</h3>
-            <button onClick={() => openBrandItemModal()} className={editButtonStyle}>Add Brand</button>
+        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="font-semibold text-gray-900">Supported Brand Logos</h3>
+              <p className="mt-1 text-xs text-gray-500">Upload a clear logo image. Max 3MB. Transparent PNG/WebP recommended.</p>
+            </div>
+            <button onClick={() => openBrandItemModal()} className={buttonStyle}>Add Brand</button>
           </div>
-          <div className="space-y-1 mt-1 max-h-60 overflow-y-auto">
-            {getSupportedBrands(editableServicesContent).map((item: BrandItem) => (
-              <div key={item.id} className="text-xs p-1 border-t flex justify-between items-center">
-                <div>
-                  <span>{item.name} (Ord: {item.order})</span>
-                  <img src={item.logoUrl} alt={item.name} className="h-8 w-auto inline-block ml-2"/>
-                </div>
-                <div>
-                  <button onClick={() => openBrandItemModal(item)} className={`${editButtonStyle} mr-1`}>Edit</button>
-                  <button onClick={() => deleteBrandItem(item.id)} className={deleteButtonStyle}>Del</button>
-                </div>
-              </div>
-            ))}
-          </div>
+          {getSupportedBrands(editableServicesContent).length === 0 ? (
+            <div className="mt-4 rounded-lg border border-dashed border-gray-300 bg-gray-50 p-6 text-center text-sm text-gray-500">
+              No supported brands added yet.
+            </div>
+          ) : (
+            <div className="mt-4 grid max-h-[28rem] gap-4 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
+              {[...getSupportedBrands(editableServicesContent)].sort((a, b) => Number(a.order || 0) - Number(b.order || 0)).map((item: BrandItem) => (
+                <article key={item.id} className="rounded-xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white p-2">
+                      <img src={item.logoUrl} alt={`${item.name} logo`} className="max-h-12 max-w-12 object-contain"/>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="truncate text-sm font-semibold text-gray-900">{item.name}</h4>
+                      <p className="mt-1 text-xs text-gray-500">Order: {item.order}</p>
+                    </div>
+                  </div>
+                  <div className="mt-4 flex justify-end gap-2">
+                    <button onClick={() => openBrandItemModal(item)} className={editButtonStyle}>Edit</button>
+                    <button onClick={() => deleteBrandItem(item.id)} className={deleteButtonStyle}>Delete</button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
         {isBrandItemModalOpen && (
           <Modal isOpen={isBrandItemModalOpen} onClose={() => setIsBrandItemModalOpen(false)} title={editingBrandItemId ? "Edit Brand" : "Add Brand"} maxWidthClass="max-w-lg">
@@ -533,9 +550,20 @@ const AdminPageContentServices: React.FC = () => {
               <input type="text" placeholder="Brand Name" value={brandItemForm.name} onChange={e => genericFormChange(setBrandItemForm, "name", e.target.value)} className={inputStyle} required/>
               <div>
                 <label className={labelStyle}>Logo (Max {MAX_LOGO_SIZE_MB}MB)</label>
-                <input type="file" id="brandItemLogoFile" accept="image/*" onChange={handleBrandLogoFileChange} className={fileInputStyle} disabled={isUploadingBrandLogo}/>
+                <p className="mt-1 text-xs text-gray-500">Upload a clear logo image. Max 3MB. Transparent PNG/WebP recommended.</p>
+                <input type="file" id="brandItemLogoFile" accept={LOGO_FILE_ACCEPT} onChange={handleBrandLogoFileChange} className={fileInputStyle} disabled={isUploadingBrandLogo}/>
                 <input type="url" placeholder="Or Logo URL" value={brandItemForm.logoUrl} onChange={e => {genericFormChange(setBrandItemForm, "logoUrl", e.target.value); if(e.target.value) {setBrandLogoFile(null); setBrandLogoPreview(e.target.value);}}} className={`${inputStyle} text-xs mt-1`} disabled={!!brandLogoFile}/>
-                {brandLogoPreview && <div className="flex items-center"><img src={brandLogoPreview} alt="preview" className="h-12 w-auto my-1 border"/><button type="button" onClick={clearBrandLogoFile} className="text-xs text-red-500 ml-1" disabled={isUploadingBrandLogo}>Clear/Revert</button></div>}
+                {brandLogoPreview && (
+                  <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+                    <p className="mb-2 text-xs font-medium text-gray-600">Logo preview</p>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex h-24 w-24 items-center justify-center rounded-xl border border-gray-200 bg-white p-3 shadow-inner">
+                        <img src={brandLogoPreview} alt="Brand logo preview" className="max-h-16 max-w-16 object-contain"/>
+                      </div>
+                      <button type="button" onClick={clearBrandLogoFile} className="text-xs font-semibold text-red-500 hover:text-red-700" disabled={isUploadingBrandLogo}>Clear/Revert</button>
+                    </div>
+                  </div>
+                )}
                 {isUploadingBrandLogo && <p className="text-xs text-blue-500">Uploading...</p>}
               </div>
               <input type="number" placeholder="Order" value={brandItemForm.order} onChange={e => genericFormChange(setBrandItemForm, "order", e.target.value, true)} className={inputStyle} required/>

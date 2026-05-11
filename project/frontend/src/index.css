@@ -36,3 +36,47 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+@keyframes brand-orbit-rotate {
+  from {
+    transform: translate(-50%, -50%) rotate(var(--brand-angle)) translate(var(--orbit-radius));
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(calc(var(--brand-angle) + 360deg)) translate(var(--orbit-radius));
+  }
+}
+
+@keyframes brand-orbit-counter-rotate {
+  from {
+    transform: rotate(var(--brand-angle-inverse));
+  }
+  to {
+    transform: rotate(calc(var(--brand-angle-inverse) - 360deg));
+  }
+}
+
+.brand-orbit-item {
+  animation: brand-orbit-rotate var(--brand-orbit-duration, 48s) linear infinite;
+  transform: translate(-50%, -50%) rotate(var(--brand-angle)) translate(var(--orbit-radius));
+  will-change: transform;
+}
+
+.brand-orbit-card {
+  animation: brand-orbit-counter-rotate var(--brand-orbit-duration, 48s) linear infinite;
+  transform: rotate(var(--brand-angle-inverse));
+  will-change: transform;
+}
+
+.brand-orbit-showcase:hover .brand-orbit-item,
+.brand-orbit-showcase:hover .brand-orbit-card,
+.brand-orbit-showcase:focus-within .brand-orbit-item,
+.brand-orbit-showcase:focus-within .brand-orbit-card {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-orbit-item,
+  .brand-orbit-card {
+    animation: none;
+  }
+}

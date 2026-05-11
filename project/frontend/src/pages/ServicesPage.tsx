@@ -206,6 +206,7 @@ const ServicesPage: React.FC = () => {
   }
 
   const sortedServiceItems = [...(Array.isArray(serviceItems) ? serviceItems : [])].sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
+  const safeSupportedBrands = Array.isArray(supportedBrands) ? supportedBrands : [];
 
   const headerStyle: React.CSSProperties =
     !headerBackgroundVideoUrl && headerBackgroundImageUrl
@@ -327,17 +328,26 @@ const ServicesPage: React.FC = () => {
           </section>
         )}
 
-        {supportedBrands.length > 0 && (
+        {safeSupportedBrands.length > 0 && (
           <section
-            className={`my-7 px-0.5 py-0.5 rounded-lg shadow-lg section-with-custom-bg ${supportedBrandsSection.backgroundImageUrl ? "" : "bg-white"}`}
-            style={sectionBgStyle(supportedBrandsSection.backgroundImageUrl)}
+            className={`relative my-12 overflow-hidden bg-cover bg-center px-4 py-16 sm:my-16 sm:px-6 sm:py-20 lg:px-8 ${supportedBrandsSection?.backgroundImageUrl ? "" : "bg-gradient-to-b from-slate-50 to-white"}`}
+            style={sectionBgStyle(supportedBrandsSection?.backgroundImageUrl)}
+            aria-labelledby="supported-brands-heading"
           >
-            {supportedBrandsSection.backgroundImageUrl && <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/30 rounded-lg z-0"></div>}
-            <div className="relative z-10 px-0.5">
-              <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold text-center mt-0.5 mb-0.5 tracking-tight">
-                {supportedBrandsSection.title}
-              </h2>
-              <BrandLogoSlider brands={supportedBrands} />
+            {supportedBrandsSection?.backgroundImageUrl && <div className="absolute inset-0 bg-white/90 backdrop-blur-[1px] z-0"></div>}
+            <div className="relative z-10 mx-auto max-w-7xl rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-xl shadow-slate-200/70 sm:p-8 lg:p-10">
+              <div className="mx-auto mb-10 max-w-3xl text-center">
+                <span className="inline-flex rounded-full border border-cyan-200 bg-cyan-50 px-4 py-1.5 text-xs font-black uppercase tracking-[0.24em] text-cyan-700">
+                  Brand Support
+                </span>
+                <h2 id="supported-brands-heading" className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                  {supportedBrandsSection?.title || "Trusted Brands We Service"}
+                </h2>
+                <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">
+                  We repair and service all major TV brands with clear diagnostics, genuine parts guidance, and experienced technicians.
+                </p>
+              </div>
+              <BrandLogoSlider brands={safeSupportedBrands} />
             </div>
           </section>
         )}
