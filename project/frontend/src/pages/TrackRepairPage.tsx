@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useData } from "@/contexts/DataContext";
 import { useAuth } from "@/contexts/AuthContext";
 import RepairStatusCard from "../components/RepairStatusCard";
@@ -15,8 +15,10 @@ const TrackRepairPage: React.FC = () => {
   // ✅ Route param must match App.tsx: /track/:id
   const { id } = useParams<{ id?: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const queryTicket = searchParams.get("ticket") || "";
 
-  const [searchId, setSearchId] = useState<string>(id || "");
+  const [searchId, setSearchId] = useState<string>(id || queryTicket || "");
   const [trackedRequest, setTrackedRequest] = useState<RepairRequest | null | undefined>(undefined);
   const [isSearching, setIsSearching] = useState<boolean>(false);
 
@@ -63,14 +65,15 @@ const TrackRepairPage: React.FC = () => {
     setIsSearching(false);
   };
 
-  // ✅ Auto-load details if URL already has /track/:id
+  // ✅ Auto-load details if URL already has /track/:id or /track?ticket=...
   useEffect(() => {
-    if (id) {
-      setSearchId(id);
-      handleSearchById(id);
+    const lookupId = id || queryTicket;
+    if (lookupId) {
+      setSearchId(lookupId);
+      handleSearchById(lookupId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, currentUser]);
+  }, [id, queryTicket, currentUser]);
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,7 +107,7 @@ const TrackRepairPage: React.FC = () => {
       </h1>
 
       {/* ✅ Show search form ONLY when no id in URL */}
-      {!id && (
+      {!id && !queryTicket && (
         <form onSubmit={handleFormSubmit} className="max-w-xl mx-auto mb-12 bg-white p-6 rounded-lg shadow-md">
           <label htmlFor="searchId" className="block text-sm font-medium text-gray-700 mb-1">
             Enter Your Repair ID

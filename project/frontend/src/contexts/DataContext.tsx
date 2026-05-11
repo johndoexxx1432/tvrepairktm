@@ -20,8 +20,6 @@ import {
   Review,
   JobOpening,
   ActivityActionType,
-  NotificationType,
-  NotificationTargetUser,
 } from "../types";
 import { useAuth } from "./AuthContext";
 
@@ -36,6 +34,7 @@ interface DataContextType {
   notifications: AppNotification[];
   activePostComments: BlogComment[];
   unreadNotificationCount: number;
+  isNotificationsLoading: boolean;
   isLoading: boolean;
 
   refetchData: () => Promise<void>;
@@ -49,8 +48,9 @@ interface DataContextType {
     authorEmailOrPhone?: string;
     content: string;
   }) => Promise<BlogComment | undefined>;
-  markNotificationAsRead: (notificationId: string) => void;
-  markAllCurrentUserNotificationsAsRead: () => void;
+  fetchNotifications: () => Promise<void>;
+  markNotificationAsRead: (notificationId: string) => Promise<void>;
+  markAllCurrentUserNotificationsAsRead: () => Promise<void>;
   logGeminiQuery: (question: string, answer: string) => void;
   subscribeNewsletter: (email: string) => Promise<boolean>;
 }
@@ -81,17 +81,37 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
   const [products, setProducts] = useState<Product[]>([]);
   const [jobOpenings, setJobOpenings] = useState<JobOpening[]>([]);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
+  const [isNotificationsLoading, setIsNotificationsLoading] = useState(false);
   const [activePostComments, setActivePostComments] = useState<BlogComment[]>([]);
-  const previousRepairIdsRef = React.useRef<Set<string>>(new Set());
-  const notificationAudioRef = React.useRef<HTMLAudioElement | null>(null);
 
-  useEffect(() => {
-    if (!notificationAudioRef.current && typeof Audio !== "undefined") {
-      notificationAudioRef.current = new Audio(
-        "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA="
-      );
+  const normalizeNotification = (notification: any): AppNotification => ({
+    ...notification,
+    timestamp: notification.timestamp || notification.createdAt || new Date().toISOString(),
+    link: typeof notification.link === "string" ? notification.link.replace(/^#/, "") : notification.link,
+  });
+
+  const fetchNotifications = useCallback(async () => {
+    if (!currentUser) {
+      setNotifications([]);
+      setUnreadNotificationCount(0);
+      return;
     }
-  }, []);
+
+    setIsNotificationsLoading(true);
+    try {
+      const [items, unreadResult] = await Promise.all([
+        api.fetchNotifications({ take: 20, skip: 0 }),
+        api.fetchUnreadNotificationCount(),
+      ]);
+      setNotifications(items.map(normalizeNotification));
+      setUnreadNotificationCount(Number(unreadResult?.count || 0));
+    } catch (error) {
+      console.error("Failed to fetch notifications:", error);
+    } finally {
+      setIsNotificationsLoading(false);
+    }
+  }, [currentUser]);
  const fetchData = useCallback(async () => {
   setIsLoading(true);
 
@@ -167,15 +187,17 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
   }, [fetchData]);
 
   const getRepairRequestById = async (id: string): Promise<RepairRequest | undefined> => {
-    return repairRequests.find((r) => r.id === id)
-      || api.fetchRepairRequests().then((list) => list.find((r) => r.id === id));
+    const normalizedId = id.trim();
+    return repairRequests.find((r) => r.id === normalizedId || r.ticketNo === normalizedId)
+      || api.fetchRepairRequests().then((list) => list.find((r) => r.id === normalizedId || r.ticketNo === normalizedId));
   };
 
   const addRepairRequest = async (requestData: any): Promise<RepairRequest | undefined> => {
     try {
       const newRequest = await api.submitRepairRequest(requestData);
-      await fetchData();
-      addToast(`Repair request submitted!`, "success");
+      await Promise.all([fetchData(), fetchNotifications()]);
+      const ticketMessage = newRequest?.ticketNo ? ` Repair ticket: ${newRequest.ticketNo}.` : "";
+      addToast(`Repair request submitted!${ticketMessage} You can track it from the Track page.`, "success");
       return newRequest;
     } catch (error: any) {
       const serverMessage =
@@ -239,20 +261,42 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     }).catch(() => {});
   };
 
-const markNotificationAsRead = (notificationId: string) => {
+const markNotificationAsRead = async (notificationId: string) => {
+    const existing = notifications.find((notification) => notification.id === notificationId);
+
     setNotifications(prev =>
       prev.map(notification =>
         notification.id === notificationId ? { ...notification, isRead: true } : notification
       )
     );
+    if (existing && !existing.isRead) {
+      setUnreadNotificationCount((count) => Math.max(count - 1, 0));
+    }
+
+    try {
+      await api.markNotificationRead(notificationId);
+      const unreadResult = await api.fetchUnreadNotificationCount();
+      setUnreadNotificationCount(Number(unreadResult?.count || 0));
+    } catch (error) {
+      console.error("Failed to mark notification as read:", error);
+      await fetchNotifications();
+    }
   };
 
-  const markAllCurrentUserNotificationsAsRead = () => {
+  const markAllCurrentUserNotificationsAsRead = async () => {
     setNotifications(prev =>
       prev.map(notification =>
         notification.isRead ? notification : { ...notification, isRead: true }
       )
     );
+    setUnreadNotificationCount(0);
+
+    try {
+      await api.markAllNotificationsRead();
+    } catch (error) {
+      console.error("Failed to mark all notifications as read:", error);
+      await fetchNotifications();
+    }
   };
 
   const value: DataContextType = {
@@ -265,7 +309,8 @@ const markNotificationAsRead = (notificationId: string) => {
     jobOpenings,
     notifications,
     activePostComments,
-    unreadNotificationCount: notifications.filter(n => !n.isRead).length,
+    unreadNotificationCount,
+    isNotificationsLoading,
     isLoading,
     refetchData: fetchData,
     addRepairRequest,
@@ -275,40 +320,22 @@ const markNotificationAsRead = (notificationId: string) => {
     submitNewComment,
     logGeminiQuery,
     subscribeNewsletter,
+    fetchNotifications,
     markNotificationAsRead,
     markAllCurrentUserNotificationsAsRead,
   };
   
   useEffect(() => {
-    const previousIds = previousRepairIdsRef.current;
-    const currentIds = new Set(repairRequests.map((req) => req.id));
+    fetchNotifications();
 
-    if (currentUser?.role === "ADMIN" && repairRequests.length > 0) {
-      const newRepairs = repairRequests.filter((req) => !previousIds.has(req.id));
+    if (!currentUser) return;
 
-      if (newRepairs.length > 0) {
-        const now = new Date().toISOString();
-        setNotifications((prev) => [
-          ...newRepairs.map((req) => ({
-            id: `${req.id}-${now}`,
-            type: NotificationType.NEW_GUEST_REPAIR_REQUEST_ADMIN,
-            title: "New repair request",
-            message: `${req.userName} reported an issue with ${req.brand}`,
-            link: "#/admin/repairs",
-            timestamp: now,
-            isRead: false,
-            targetUserIds: [NotificationTargetUser.ADMIN_ONLY],
-            actorUserId: req.userId,
-          })),
-          ...prev,
-        ]);
+    const intervalId = window.setInterval(() => {
+      fetchNotifications();
+    }, 30000);
 
-        notificationAudioRef.current?.play().catch(() => {});
-      }
-    }
-
-    previousRepairIdsRef.current = currentIds;
-  }, [repairRequests, currentUser]);
+    return () => window.clearInterval(intervalId);
+  }, [currentUser, fetchNotifications]);
 
   return (
     <DataContext.Provider value={value}>

@@ -6,7 +6,7 @@ import { prisma } from "../db.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { requireAdmin, adminMiddleware } from "../middleware/requireAdmin.js";
 import { z } from "zod";
-import { notifyAdmins } from "../services/notificationService.js";
+import { notifyRepairStatusChanged, notifyRepairSubmitted } from "../services/notificationService.js";
 
 import {
   sendRepairRequestEmail,
@@ -197,6 +197,7 @@ router.get("/", async (req, res) => {
 
     const sanitizedRepairs = repairs.map((repair) => ({
       id: repair.id,
+      ticketNo: repair.ticketNo,
       userId: repair.userId,
       userName: repair.userName,
       tvType: repair.tvType,
@@ -369,38 +370,19 @@ router.post("/", async (req, res) => {
       });
 
     // ================================
-    // 🔔 Notify admins (bell notification, non-blocking)
+    // 🔔 Persist bell notifications (non-blocking)
     // ================================
-    notifyAdmins({
-      type: "REPAIR_SUBMITTED",
-      title: "New repair request",
-      message: `New repair request received (Ticket ${ticketNo})`,
-      link: "/#/admin",
-      metadata: {
-        repairId: newRequest.id,
-        ticketNo,
-      },
+    notifyRepairSubmitted({
+      id: newRequest.id,
+      ticketNo,
+      userId: safeNotifyOnUpdates ? finalUserId : null,
+      assignedToId: newRequest.assignedToId,
+      userName: newRequest.userName,
+      brand: newRequest.brand,
+      model: newRequest.model,
     }).catch((err) => {
-      console.error("❌ Failed to notify admins for repair submission:", err);
+      console.error("❌ Failed to create repair submission notifications:", err);
     });
-   
-         // 🔔 Notify customer (only if logged-in user submitted, non-blocking)
-    if (finalUserId && safeNotifyOnUpdates) {
-      const { notifyUser } = await import("../services/notificationService.js");
-      notifyUser({
-        userId: finalUserId,
-        type: "REPAIR_SUBMITTED",
-        title: "Repair request submitted",
-        message: `Your repair request was submitted (Ticket ${ticketNo})`,
-        link: "/#/track", // or your customer repair detail page if you have it
-        metadata: { repairId: newRequest.id, ticketNo },
-       }).catch((err) => {
-      console.error(
-          "❌ Failed to notify customer for repair submission:",
-          err,
-        );
-      });
-    }
 
     // ===============================================================
     // 📧 EMAIL NOTIFICATIONS (NON-BLOCKING — server response is instant)
@@ -572,6 +554,24 @@ router.put("/:id", authMiddleware, adminMiddleware, async (req, res) => {
       const notesChanged =
         parsed.data.adminNotes &&
         parsed.data.adminNotes !== existingRequest.adminNotes;
+
+      if (statusChanged && enrichedUpdatedRequest.userId) {
+        notifyRepairStatusChanged(
+          {
+            id: enrichedUpdatedRequest.id,
+            ticketNo: enrichedUpdatedRequest.ticketNo,
+            userId: enrichedUpdatedRequest.userId,
+            assignedToId: enrichedUpdatedRequest.assignedToId,
+            userName: enrichedUpdatedRequest.userName,
+            brand: enrichedUpdatedRequest.brand,
+            model: enrichedUpdatedRequest.model,
+            status: enrichedUpdatedRequest.status,
+          },
+          existingRequest.status,
+        ).catch((err) => {
+          console.error("❌ Failed to notify customer for status update:", err);
+        });
+      }
 
       if (statusChanged || notesChanged) {
         const userPrefersWhatsApp =
