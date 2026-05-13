@@ -15,6 +15,7 @@ import LoadingSpinner from "./components/LoadingSpinner";
 import OfflineBanner from "./components/OfflineBanner";
 import ErrorBoundary from "./components/ErrorBoundary";
 import ServiceWorkerNavigationBridge from "./components/ServiceWorkerNavigationBridge";
+import { RouteSEO } from "./seo/SEO";
 
 import { useAuth } from "./contexts/AuthContext";
 import { useContent } from "./contexts/ContentContext";
@@ -25,6 +26,7 @@ const RepairPage = React.lazy(() => import("./pages/RepairPage"));
 const TrackRepairPage = React.lazy(() => import("./pages/TrackRepairPage"));
 const AboutUsPage = React.lazy(() => import("./pages/AboutUsPage"));
 const ServicesPage = React.lazy(() => import("./pages/ServicesPage"));
+const ServiceLandingPage = React.lazy(() => import("./pages/ServiceLandingPage"));
 const WhyChooseUsPage = React.lazy(() => import("./pages/WhyChooseUsPage"));
 const ContactPage = React.lazy(() => import("./pages/ContactPage"));
 const FAQPage = React.lazy(() => import("./pages/FAQPage"));
@@ -105,6 +107,7 @@ const App: React.FC = () => {
         <Route path="/track/:id" element={<TrackRepairPage />} />
         <Route path="/about" element={<AboutUsPage />} />
         <Route path="/services" element={<ServicesPage />} />
+        <Route path="/services/:slug" element={<ServiceLandingPage />} />
         <Route path="/why-choose-us" element={<WhyChooseUsPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/faq" element={<FAQPage />} />
@@ -162,6 +165,7 @@ const App: React.FC = () => {
 
   return (
     <>
+      <RouteSEO />
       <ServiceWorkerNavigationBridge />
       <ScrollToTop />
       {isHydrating && (

@@ -5,13 +5,14 @@
   "description": "Full-stack application for TV Repair Kathmandu.",
   "type": "module",
   "scripts": {
-    "build": "vite build && cd ../backend && tsc",
-    "build:frontend": "vite build",
+    "build": "npm run generate:seo && vite build && cd ../backend && tsc",
+    "build:frontend": "npm run generate:seo && vite build",
     "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
     "dev:backend": "cd ../backend && nodemon --watch src --exec \"node --loader ts-node/esm --experimental-specifier-resolution=node\" src/server.ts",
     "dev:frontend": "vite --logLevel debug --host",
     "start": "cd ../backend && node dist/server.js",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "generate:seo": "node scripts/generate-seo-files.mjs"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

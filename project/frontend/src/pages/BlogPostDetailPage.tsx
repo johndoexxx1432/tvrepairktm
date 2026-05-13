@@ -4,6 +4,8 @@ import { useData } from "@/contexts/DataContext";
 import LoadingSpinner from "../components/LoadingSpinner";
 import { TextContentBlock, ImageContentBlock } from "../types";
 import BlogPostComments from "../components/BlogPostComments";
+import { SEO, createBreadcrumbJsonLd } from "@/seo/SEO";
+import { getCanonicalUrl, SITE_BRAND } from "@/config/site";
 
 const BlogPostDetailPage: React.FC = () => {
   const { postId } = useParams<{ postId: string }>();
@@ -20,6 +22,21 @@ const BlogPostDetailPage: React.FC = () => {
   if (!post) {
     return <Navigate to="/404" replace />;
   }
+
+  const description = post.snippet || `Read practical TV repair guidance from ${SITE_BRAND} in Kathmandu.`;
+  const canonicalPath = `/blog/${post.id}`;
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description,
+    image: post.imageUrls?.[0] ? [post.imageUrls[0]] : undefined,
+    datePublished: post.createdAt,
+    dateModified: post.updatedAt || post.createdAt,
+    author: { "@type": "Organization", name: SITE_BRAND },
+    publisher: { "@type": "Organization", name: SITE_BRAND },
+    mainEntityOfPage: getCanonicalUrl(canonicalPath),
+  };
 
   // Helpers
   const createMarkup = (htmlContent: string) => {
@@ -93,6 +110,22 @@ const BlogPostDetailPage: React.FC = () => {
 
   return (
     <div className="bg-white py-12 px-4 sm:px-6 lg:px-8">
+      <SEO
+        title={`${post.title} | ${SITE_BRAND}`}
+        description={description}
+        keywords={[post.category || "TV repair blog", "TV repair Kathmandu", "TV maintenance tips", "electronics repair Kathmandu"]}
+        canonicalPath={canonicalPath}
+        image={post.imageUrls?.[0]}
+        type="article"
+        structuredData={[
+          articleSchema,
+          createBreadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Blog", path: "/blog" },
+            { name: post.title, path: canonicalPath },
+          ]),
+        ]}
+      />
       <div className="container mx-auto max-w-3xl">
         <article>
           <header className="mb-8">
