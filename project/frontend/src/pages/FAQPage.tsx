@@ -7,6 +7,7 @@ import { FAQItem as FAQItemType } from "../types";
 import { useData } from "@/contexts/DataContext";
 import { useContent } from "@/contexts/ContentContext";
 import LoadingSpinner from "../components/LoadingSpinner";
+import { SEO, createFAQJsonLd } from "@/seo/SEO";
 
 interface AccordionItemProps {
   faq: FAQItemType;
@@ -81,8 +82,33 @@ const FAQPage: React.FC = () => {
     ? { backgroundImage: `url(${faqPageContent.header.backgroundImageUrl})` }
     : { backgroundColor: "#2c3e50" };
 
+  const fallbackFaqs = [
+    {
+      question: "Do you provide home TV repair service in Kathmandu?",
+      answer: "Yes, home service is available across Kathmandu Valley when the issue can be diagnosed or repaired on-site.",
+    },
+    {
+      question: "Which TV brands do you repair?",
+      answer: "We support Sony, Samsung, LG, Mi, Android TV, LED, LCD, OLED and other common television brands and types.",
+    },
+    {
+      question: "How long does a TV repair take?",
+      answer: "Repair duration depends on the fault, brand and parts availability. Diagnosis helps confirm the expected timeline.",
+    },
+  ];
+  const schemaFaqs = sortedFaqItems.length > 0
+    ? sortedFaqItems.map((faq) => ({ question: faq.question, answer: faq.answer }))
+    : fallbackFaqs;
+
   return (
     <div className="bg-gray-50 min-h-[calc(100vh-128px)]">
+      <SEO
+        title="TV Repair FAQs Kathmandu | Cost, Warranty, Brands & Home Service"
+        description="Answers about TV repair cost, home service areas, repair duration, warranty, supported brands and common TV problems in Kathmandu."
+        keywords={["TV repair cost Kathmandu", "home TV repair Kathmandu", "TV brands supported Kathmandu", "TV repair warranty"]}
+        canonicalPath="/faq"
+        structuredData={createFAQJsonLd(schemaFaqs)}
+      />
       <div
         className="w-full px-0.5 py-0.5 bg-cover bg-center relative text-white overflow-hidden min-h-[200px] flex flex-col justify-center items-center rounded-lg shadow-lg"
         style={headerStyle}

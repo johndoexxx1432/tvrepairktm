@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /profile
+Disallow: /settings
+Disallow: /change-password
+Disallow: /notifications
+Disallow: /reset-password
+Disallow: /forgot-password
+
+Sitemap: https://rucg.xyz/sitemap.xml

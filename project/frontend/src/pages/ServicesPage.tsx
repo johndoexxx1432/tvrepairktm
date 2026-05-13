@@ -10,6 +10,7 @@ import ServiceHeaderSlider from "../components/ServiceHeaderSlider";
 import BrandLogoSlider from "../components/BrandLogoSlider";
 import ServiceIconMap from "../components/ServiceIconMap";
 import StarRating from "../components/StarRating";
+import { SERVICE_LANDING_PAGES } from "@/config/site";
 
 interface TempServicesPageContent {
   header: {
@@ -327,6 +328,31 @@ const ServicesPage: React.FC = () => {
             </div>
           </section>
         )}
+
+        <section className="my-12 rounded-3xl border border-blue-100 bg-white p-6 shadow-xl shadow-blue-100/50 sm:p-8" aria-labelledby="local-service-pages-heading">
+          <div className="mx-auto max-w-3xl text-center">
+            <span className="inline-flex rounded-full bg-blue-50 px-4 py-1.5 text-xs font-black uppercase tracking-[0.24em] text-blue-700">
+              Local TV Repair Guides
+            </span>
+            <h2 id="local-service-pages-heading" className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+              TV repair services by need, brand and location
+            </h2>
+            <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">
+              Choose a focused guide for LED, Smart TV, Samsung, LG, Sony, Android TV, screen repair, installation, home service and electronics repair in Kathmandu Valley.
+            </p>
+          </div>
+          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {SERVICE_LANDING_PAGES.map((page) => (
+              <Link
+                key={page.slug}
+                to={`/services/${page.slug}`}
+                className="rounded-2xl border border-slate-200 bg-slate-50 p-4 font-bold text-slate-800 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+              >
+                {page.shortTitle}
+              </Link>
+            ))}
+          </div>
+        </section>
 
         {safeSupportedBrands.length > 0 && (
           <section
