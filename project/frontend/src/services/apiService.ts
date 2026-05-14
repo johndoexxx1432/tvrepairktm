@@ -1,5 +1,28 @@
 import axios from "axios";
 
+export type ApiErrorKind = "cors" | "network" | "timeout" | "validation" | "auth" | "server" | "unknown";
+
+export class ApiRequestError extends Error {
+  status?: number;
+  kind: ApiErrorKind;
+  details?: unknown;
+
+  constructor(message: string, kind: ApiErrorKind = "unknown", status?: number, details?: unknown) {
+    super(message);
+    this.name = "ApiRequestError";
+    this.kind = kind;
+    this.status = status;
+    this.details = details;
+  }
+}
+
+export const getApiErrorMessage = (error: unknown) => {
+  if (error instanceof ApiRequestError) return error.message;
+  if (error instanceof Error) return error.message;
+  return "Something went wrong. Please try again.";
+};
+
+
 // ===============================================
 // BASE URL
 // ===============================================
@@ -101,32 +124,90 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error?.response?.status;
-    const serverMessage =
-      error?.response?.data?.message || error?.response?.data?.error;
+    const responseData = error?.response?.data;
+    const serverMessage = responseData?.message || responseData?.error;
+    const serverCode = responseData?.code || error?.code;
 
     if (error?.code === "ECONNABORTED") {
       return Promise.reject(
-        new Error("Request timed out. Showing cached data when available."),
+        new ApiRequestError(
+          "Request timed out. Please check your connection and try again.",
+          "timeout",
+        ),
+      );
+    }
+
+    if (!error?.response) {
+      const message =
+        error?.message === "Network Error"
+          ? "Network request failed. If the internet is working, this is often caused by CORS or the API server being unreachable."
+          : error?.message || "Network request failed. Please try again.";
+      return Promise.reject(new ApiRequestError(message, "network"));
+    }
+
+    if (serverCode === "CORS_ORIGIN_BLOCKED") {
+      return Promise.reject(
+        new ApiRequestError(
+          serverMessage || "This website origin is not allowed by the API CORS configuration.",
+          "cors",
+          status,
+          responseData,
+        ),
+      );
+    }
+
+    if (status === 400 || status === 422) {
+      return Promise.reject(
+        new ApiRequestError(
+          serverMessage || "Please check the highlighted form fields and try again.",
+          "validation",
+          status,
+          responseData?.errors || responseData,
+        ),
+      );
+    }
+
+    if (status === 401 || status === 403) {
+      return Promise.reject(
+        new ApiRequestError(
+          serverMessage || "You are not authorized for this action.",
+          "auth",
+          status,
+          responseData,
+        ),
       );
     }
 
     if (status === 413) {
       return Promise.reject(
-        new Error(
-          serverMessage ||
-            "The image is too large. Please choose a smaller profile image.",
+        new ApiRequestError(
+          serverMessage || "The image is too large. Please choose a smaller image.",
+          "validation",
+          status,
+          responseData,
         ),
       );
     }
 
-    if (serverMessage || status) {
-      const formattedMessage = `${serverMessage || "Request failed"}${
-        status ? ` (HTTP ${status})` : ""
-      }`;
-      return Promise.reject(new Error(formattedMessage));
+    if (status >= 500) {
+      return Promise.reject(
+        new ApiRequestError(
+          serverMessage || "Server error. Please try again in a few minutes.",
+          "server",
+          status,
+          responseData,
+        ),
+      );
     }
 
-    return Promise.reject(error);
+    return Promise.reject(
+      new ApiRequestError(
+        serverMessage || `Request failed${status ? ` (HTTP ${status})` : ""}.`,
+        "unknown",
+        status,
+        responseData,
+      ),
+    );
   },
 );
 // Normal GET requests intentionally avoid automatic cache-busting so browser and

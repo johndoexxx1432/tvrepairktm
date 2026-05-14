@@ -1,15 +1,16 @@
 import React, {
   Suspense,
+  useCallback,
   useEffect,
+  useMemo,
   useState,
   ChangeEvent,
   FormEvent,
-  useCallback,
 } from "react";
 import { RepairRequest, TVType } from "../types";
 import { useData } from "@/contexts/DataContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { TV_TYPES_OPTIONS, GUEST_USER_ID } from "../constants";
+import { GUEST_USER_ID } from "../constants";
 import { useToast } from "@/contexts/ToastContext";
 import { uploadToCloudinary } from "../utils/cloudinaryUploader";
 import type { Coordinates } from "./LocationPicker";
@@ -20,8 +21,40 @@ interface RepairRequestFormProps {
 }
 
 const LocationPicker = React.lazy(() => import("./LocationPicker"));
+const MAX_REPAIR_IMAGES = 3;
 
-const MAX_REPAIR_IMAGES = 3; // Define a maximum number of images
+type Step = 1 | 2 | 3;
+
+const popularBrands = [
+  "Samsung",
+  "LG",
+  "Sony",
+  "TCL",
+  "Hisense",
+  "Mi / Xiaomi",
+  "Panasonic",
+  "Philips",
+  "CG",
+  "Other",
+];
+
+const tvTypeOptions = [
+  { label: "LED", value: TVType.LED },
+  { label: "Smart TV", value: TVType.OTHER },
+  { label: "Android TV", value: TVType.OTHER },
+  { label: "OLED", value: TVType.OLED },
+  { label: "LCD", value: TVType.LCD },
+  { label: "Plasma", value: TVType.PLASMA },
+  { label: "Other", value: TVType.OTHER },
+];
+
+const problemExamples = [
+  "Screen not showing picture",
+  "TV turns on but no sound",
+  "Broken display",
+  "Backlight problem",
+  "Lines on screen",
+];
 
 const getErrorMessage = (error: unknown) =>
   error instanceof Error ? error.message : undefined;
@@ -31,35 +64,46 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
   const { addRepairRequest } = useData();
   const { addToast } = useToast();
 
-  const initialFormData = {
-    userName: "",
-    customerEmail: "",
-    tvType: TVType.LED,
-    brand: "",
-    model: "",
-    issueDescription: "",
-    preferredPickupTime: "",
-    pickupAddress: "",
-    contactNumber: "",
-    notificationPreference: "whatsapp" as "email" | "whatsapp",
-    notifyOnUpdates: true,
-    deliveryOption: "pickup" as "pickup" | "delivery-requested",
-    pickupCoordinates: undefined as Coordinates | undefined,
-  };
+  const initialFormData = useMemo(
+    () => ({
+      userName: "",
+      customerEmail: "",
+      tvType: TVType.LED,
+      brand: "",
+      model: "",
+      issueDescription: "",
+      preferredPickupTime: "",
+      pickupAddress: "",
+      contactNumber: "",
+      notificationPreference: "whatsapp" as "email" | "whatsapp",
+      notifyOnUpdates: true,
+      deliveryOption: "pickup" as "pickup" | "delivery-requested",
+      pickupCoordinates: undefined as Coordinates | undefined,
+    }),
+    [],
+  );
 
   const [formData, setFormData] = useState(initialFormData);
+  const [currentStep, setCurrentStep] = useState<Step>(1);
+  const [showLocationPicker, setShowLocationPicker] = useState(false);
   const [issueImageFiles, setIssueImageFiles] = useState<File[]>([]);
   const [issueImagePreviews, setIssueImagePreviews] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
   const [isPickingLocation, setIsPickingLocation] = useState(false);
+  const [successfulRequest, setSuccessfulRequest] = useState<RepairRequest | null>(null);
+
   const repairDraft = usePersistentDraft(
     `client:repair-request:${currentUser?.id || "guest"}`,
     formData,
     setFormData,
     {
       fileNotice: "Local image files are not saved; please reselect photos after refresh.",
-      isEmpty: (draft) => !draft.brand.trim() && !draft.model.trim() && !draft.issueDescription.trim() && !draft.pickupAddress.trim(),
+      isEmpty: (draft) =>
+        !draft.brand.trim() &&
+        !draft.issueDescription.trim() &&
+        !draft.contactNumber.trim() &&
+        !draft.userName.trim(),
     },
   );
 
@@ -80,6 +124,13 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
       }));
     }
   }, [currentUser]);
+
+  useEffect(() => {
+    if (formData.deliveryOption === "pickup") {
+      setShowLocationPicker(false);
+      setIsPickingLocation(false);
+    }
+  }, [formData.deliveryOption]);
 
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
@@ -105,10 +156,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
 
     const remainingSlots = MAX_REPAIR_IMAGES - issueImageFiles.length;
     if (remainingSlots <= 0) {
-      addToast(
-        `You can upload a maximum of ${MAX_REPAIR_IMAGES} images.`,
-        "warning",
-      );
+      addToast(`You can upload a maximum of ${MAX_REPAIR_IMAGES} images.`, "warning");
       event.target.value = "";
       return;
     }
@@ -116,11 +164,9 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
     const validImages = selectedFiles
       .filter((file) => file.type.startsWith("image/"))
       .slice(0, remainingSlots);
+
     if (validImages.length < selectedFiles.length) {
-      addToast(
-        `Only images are accepted, with up to ${MAX_REPAIR_IMAGES} photos total.`,
-        "warning",
-      );
+      addToast(`Only images are accepted, with up to ${MAX_REPAIR_IMAGES} photos total.`, "warning");
     }
 
     setIssueImageFiles((prevFiles) => [...prevFiles, ...validImages]);
@@ -142,64 +188,78 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
     setIssueImageFiles((prevFiles) =>
       prevFiles.filter((_, index) => index !== indexToRemove),
     );
-    setIssueImagePreviews((prevPreviews) => {
-      const newPreviews = prevPreviews.filter(
-        (_, index) => index !== indexToRemove,
-      );
-      if (prevPreviews[indexToRemove]?.startsWith("blob:")) {
-        URL.revokeObjectURL(prevPreviews[indexToRemove]);
-      }
-      return newPreviews;
-    });
+    setIssueImagePreviews((prevPreviews) =>
+      prevPreviews.filter((_, index) => index !== indexToRemove),
+    );
   };
-  const validateForm = () => {
-    const requiredFields: { key: keyof typeof formData; label: string }[] = [
-      { key: "userName", label: "Full name" },
-      { key: "contactNumber", label: "Contact number" },
-      { key: "brand", label: "TV brand" },
-      { key: "issueDescription", label: "Issue description" },
-      { key: "pickupAddress", label: "Pickup address" },
-    ];
 
-    for (const field of requiredFields) {
-      if (!formData[field.key]?.toString().trim()) {
-        addToast(`${field.label} is required.`, "error");
+  const validateStep = (step: Step) => {
+    if (step === 1) {
+      if (!formData.brand.trim()) {
+        addToast("TV brand is required.", "error");
+        return false;
+      }
+      if (!formData.issueDescription.trim()) {
+        addToast("Please describe the TV problem.", "error");
         return false;
       }
     }
 
-    if (
-      formData.notificationPreference === "email" &&
-      formData.customerEmail &&
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.customerEmail.trim())
-    ) {
-      addToast("Please enter a valid email address for updates.", "error");
-      return false;
+    if (step === 2) {
+      if (!formData.userName.trim()) {
+        addToast("Full name is required.", "error");
+        return false;
+      }
+      if (!formData.contactNumber.trim()) {
+        addToast("Phone number is required.", "error");
+        return false;
+      }
+      if (
+        formData.customerEmail.trim() &&
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.customerEmail.trim())
+      ) {
+        addToast("Please enter a valid email address or leave it blank.", "error");
+        return false;
+      }
+    }
+
+    if (step === 3 && formData.deliveryOption === "delivery-requested") {
+      if (!formData.pickupAddress.trim()) {
+        addToast("Pickup address is required only when pickup/home service is selected.", "error");
+        return false;
+      }
     }
 
     return true;
   };
 
-  const overallIsLoading =
-    isSubmitting || isUploadingImages || isPickingLocation;
+  const goToNextStep = () => {
+    if (!validateStep(currentStep)) return;
+    setCurrentStep((step) => Math.min(step + 1, 3) as Step);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const goToPreviousStep = () => {
+    setCurrentStep((step) => Math.max(step - 1, 1) as Step);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const isBusy = isSubmitting || isUploadingImages;
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (overallIsLoading) return;
+    if (isBusy) return;
+    if (!validateStep(1) || !validateStep(2) || !validateStep(3)) return;
 
-    if (!validateForm()) return;
     setIsSubmitting(true);
 
     try {
       const currentUserId = currentUser ? currentUser.id : GUEST_USER_ID;
       if (!currentUser) {
-        addToast(
-          "Submitting as a guest. Please track your request using the ID you receive.",
-          "info",
-        );
+        addToast("Submitting as a guest. Save the ticket number to track your repair.", "info");
       }
 
       const uploadedCloudinaryUrls: string[] = [];
-      let someUploadFailed = false;
 
       if (issueImageFiles.length > 0) {
         setIsUploadingImages(true);
@@ -210,22 +270,15 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
           } catch (error) {
             const errorMessage = getErrorMessage(error);
             addToast(
-              `Failed to upload image ${file.name}: ${errorMessage || "Ensure Cloudinary is configured."}.`,
-              "error",
+              `Photo ${file.name} could not upload${errorMessage ? `: ${errorMessage}` : ""}. We will still create your request.`,
+              "warning",
             );
-            someUploadFailed = true;
           }
         }
         setIsUploadingImages(false);
       }
 
-      if (someUploadFailed && issueImageFiles.length > 0) {
-        addToast(
-          "Some images failed to upload. The request will be submitted without them.",
-          "error",
-        );
-      }
-
+      const needsPickup = formData.deliveryOption === "delivery-requested";
       const requestData = {
         userId: currentUserId,
         userName: formData.userName.trim(),
@@ -234,20 +287,17 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
         brand: formData.brand.trim(),
         model: formData.model.trim() || undefined,
         issueDescription: formData.issueDescription.trim(),
-
-        // ✅ Always send array
         issueImageUrls: uploadedCloudinaryUrls,
-
-        // ✅ Safe optional preferredPickupTime
-        preferredPickupTime: formData.preferredPickupTime
+        preferredPickupTime: needsPickup && formData.preferredPickupTime
           ? new Date(formData.preferredPickupTime).toISOString()
           : undefined,
-
-        pickupAddress: formData.pickupAddress.trim(),
-        pickupCoordinates: formData.pickupCoordinates,
+        pickupAddress: needsPickup
+          ? formData.pickupAddress.trim()
+          : "Customer will bring TV to shop",
+        pickupCoordinates: needsPickup ? formData.pickupCoordinates : undefined,
         contactNumber: formData.contactNumber.trim(),
-        notificationPreference: formData.notificationPreference,
-        notifyOnUpdates: formData.notifyOnUpdates,
+        notificationPreference: (formData.customerEmail.trim() ? "email" : "whatsapp") as "email" | "whatsapp",
+        notifyOnUpdates: true,
         deliveryOption: formData.deliveryOption,
         deliveryCharge: undefined,
         isPublic: false,
@@ -256,238 +306,214 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
 
       const result = await addRepairRequest(requestData);
       if (result) {
-        setFormData((prev) => ({
+        setSuccessfulRequest(result);
+        setFormData({
           ...initialFormData,
           userName: currentUser?.name || "",
           customerEmail: currentUser?.email || "",
           contactNumber: currentUser?.contactNumber || "",
-        }));
+        });
         setIssueImageFiles([]);
         setIssueImagePreviews([]);
         repairDraft.clearDraft();
-        if (onSuccess) onSuccess(result);
+        window.setTimeout(() => onSuccess?.(result), 1200);
       }
     } finally {
       setIsSubmitting(false);
+      setIsUploadingImages(false);
     }
   };
 
-  const fileInputStyle = "sr-only";
+  const stepTitles = ["TV info", "Contact", "Service"];
+
+  if (successfulRequest) {
+    const ticket = successfulRequest.ticketNo || successfulRequest.id;
+    return (
+      <div className="min-h-screen bg-slate-100 px-4 py-8 text-gray-900 sm:px-6">
+        <div className="mx-auto max-w-2xl rounded-[2rem] bg-white p-6 text-center shadow-sm sm:p-8">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-3xl">
+            ✓
+          </div>
+          <h1 className="mt-5 text-2xl font-bold text-gray-950 sm:text-3xl">
+            Repair request submitted
+          </h1>
+          <p className="mt-3 text-gray-600">
+            Your ticket number is <span className="font-bold text-indigo-700">{ticket}</span>.
+          </p>
+          <div className="mt-5 rounded-2xl bg-indigo-50 p-4 text-left text-sm text-indigo-900">
+            <p className="font-bold">Next steps</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li>Our team will call or message you shortly.</li>
+              <li>Use the ticket number to track repair progress.</li>
+              <li>You will be redirected to tracking automatically.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen w-full bg-slate-100 text-gray-900">
-      <div className="w-full px-3 py-4 sm:px-6 lg:px-8 xl:px-10">
-        <div className="mb-4 rounded-[2rem] bg-white px-5 py-5 shadow-sm sm:px-7 lg:px-8">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-sm font-semibold text-indigo-600">
-                TV Repair Kathmandu
-              </p>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight text-gray-950 sm:text-3xl lg:text-4xl">
-                What happened to your TV?
-              </h1>
-              <p className="mt-2 max-w-3xl text-sm text-gray-600 sm:text-base">
-                Post the problem, add photos if you have them, and pin where we
-                should contact or pick up.
-              </p>
-            </div>
-            <div className="inline-flex w-fit items-center gap-2 rounded-full bg-green-50 px-4 py-2 text-sm font-semibold text-green-700">
-              <span
-                className="h-2.5 w-2.5 rounded-full bg-green-500"
-                aria-hidden
-              />{" "}
-              Quick response on WhatsApp
-            </div>
-          </div>
+      <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6 lg:px-8">
+        <div className="rounded-[2rem] bg-white px-5 py-5 shadow-sm sm:px-7">
+          <p className="text-sm font-semibold text-indigo-600">TV Repair Kathmandu</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-gray-950 sm:text-4xl">
+            Book a TV repair in under 1 minute
+          </h1>
+          <p className="mt-2 text-sm text-gray-600 sm:text-base">
+            Only the essentials: TV problem, your phone number, and service choice.
+          </p>
         </div>
 
-        <DraftRestoredNotice restored={repairDraft.restored} onClear={repairDraft.clearDraft} fileNotice="Local image files are not saved; please reselect photos after refresh." />
+        <DraftRestoredNotice
+          restored={repairDraft.restored}
+          onClear={repairDraft.clearDraft}
+        />
 
-        <form
-          onSubmit={handleSubmit}
-          className="grid w-full grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(360px,0.75fr)] xl:grid-cols-[minmax(0,1.35fr)_minmax(420px,0.65fr)]"
-        >
-          <section className="rounded-[2rem] bg-white p-4 shadow-sm sm:p-6 lg:p-8">
-            <div className="mb-5 flex items-center gap-3 border-b border-gray-100 pb-4">
+        <div className="my-5 grid grid-cols-3 gap-2">
+          {stepTitles.map((title, index) => {
+            const step = (index + 1) as Step;
+            const active = step === currentStep;
+            const complete = step < currentStep;
+            return (
               <div
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-2xl"
-                aria-hidden
+                key={title}
+                className={`rounded-2xl px-3 py-3 text-center text-sm font-bold ${
+                  active || complete ? "bg-indigo-600 text-white" : "bg-white text-gray-500"
+                }`}
               >
-                📺
+                <span className="block text-xs opacity-80">Step {step}</span>
+                {title}
               </div>
-              <div>
-                <h2 className="text-lg font-bold text-gray-950 sm:text-xl">
-                  Create your repair post
-                </h2>
-                <p className="text-sm text-gray-500">
-                  Keep it simple—like posting a status update.
-                </p>
-              </div>
-            </div>
+            );
+          })}
+        </div>
 
-            <div className="space-y-5">
-              <div className="space-y-2">
-                <label htmlFor="issueDescription" className="sr-only">
-                  Problem description
-                </label>
-                <textarea
-                  name="issueDescription"
-                  id="issueDescription"
-                  value={formData.issueDescription}
-                  onChange={handleChange}
-                  rows={8}
-                  required
-                  placeholder="What happened to your TV? Example: screen is black, sound works, red light blinking..."
-                  className="min-h-[220px] w-full resize-y rounded-3xl border-0 bg-slate-50 px-5 py-4 text-base text-gray-900 shadow-inner outline-none ring-1 ring-slate-200 transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-indigo-500 sm:text-lg"
-                />
-              </div>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {currentStep === 1 && (
+            <section className="rounded-[2rem] bg-white p-5 shadow-sm sm:p-7">
+              <h2 className="text-xl font-bold text-gray-950">1. TV information</h2>
+              <p className="mt-1 text-sm text-gray-500">Tell us what TV it is and what happened.</p>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <label
-                    htmlFor="brand"
-                    className="text-sm font-bold text-gray-800"
-                  >
+              <div className="mt-5 space-y-4">
+                <div>
+                  <label htmlFor="brand" className="text-sm font-bold text-gray-800">
                     TV brand <span className="text-red-500">*</span>
                   </label>
                   <input
+                    list="tv-brand-options"
                     type="text"
                     name="brand"
                     id="brand"
                     value={formData.brand}
                     onChange={handleChange}
+                    placeholder="Search or type brand, e.g. Samsung"
                     required
-                    placeholder="Samsung, LG, Sony..."
-                    className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                    className="mt-2 w-full rounded-2xl border border-gray-200 bg-white px-4 py-4 text-base text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                   />
+                  <datalist id="tv-brand-options">
+                    {popularBrands.map((brand) => (
+                      <option key={brand} value={brand} />
+                    ))}
+                  </datalist>
                 </div>
-                <div className="space-y-2">
-                  <label
-                    htmlFor="tvType"
-                    className="text-sm font-bold text-gray-800"
-                  >
-                    TV type{" "}
-                    <span className="font-medium text-gray-400">optional</span>
+
+                <div>
+                  <label htmlFor="tvType" className="text-sm font-bold text-gray-800">
+                    TV type/category
                   </label>
                   <select
                     name="tvType"
                     id="tvType"
                     value={formData.tvType}
                     onChange={handleChange}
-                    className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                    className="mt-2 w-full rounded-2xl border border-gray-200 bg-white px-4 py-4 text-base text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                   >
-                    {TV_TYPES_OPTIONS.map((type) => (
-                      <option key={type.value} value={type.value}>
-                        {type.label}
+                    {tvTypeOptions.map((option) => (
+                      <option key={option.label} value={option.value}>
+                        {option.label}
                       </option>
                     ))}
                   </select>
                 </div>
-              </div>
 
-              <div className="space-y-2">
-                <label
-                  htmlFor="model"
-                  className="text-sm font-bold text-gray-800"
-                >
-                  Model{" "}
-                  <span className="font-medium text-gray-400">optional</span>
-                </label>
-                <input
-                  type="text"
-                  name="model"
-                  id="model"
-                  value={formData.model}
-                  onChange={handleChange}
-                  placeholder="If you know it"
-                  className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                />
-              </div>
-
-              <div className="space-y-3 rounded-3xl border border-dashed border-indigo-200 bg-indigo-50/60 p-4 sm:p-5">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-base font-bold text-gray-900">
-                      Add photos
-                    </p>
-                    <p className="text-sm text-gray-600">
-                      Optional, but photos help us understand the problem. Max{" "}
-                      {MAX_REPAIR_IMAGES}.
-                    </p>
-                  </div>
-                  {issueImageFiles.length >= MAX_REPAIR_IMAGES && (
-                    <span className="text-xs font-bold text-red-500">
-                      Max photos added
-                    </span>
-                  )}
-                </div>
-                <input
-                  type="file"
-                  id="issueImageUpload"
-                  accept="image/*"
-                  multiple
-                  onChange={handleFileChange}
-                  className={fileInputStyle}
-                  disabled={
-                    isUploadingImages ||
-                    issueImageFiles.length >= MAX_REPAIR_IMAGES
-                  }
-                  aria-label="Add photos of the TV issue"
-                />
-                <label
-                  htmlFor="issueImageUpload"
-                  className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-3xl bg-white px-4 py-6 text-center shadow-sm ring-1 ring-indigo-100 transition hover:-translate-y-0.5 hover:shadow-md"
-                >
-                  <span className="text-4xl" aria-hidden>
-                    📷
-                  </span>
-                  <span className="mt-2 text-base font-bold text-indigo-700">
-                    Add photos
-                  </span>
-                  <span className="text-sm text-gray-500">
-                    Tap to choose from your phone or computer
-                  </span>
-                </label>
-                {issueImagePreviews.length > 0 && (
-                  <div className="grid grid-cols-3 gap-3">
-                    {issueImagePreviews.map((previewUrl, index) => (
-                      <div
-                        key={index}
-                        className="group relative overflow-hidden rounded-2xl bg-white shadow-sm"
+                <div>
+                  <label htmlFor="issueDescription" className="text-sm font-bold text-gray-800">
+                    Problem description <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    name="issueDescription"
+                    id="issueDescription"
+                    value={formData.issueDescription}
+                    onChange={handleChange}
+                    required
+                    rows={4}
+                    placeholder="Example: Screen not showing picture, TV turns on but no sound, broken display..."
+                    className="mt-2 w-full resize-none rounded-2xl border border-gray-200 bg-white px-4 py-4 text-base text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                  />
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {problemExamples.map((example) => (
+                      <button
+                        key={example}
+                        type="button"
+                        onClick={() =>
+                          setFormData((prev) => ({ ...prev, issueDescription: example }))
+                        }
+                        className="rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700"
                       >
-                        <img
-                          src={previewUrl}
-                          alt={`TV issue preview ${index + 1}`}
-                          className="h-28 w-full object-cover sm:h-36"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveImage(index)}
-                          className="absolute right-2 top-2 rounded-full bg-black/65 px-2 py-1 text-xs font-bold text-white opacity-100 transition hover:bg-black sm:opacity-0 sm:group-hover:opacity-100"
-                        >
-                          Remove
-                        </button>
-                      </div>
+                        {example}
+                      </button>
                     ))}
                   </div>
-                )}
-              </div>
-            </div>
-          </section>
+                </div>
 
-          <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
-            <section className="rounded-[2rem] bg-white p-4 shadow-sm sm:p-6">
-              <h2 className="text-lg font-bold text-gray-950">Your contact</h2>
-              <p className="mb-4 text-sm text-gray-500">
-                We’ll use WhatsApp by default when a phone number is provided.
-              </p>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <label
-                    htmlFor="userName"
-                    className="text-sm font-bold text-gray-800"
-                  >
-                    Name <span className="text-red-500">*</span>
+                <div>
+                  <label className="block text-sm font-bold text-gray-800">
+                    Photo <span className="font-medium text-gray-400">optional</span>
+                  </label>
+                  <label className="mt-2 flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-indigo-200 bg-indigo-50/50 p-4 text-center text-sm font-semibold text-indigo-700">
+                    <span>Add up to {MAX_REPAIR_IMAGES} photos</span>
+                    <span className="mt-1 text-xs font-normal text-indigo-500">Photos help us diagnose faster, but are not required.</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleFileChange}
+                      disabled={isBusy}
+                      className="sr-only"
+                    />
+                  </label>
+                  {issueImagePreviews.length > 0 && (
+                    <div className="mt-3 grid grid-cols-3 gap-3">
+                      {issueImagePreviews.map((src, index) => (
+                        <div key={`${src}-${index}`} className="relative overflow-hidden rounded-2xl border border-gray-200">
+                          <img src={src} alt={`TV issue ${index + 1}`} className="h-24 w-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveImage(index)}
+                            className="absolute right-1 top-1 rounded-full bg-black/70 px-2 py-1 text-xs font-bold text-white"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {currentStep === 2 && (
+            <section className="rounded-[2rem] bg-white p-5 shadow-sm sm:p-7">
+              <h2 className="text-xl font-bold text-gray-950">2. Customer contact</h2>
+              <p className="mt-1 text-sm text-gray-500">We only need your name and phone number.</p>
+
+              <div className="mt-5 space-y-4">
+                <div>
+                  <label htmlFor="userName" className="text-sm font-bold text-gray-800">
+                    Full name <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -497,14 +523,11 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
                     onChange={handleChange}
                     required
                     placeholder="Your name"
-                    className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                    className="mt-2 w-full rounded-2xl border border-gray-200 bg-white px-4 py-4 text-base text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                   />
                 </div>
-                <div className="space-y-2">
-                  <label
-                    htmlFor="contactNumber"
-                    className="text-sm font-bold text-gray-800"
-                  >
+                <div>
+                  <label htmlFor="contactNumber" className="text-sm font-bold text-gray-800">
                     Phone number <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -515,16 +538,12 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
                     onChange={handleChange}
                     required
                     placeholder="98XXXXXXXX"
-                    className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                    className="mt-2 w-full rounded-2xl border border-gray-200 bg-white px-4 py-4 text-base text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                   />
                 </div>
-                <div className="space-y-2">
-                  <label
-                    htmlFor="customerEmail"
-                    className="text-sm font-bold text-gray-800"
-                  >
-                    Email{" "}
-                    <span className="font-medium text-gray-400">optional</span>
+                <div>
+                  <label htmlFor="customerEmail" className="text-sm font-bold text-gray-800">
+                    Email <span className="font-medium text-gray-400">optional</span>
                   </label>
                   <input
                     type="email"
@@ -533,115 +552,145 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
                     value={formData.customerEmail}
                     onChange={handleChange}
                     placeholder="you@example.com"
-                    className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                    className="mt-2 w-full rounded-2xl border border-gray-200 bg-white px-4 py-4 text-base text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                   />
                 </div>
               </div>
             </section>
+          )}
 
-            <section className="rounded-[2rem] bg-white p-4 shadow-sm sm:p-6">
-              <div className="mb-4">
-                <h2 className="text-lg font-bold text-gray-950">
-                  Pin my location
-                </h2>
-                <p className="text-sm text-gray-500">
-                  Use your current location, search a landmark, or tap the map
-                  to move the pin.
-                </p>
-              </div>
+          {currentStep === 3 && (
+            <section className="rounded-[2rem] bg-white p-5 shadow-sm sm:p-7">
+              <h2 className="text-xl font-bold text-gray-950">3. Service option</h2>
+              <p className="mt-1 text-sm text-gray-500">Choose the easiest way to get service.</p>
 
-              <div className="space-y-4">
+              <div className="mt-5 space-y-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <label
-                    className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3 ${formData.deliveryOption === "delivery-requested" ? "border-indigo-500 bg-indigo-50" : "border-gray-200 bg-white"}`}
-                  >
-                    <input
-                      type="radio"
-                      name="deliveryOption"
-                      value="delivery-requested"
-                      checked={formData.deliveryOption === "delivery-requested"}
-                      onChange={handleChange}
-                      className="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
-                    />
-                    <span className="font-semibold text-gray-800">
-                      I need pickup
-                    </span>
-                  </label>
-                  <label
-                    className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3 ${formData.deliveryOption === "pickup" ? "border-indigo-500 bg-indigo-50" : "border-gray-200 bg-white"}`}
-                  >
+                  <label className={`flex min-h-24 cursor-pointer items-center gap-3 rounded-2xl border p-4 ${formData.deliveryOption === "pickup" ? "border-indigo-500 bg-indigo-50" : "border-gray-200 bg-white"}`}>
                     <input
                       type="radio"
                       name="deliveryOption"
                       value="pickup"
                       checked={formData.deliveryOption === "pickup"}
                       onChange={handleChange}
-                      className="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                      className="h-5 w-5 text-indigo-600 focus:ring-indigo-500"
                     />
-                    <span className="font-semibold text-gray-800">
-                      I will bring it myself
+                    <span>
+                      <span className="block font-bold text-gray-900">Customer will bring TV to shop</span>
+                      <span className="text-sm text-gray-500">No address needed. Submit immediately.</span>
+                    </span>
+                  </label>
+                  <label className={`flex min-h-24 cursor-pointer items-center gap-3 rounded-2xl border p-4 ${formData.deliveryOption === "delivery-requested" ? "border-indigo-500 bg-indigo-50" : "border-gray-200 bg-white"}`}>
+                    <input
+                      type="radio"
+                      name="deliveryOption"
+                      value="delivery-requested"
+                      checked={formData.deliveryOption === "delivery-requested"}
+                      onChange={handleChange}
+                      className="h-5 w-5 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    <span>
+                      <span className="block font-bold text-gray-900">Need pickup/home service</span>
+                      <span className="text-sm text-gray-500">Add address and optional time.</span>
                     </span>
                   </label>
                 </div>
 
-               <Suspense
-                  fallback={
-                    <div className="rounded-2xl border border-dashed border-indigo-200 bg-indigo-50/60 p-4 text-sm font-semibold text-indigo-700">
-                      Loading pickup map...
+                {formData.deliveryOption === "delivery-requested" && (
+                  <div className="space-y-4 rounded-2xl bg-slate-50 p-4">
+                    <div>
+                      <label htmlFor="pickupAddress" className="text-sm font-bold text-gray-800">
+                        Pickup address <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="pickupAddress"
+                        id="pickupAddress"
+                        value={formData.pickupAddress}
+                        onChange={handleChange}
+                        required
+                        placeholder="Area, landmark, or full address"
+                        className="mt-2 w-full rounded-2xl border border-gray-200 bg-white px-4 py-4 text-base text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                      />
                     </div>
-                  }
-                >
-                  <LocationPicker
-                    pickupAddress={formData.pickupAddress}
-                    pickupCoordinates={formData.pickupCoordinates}
-                    onAddressChange={handlePickupAddressChange}
-                    onCoordinatesChange={handlePickupCoordinatesChange}
-                    onLoadingChange={setIsPickingLocation}
-                    disabled={isSubmitting || isUploadingImages}
-                  />
-                </Suspense>
-
-                <div className="space-y-2">
-                  <label
-                    htmlFor="preferredPickupTime"
-                    className="text-sm font-bold text-gray-800"
-                  >
-                    Preferred pickup time{" "}
-                    <span className="font-medium text-gray-400">optional</span>
-                  </label>
-                  <input
-                    type="datetime-local"
-                    name="preferredPickupTime"
-                    id="preferredPickupTime"
-                    value={formData.preferredPickupTime}
-                    onChange={handleChange}
-                    className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                  />
-                  <p className="text-xs text-gray-500">
-                    Leave empty if you would rather coordinate pickup time with our team.
-                  </p>
-                </div>
-
-                <p className="rounded-2xl bg-indigo-50 px-4 py-3 text-xs text-indigo-800">
-                  Updates are on by default. We’ll use WhatsApp first, and email
-                  only if you add one or choose it later with our team.
-                </p>
-                <button
-                  type="submit"
-                  disabled={overallIsLoading}
-                  className="w-full rounded-2xl bg-indigo-600 px-5 py-4 text-base font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-indigo-700 disabled:translate-y-0 disabled:opacity-60 sm:text-lg"
-                >
-                  {overallIsLoading
-                    ? isUploadingImages
-                      ? "Uploading photos..."
-                      : isPickingLocation
-                        ? "Finding location..."
-                        : "Posting request..."
-                    : "Post repair request"}
-                </button>
+                    <div>
+                      <label htmlFor="preferredPickupTime" className="text-sm font-bold text-gray-800">
+                        Preferred pickup time <span className="font-medium text-gray-400">optional</span>
+                      </label>
+                      <input
+                        type="datetime-local"
+                        name="preferredPickupTime"
+                        id="preferredPickupTime"
+                        value={formData.preferredPickupTime}
+                        onChange={handleChange}
+                        className="mt-2 w-full rounded-2xl border border-gray-200 bg-white px-4 py-4 text-base text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowLocationPicker((value) => !value)}
+                      className="w-full rounded-2xl border border-indigo-200 bg-white px-4 py-3 text-sm font-bold text-indigo-700"
+                    >
+                      {showLocationPicker ? "Hide optional map" : "Optional: choose location on map"}
+                    </button>
+                    {showLocationPicker && (
+                      <Suspense
+                        fallback={
+                          <div className="rounded-2xl border border-dashed border-indigo-200 bg-indigo-50/60 p-4 text-sm font-semibold text-indigo-700">
+                            Loading optional map...
+                          </div>
+                        }
+                      >
+                        <LocationPicker
+                          pickupAddress={formData.pickupAddress}
+                          pickupCoordinates={formData.pickupCoordinates}
+                          onAddressChange={handlePickupAddressChange}
+                          onCoordinatesChange={handlePickupCoordinatesChange}
+                          onLoadingChange={setIsPickingLocation}
+                          disabled={isBusy}
+                        />
+                      </Suspense>
+                    )}
+                    {isPickingLocation && (
+                      <p className="text-xs text-indigo-600">Finding location in the optional map. You can still submit if the address is entered.</p>
+                    )}
+                  </div>
+                )}
               </div>
             </section>
-          </aside>
+          )}
+
+          <div className="sticky bottom-0 -mx-4 bg-slate-100/95 px-4 py-4 backdrop-blur sm:static sm:mx-0 sm:bg-transparent sm:px-0">
+            <div className="flex gap-3">
+              {currentStep > 1 && (
+                <button
+                  type="button"
+                  onClick={goToPreviousStep}
+                  disabled={isBusy}
+                  className="w-1/3 rounded-2xl border border-gray-300 bg-white px-4 py-4 text-base font-bold text-gray-700 disabled:opacity-60"
+                >
+                  Back
+                </button>
+              )}
+              {currentStep < 3 ? (
+                <button
+                  type="button"
+                  onClick={goToNextStep}
+                  className="flex-1 rounded-2xl bg-indigo-600 px-5 py-4 text-base font-bold text-white shadow-lg transition hover:bg-indigo-700"
+                >
+                  Continue
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={isBusy}
+                  className="flex-1 rounded-2xl bg-indigo-600 px-5 py-4 text-base font-bold text-white shadow-lg transition hover:bg-indigo-700 disabled:opacity-60 sm:text-lg"
+                >
+                  {isUploadingImages ? "Uploading photos..." : isSubmitting ? "Submitting..." : "Submit repair request"}
+                </button>
+              )}
+            </div>
+          </div>
         </form>
       </div>
     </div>

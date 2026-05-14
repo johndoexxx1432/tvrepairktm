@@ -7,7 +7,7 @@ const RepairPage: React.FC = () => {
   const navigate = useNavigate(); 
 
   const handleSuccess = (request: RepairRequest) => {
-    navigate(`/track/${request.id}`); 
+    navigate(`/track?ticket=${encodeURIComponent(request.ticketNo || request.id)}`); 
   };
 
   return (

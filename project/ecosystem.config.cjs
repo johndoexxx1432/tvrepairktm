@@ -2,7 +2,7 @@ module.exports = {
   apps: [
     {
       name: "rucg-backend",
-      cwd: "/var/www/tvrepairktm/project/backend",
+      cwd: process.env.BACKEND_CWD || "/var/www/rucg.xyz/project/backend",
       script: "dist/server.js",
       instances: 1,
       exec_mode: "fork",
@@ -14,7 +14,7 @@ module.exports = {
         DATABASE_URL: process.env.DATABASE_URL,
         JWT_SECRET: process.env.JWT_SECRET,
 
-        FRONTEND_URL: "https://www.example.com,https://example.com",
+        FRONTEND_URL: process.env.FRONTEND_URL || "https://www.rucg.xyz,https://rucg.xyz",
 
         SMTP_HOST: process.env.SMTP_HOST,
         SMTP_PORT: process.env.SMTP_PORT,

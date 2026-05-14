@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
+import React, { ChangeEvent, FormEvent, useState } from "react";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
@@ -81,7 +81,7 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({ onRegisterSuccess }
         email.trim(),
         password,
         contact.trim(),
-        profilePicUrl || null
+        profilePicUrl
       );
 
       setIsSubmitting(false);
