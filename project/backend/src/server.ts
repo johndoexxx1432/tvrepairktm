@@ -73,8 +73,9 @@ app.use("/api/emails", sensitiveLimiter);
 // -------------------------------------
 
 // ENV example:
-// FRONTEND_URL="http://localhost:5173,https://www.example.com"
-const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
+// FRONTEND_URL="http://localhost:5173,https://www.rucg.xyz,https://rucg.xyz"
+const defaultFrontendOrigins = ["http://localhost:5173", "https://www.rucg.xyz", "https://rucg.xyz"];
+const allowedOrigins = (process.env.FRONTEND_URL || defaultFrontendOrigins.join(","))
   .split(",")
   .map((o) => o.trim())
   .filter(Boolean);
@@ -83,13 +84,21 @@ const corsOptions = {
   origin: (origin: any, callback: any) => {
     if (!origin) return callback(null, true); // Allow non-browser clients
     if (allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(new Error("CORS blocked: " + origin));
+
+    const error = new Error(`CORS blocked for origin ${origin}. Allowed origins: ${allowedOrigins.join(", ")}`) as Error & {
+      status?: number;
+      code?: string;
+    };
+    error.status = 403;
+    error.code = "CORS_ORIGIN_BLOCKED";
+    return callback(error);
   },
   credentials: true,
   optionsSuccessStatus: 200,
 };
 
 app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 
 // -------------------------------------
 // 📜 REQUEST LOGGING

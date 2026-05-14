@@ -38,37 +38,59 @@ const nullableDateSchema = z.preprocess((val) => {
   return undefined;
 }, z.coerce.date().nullable().optional());
 
-const repairRequestSchema = z.object({
-  userName: z.string().min(1),
-  customerEmail: z
-    .string()
-    .email()
-    .or(z.literal(""))
-    .optional()
-    .transform((value: string | undefined) =>
-      value === "" ? undefined : value,
-    ),
-  tvType: z.nativeEnum(TVType),
-  brand: z.string().min(1),
-  model: z.string().optional(),
-  issueDescription: z.string().min(1),
-  issueImageUrls: z.array(z.string().url()).default([]),
-  preferredPickupTime: optionalDateSchema,
-  pickupAddress: z.string().min(1),
-  pickupCoordinates: z
-    .object({
-      latitude: z.coerce.number(),
-      longitude: z.coerce.number(),
-    })
-    .optional(),
-  contactNumber: z.string().min(1),
-  notificationPreference: z.enum(["email", "whatsapp"]).default("whatsapp"),
-  notifyOnUpdates: z.coerce.boolean().default(true),
-  deliveryOption: z.enum(["pickup", "delivery-requested"]),
-  deliveryCharge: z.coerce.number().optional(),
-  isPublic: z.boolean().optional(),
-  customerFeedback: z.string().optional(),
-});
+const repairRequestSchema = z
+  .object({
+    userName: z.string().trim().min(1),
+    customerEmail: z
+      .string()
+      .trim()
+      .email()
+      .or(z.literal(""))
+      .optional()
+      .transform((value: string | undefined) =>
+        value === "" ? undefined : value,
+      ),
+    tvType: z.nativeEnum(TVType),
+    brand: z.string().trim().min(1),
+    model: z.string().trim().optional(),
+    issueDescription: z.string().trim().min(1),
+    issueImageUrls: z.array(z.string().url()).default([]),
+    preferredPickupTime: optionalDateSchema,
+    pickupAddress: z.string().trim().optional().default(""),
+    pickupCoordinates: z
+      .object({
+        latitude: z.coerce.number(),
+        longitude: z.coerce.number(),
+      })
+      .optional(),
+    contactNumber: z.string().trim().min(1),
+    notificationPreference: z.enum(["email", "whatsapp"]).default("whatsapp"),
+    notifyOnUpdates: z.coerce.boolean().default(true),
+    deliveryOption: z.enum(["pickup", "delivery-requested"]),
+    deliveryCharge: z.coerce.number().optional(),
+    isPublic: z.boolean().optional(),
+    customerFeedback: z.string().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.deliveryOption === "delivery-requested" && !data.pickupAddress.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["pickupAddress"],
+        message: "Pickup address is required for pickup/home service.",
+      });
+    }
+  })
+  .transform((data) => ({
+    ...data,
+    pickupAddress:
+      data.deliveryOption === "pickup" && !data.pickupAddress.trim()
+        ? "Customer will bring TV to shop"
+        : data.pickupAddress,
+    pickupCoordinates:
+      data.deliveryOption === "pickup" ? undefined : data.pickupCoordinates,
+    preferredPickupTime:
+      data.deliveryOption === "pickup" ? undefined : data.preferredPickupTime,
+  }));
 
 const adminRepairCreateSchema = z.object({
   userId: z.string().optional().nullable(),
@@ -88,7 +110,7 @@ const adminRepairCreateSchema = z.object({
   issueDescription: z.string().min(1),
   issueImageUrls: z.array(z.string().url()).default([]),
   preferredPickupTime: nullableDateSchema,
-  pickupAddress: z.string().min(1),
+  pickupAddress: z.string().optional().default("Customer will bring TV to shop"),
   contactNumber: z.string().min(1),
   status: z.nativeEnum(RepairStatus).default(RepairStatus.SUBMITTED),
   estimatedCost: z.coerce.number().optional().nullable(),

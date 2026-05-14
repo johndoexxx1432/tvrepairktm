@@ -28,7 +28,6 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLoginSuccess }) => {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
-    console.log("Sending login request:", { email, password });
     try {
       const success = await login(email, password);
       if (success) {
