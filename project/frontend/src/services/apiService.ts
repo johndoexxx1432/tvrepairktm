@@ -5,7 +5,6 @@ import axios from "axios";
 // ===============================================
 const fallbackBaseByMode: Record<string, string> = {
   development: "http://localhost:3000/api",
-  
 };
 
 const resolvedEnvBase = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "");
@@ -19,7 +18,7 @@ const normalizeBaseUrl = (baseUrl?: string) => {
   }
 
   return baseUrl;
-};	
+};
 const resolveOriginBase = () => {
   if (typeof window === "undefined") return undefined;
 
@@ -44,7 +43,7 @@ const BASE_URL = normalizeBaseUrl(resolvedEnvBase) || fallbackBase;
 if (!resolvedEnvBase) {
   console.warn(
     `VITE_API_BASE_URL is not set; falling back to ${BASE_URL}. ` +
-      "Set VITE_API_BASE_URL to explicitly target the correct API host."
+      "Set VITE_API_BASE_URL to explicitly target the correct API host.",
   );
 }
 
@@ -62,7 +61,7 @@ const api = axios.create({
 
 export const updateMyProfileWithImage = async (
   formData: FormData,
-  onProgress?: (progress: number) => void
+  onProgress?: (progress: number) => void,
 ) =>
   (
     await api.put(`/users/me`, formData, {
@@ -81,13 +80,17 @@ export const updateMyProfileWithImage = async (
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
   if (token) config.headers["Authorization"] = `Bearer ${token}`;
-  
-const method = (config.method || "get").toLowerCase();
+
+  const method = (config.method || "get").toLowerCase();
   const isMutationMethod = ["post", "put", "patch", "delete"].includes(method);
 
-  if (isMutationMethod && typeof navigator !== "undefined" && !navigator.onLine) {
+  if (
+    isMutationMethod &&
+    typeof navigator !== "undefined" &&
+    !navigator.onLine
+  ) {
     return Promise.reject(
-      new Error("You're offline. Please try again online.")
+      new Error("You're offline. Please try again online."),
     );
   }
 
@@ -102,11 +105,18 @@ api.interceptors.response.use(
       error?.response?.data?.message || error?.response?.data?.error;
 
     if (error?.code === "ECONNABORTED") {
-      return Promise.reject(new Error("Request timed out. Showing cached data when available."));
+      return Promise.reject(
+        new Error("Request timed out. Showing cached data when available."),
+      );
     }
 
     if (status === 413) {
-      return Promise.reject(new Error(serverMessage || "The image is too large. Please choose a smaller profile image."));
+      return Promise.reject(
+        new Error(
+          serverMessage ||
+            "The image is too large. Please choose a smaller profile image.",
+        ),
+      );
     }
 
     if (serverMessage || status) {
@@ -117,50 +127,60 @@ api.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  }
+  },
 );
 // Normal GET requests intentionally avoid automatic cache-busting so browser and
 // service-worker stale-while-revalidate caches can be reused. Use manualFresh()
 // only for user-triggered/admin-critical freshness checks.
 export const manualFresh = () => ({ params: { t: Date.now() } });
 
+const publicGetInFlight = new Map<string, Promise<any>>();
+
+const publicGet = async <T = any>(path: string): Promise<T> => {
+  const key = path.replace(/[?&](?:t|_|cachebuster)=\d+/gi, "");
+  const existing = publicGetInFlight.get(key);
+  if (existing) return existing;
+
+  const request = api.get(path).then((response) => response.data as T);
+  publicGetInFlight.set(key, request);
+
+  try {
+    return await request;
+  } finally {
+    publicGetInFlight.delete(key);
+  }
+};
+
 // ===================================================
 // CONTENT FETCHERS
 // ===================================================
-   export const fetchPageContent = async (slug) =>
-  (await api.get(`/content/${slug}`)).data;
+export const fetchPageContent = async (slug) => publicGet(`/content/${slug}`);
 
 export const updatePageContent = async (slug, content) =>
   (await api.put(`/content/${slug}`, { content })).data;
 
-export const fetchFAQItems = async () =>
-  (await api.get(`/content/faq-items`)).data;
+export const fetchFAQItems = async () => publicGet(`/content/faq-items`);
 
-export const fetchHeroSlides = async () =>
-  (await api.get(`/content/hero-slides`)).data;
+export const fetchHeroSlides = async () => publicGet(`/content/hero-slides`);
 
-export const fetchBlogPosts = async () =>
-  (await api.get(`/blog/posts`)).data;
+export const fetchBlogPosts = async () => publicGet(`/blog/posts`);
 
-export const fetchReviews = async () =>
-  (await api.get(`/reviews`)).data;
+export const fetchReviews = async () => publicGet(`/reviews`);
 
-export const fetchRepairRequests = async () =>
-  (await api.get(`/repairs`)).data;
+export const fetchRepairRequests = async () => (await api.get(`/repairs`)).data;
 
-export const fetchProducts = async () =>
-  (await api.get(`/products`)).data;
+export const fetchProducts = async () => publicGet(`/products`);
 
-export const fetchJobOpenings = async () =>
-  (await api.get(`/content/job-openings`)).data;
+export const fetchJobOpenings = async () => publicGet(`/content/job-openings`);
 
-export const checkHealth = async () => (await api.get(`/health`)).data;
+export const checkHealth = async () => publicGet(`/health`);
 
 export const fetchCommentsForPost = async (postId) =>
   (await api.get(`/blog/posts/${postId}/comments`)).data;
 
 export const submitComment = async (commentData) =>
-  (await api.post(`/blog/posts/${commentData.postId}/comments`, commentData)).data;
+  (await api.post(`/blog/posts/${commentData.postId}/comments`, commentData))
+    .data;
 
 export const subscribeToNewsletter = async (email) =>
   (await api.post(`/newsletter/subscribe`, { email })).data;
@@ -177,8 +197,14 @@ export const logActivity = async (data) =>
 // ===================================================
 // NOTIFICATIONS
 // ===================================================
-export const fetchNotifications = async (params: { take?: number; skip?: number } = {}) =>
-  (await api.get(`/notifications`, { params: { take: params.take ?? 20, skip: params.skip ?? 0 } })).data;
+export const fetchNotifications = async (
+  params: { take?: number; skip?: number } = {},
+) =>
+  (
+    await api.get(`/notifications`, {
+      params: { take: params.take ?? 20, skip: params.skip ?? 0 },
+    })
+  ).data;
 
 export const fetchUnreadNotificationCount = async () =>
   (await api.get(`/notifications/unread-count`)).data;
@@ -204,12 +230,10 @@ export const subscribePush = async (subscription: PushSubscription) =>
 export const unsubscribePush = async (endpoint: string) =>
   (await api.delete(`/push/unsubscribe`, { data: { endpoint } })).data;
 
-
 // ===================================================
 // AUTH
 // ===================================================
-export const getMe = async () =>
-  (await api.get(`/auth/me`)).data;
+export const getMe = async () => (await api.get(`/auth/me`)).data;
 
 export const login = async (credentials) =>
   (await api.post(`/auth/login`, credentials)).data;
@@ -222,7 +246,7 @@ export const socialLogin = async (provider: string, token: string) =>
 
 export const updateMyProfile = async (
   data: FormData | Record<string, unknown>,
-  onProgress?: (progress: number) => void
+  onProgress?: (progress: number) => void,
 ) => {
   if (data instanceof FormData) {
     return updateMyProfileWithImage(data, onProgress);
@@ -232,7 +256,8 @@ export const updateMyProfile = async (
 };
 
 export const changeMyPassword = async (oldPassword, newPassword) =>
-  (await api.post(`/users/me/change-password`, { oldPassword, newPassword })).data;
+  (await api.post(`/users/me/change-password`, { oldPassword, newPassword }))
+    .data;
 
 export const requestPasswordReset = async (email) =>
   (await api.post(`/auth/forgot-password`, { email })).data;
@@ -242,7 +267,6 @@ export const resetPassword = async (token, newPassword) =>
 
 export const updateMyPreferences = async (prefs) =>
   (await api.put(`/users/me/preferences`, prefs)).data;
-
 
 // ===================================================
 // ADMIN — FAQ / Hero / Blog / Jobs / Products
@@ -298,8 +322,7 @@ export const adminDeleteReview = async (id) =>
 // ===================================================
 // ADMIN — USERS
 // ===================================================
-export const adminFetchAllUsers = async () =>
-  (await api.get(`/users`)).data;
+export const adminFetchAllUsers = async () => (await api.get(`/users`)).data;
 
 export const adminCreateUser = async (data) =>
   (await api.post(`/users`, data)).data;
@@ -322,8 +345,6 @@ export const adminReplyToComment = async (commentId, replyData) =>
 export const adminDeleteComment = async (commentId) =>
   (await api.delete(`/blog/comments/${commentId}`)).data;
 
-
-
 // ===================================================
 // ADMIN — REPAIR REQUESTS
 // ===================================================
@@ -338,7 +359,7 @@ export const adminDeleteRepairRequest = async (id) =>
 
 export const adminFetchRepairExportData = async (params) =>
   (await api.get(`/repairs/admin/export`, { params })).data;
-			
+
 // ===================================================
 // ADMIN — SYSTEM LOGS / EMAIL CAMPAIGNS
 // ===================================================

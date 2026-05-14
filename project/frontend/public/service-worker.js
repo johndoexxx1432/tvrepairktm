@@ -2,7 +2,7 @@
 //  TV Repair Kathmandu PWA — Enhanced Service Worker
 // =====================================================
 
-const CACHE_VERSION = "v4";
+const CACHE_VERSION = "v5";
 const CACHE_NAME = `tv-repair-ktm-${CACHE_VERSION}`;
 
 const STATIC_ASSETS = [
@@ -57,22 +57,17 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== location.origin) return;
 
   // ------------------------------------
-  // 1) IGNORE PROTECTED ADMIN/API ROUTES
+  // 1) API: cache only safe public GET endpoints.
   // ------------------------------------
-  if (url.pathname.startsWith("/api/repairs")) {
-    return; // ⛔ Do not cache — prevents endless 401 errors
-  }
-
-  // ------------------------------------
-  // 2) Cache Strategy for API content
-  // ------------------------------------
-  if (url.pathname.startsWith("/api/content")) {
-    event.respondWith(networkWithCacheFallback(req));
+  if (url.pathname.startsWith("/api/")) {
+    if (req.method === "GET" && isPublicCacheableApiRequest(url)) {
+      event.respondWith(networkWithCacheFallback(normalizedApiRequest(req)));
+    }
     return;
   }
 
   // ------------------------------------
-  // 3) Cache static assets (HTML/CSS/JS)
+  // 2) Cache static assets (HTML/CSS/JS)
   // ------------------------------------
   if (req.method === "GET") {
     event.respondWith(staticCache(req));
@@ -115,13 +110,40 @@ async function staticCache(req) {
 async function networkWithCacheFallback(req) {
   try {
     const fresh = await fetch(req);
-    const cache = await caches.open(CACHE_NAME);
-    cache.put(req, fresh.clone());
+    if (fresh.ok && (fresh.headers.get("content-type") || "").includes("application/json")) {
+      const cache = await caches.open(CACHE_NAME);
+      cache.put(req, fresh.clone());
+    }
     return fresh;
   } catch (err) {
     console.warn("[SW] API offline, using cached:", req.url);
     return caches.match(req);
   }
+}
+
+function isPublicCacheableApiRequest(url) {
+  if (url.pathname.includes("/comments")) return false;
+  return (
+    url.pathname.startsWith("/api/content") ||
+    url.pathname === "/api/blog/posts" ||
+    url.pathname === "/api/products" ||
+    url.pathname === "/api/reviews" ||
+    url.pathname === "/api/health"
+  );
+}
+
+function normalizedApiRequest(request) {
+  const url = new URL(request.url);
+  url.hash = "";
+  ["t", "_", "cachebuster"].forEach((key) => url.searchParams.delete(key));
+  const sortedParams = new URLSearchParams();
+  [...url.searchParams.entries()]
+    .sort(([aKey, aValue], [bKey, bValue]) =>
+      aKey === bKey ? aValue.localeCompare(bValue) : aKey.localeCompare(bKey),
+    )
+    .forEach(([key, value]) => sortedParams.append(key, value));
+  url.search = sortedParams.toString();
+  return new Request(url.toString(), { method: "GET", credentials: "same-origin", mode: "same-origin" });
 }
 
 // =====================================================

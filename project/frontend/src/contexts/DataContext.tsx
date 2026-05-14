@@ -120,22 +120,11 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
         : notification.link,
   });
 
-  const notificationCacheKey = currentUser
-    ? `data:notifications:${currentUser.id}`
-    : "data:notifications";
-  const notificationCountCacheKey = currentUser
-    ? `data:notifications-unread:${currentUser.id}`
-    : "data:notifications-unread";
-
-  const applyUnreadCount = useCallback(
-    (count: number) => {
-      const safeCount = Math.max(Number(count) || 0, 0);
-      setUnreadNotificationCount(safeCount);
-      if (currentUser) writeCache(notificationCountCacheKey, safeCount);
-      updateAppBadge(safeCount).catch(() => undefined);
-    },
-    [currentUser, notificationCountCacheKey],
-  );
+  const applyUnreadCount = useCallback((count: number) => {
+    const safeCount = Math.max(Number(count) || 0, 0);
+    setUnreadNotificationCount(safeCount);
+    updateAppBadge(safeCount).catch(() => undefined);
+  }, []);
 
   const fetchNotifications = useCallback(
     async (
@@ -177,7 +166,6 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
                   ),
                 ]
               : normalizedItems;
-            writeCache(notificationCacheKey, next);
             return next;
           });
           setHasMoreNotifications(normalizedItems.length === take);
@@ -193,7 +181,7 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
       notificationsFetchRef.current = run;
       return run;
     },
-    [applyUnreadCount, currentUser, notificationCacheKey, notifications.length],
+    [applyUnreadCount, currentUser, notifications.length],
   );
 
   const hydrateFromCache = useCallback(() => {
@@ -204,13 +192,6 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     const cachedProducts = readCache<Product[]>("data:products")?.data;
     const cachedJobOpenings =
       readCache<JobOpening[]>("data:job-openings")?.data;
-    const cachedNotifications = currentUser
-      ? readCache<AppNotification[]>(notificationCacheKey)?.data
-      : undefined;
-    const cachedUnreadCount = currentUser
-      ? readCache<number>(notificationCountCacheKey)?.data
-      : undefined;
-
     if (cachedHeroSlides) setHeroSlides(cachedHeroSlides);
     if (cachedBlogPosts) setBlogPosts(cachedBlogPosts);
     if (cachedFaqItems) setFaqItems(cachedFaqItems);
@@ -223,32 +204,21 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
         })),
       );
     if (cachedJobOpenings) setJobOpenings(cachedJobOpenings);
-    if (cachedNotifications)
-      setNotifications(cachedNotifications.map(normalizeNotification));
-    if (typeof cachedUnreadCount === "number")
-      applyUnreadCount(cachedUnreadCount);
-
     return Boolean(
       cachedHeroSlides ||
       cachedBlogPosts ||
       cachedFaqItems ||
       cachedReviews ||
       cachedProducts ||
-      cachedJobOpenings ||
-      cachedNotifications,
+      cachedJobOpenings,
     );
-  }, [
-    applyUnreadCount,
-    currentUser,
-    notificationCacheKey,
-    notificationCountCacheKey,
-  ]);
+  }, []);
 
   const fetchData = useCallback(
     async (manual = false) => {
-      const hadCache = hydrateFromCache();
+      hydrateFromCache();
       if (dataFetchRef.current && !manual) return dataFetchRef.current;
-      if (manual || !hadCache) setIsLoading(true);
+      if (manual) setIsLoading(true);
 
       const applyResult = <T,>(
         result: PromiseSettledResult<T>,
@@ -500,13 +470,9 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     const existing = notifications.find(
       (notification) => notification.id === notificationId,
     );
-    setNotifications((prev) => {
-      const next = prev.filter(
-        (notification) => notification.id !== notificationId,
-      );
-      writeCache(notificationCacheKey, next);
-      return next;
-    });
+    setNotifications((prev) =>
+      prev.filter((notification) => notification.id !== notificationId),
+    );
     if (existing && !existing.isRead)
       applyUnreadCount(unreadNotificationCount - 1);
 

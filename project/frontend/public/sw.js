@@ -11,9 +11,9 @@
   - Static assets: CacheFirst with app shell precache
 */
 
-const SW_VERSION = "v7";
+const SW_VERSION = "v8";
 const APP_SHELL_CACHE = `app-shell-${SW_VERSION}`;
-const API_CACHE = "api-cache-v2";
+const API_CACHE = "api-cache-v3";
 const IMAGE_CACHE = "image-cache-v1";
 const META_CACHE = `runtime-meta-${SW_VERSION}`;
 
@@ -363,15 +363,21 @@ function isApiRequest(url) {
 }
 
 function isPublicCacheableApiRequest(url) {
-  const publicPrefixes = [
-    "/api/content",
+  const exactPublicPaths = new Set([
     "/api/blog/posts",
     "/api/products",
     "/api/reviews",
+    "/api/health",
+  ]);
+
+  const publicPrefixes = [
+    "/api/content",
     "/api/social-feed",
     "/api/socialMedia",
-    "/api/health",
   ];
+
+  if (url.pathname.includes("/comments")) return false;
+  if (exactPublicPaths.has(url.pathname)) return true;
 
   return publicPrefixes.some(
     (prefix) =>
@@ -411,6 +417,7 @@ function isImageRequest(url, request) {
 
 function normalizedApiRequest(request) {
   const url = new URL(request.url);
+  url.hash = "";
   url.searchParams.delete("t");
   [...url.searchParams.keys()]
     .filter(
@@ -418,13 +425,19 @@ function normalizedApiRequest(request) {
     )
     .forEach((key) => url.searchParams.delete(key));
 
+  const sortedParams = new URLSearchParams();
+  [...url.searchParams.entries()]
+    .sort(([aKey, aValue], [bKey, bValue]) =>
+      aKey === bKey ? aValue.localeCompare(bValue) : aKey.localeCompare(bKey),
+    )
+    .forEach(([key, value]) => sortedParams.append(key, value));
+  url.search = sortedParams.toString();
+
   return new Request(url.toString(), {
     method: "GET",
-    headers: request.headers,
-    credentials: request.credentials,
-    mode: request.mode === "navigate" ? "same-origin" : request.mode,
-    redirect: request.redirect,
-    referrer: request.referrer,
+    credentials: "same-origin",
+    mode: "same-origin",
+    redirect: "follow",
   });
 }
 
