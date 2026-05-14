@@ -1,4 +1,12 @@
-import { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  Dispatch,
+  SetStateAction,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 type StorageKind = "local" | "session";
 
@@ -84,7 +92,7 @@ export const usePersistentDraft = <T,>(
     } catch (error) {
       console.warn(`Unable to restore draft ${fullKey}:`, error);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, fullKey, storage]);
 
   useEffect(() => {
@@ -152,12 +160,20 @@ export const DraftRestoredNotice = ({
   if (!restored) return null;
 
   return (
-    <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
+    <div
+      className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+      role="status"
+    >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <span>
-          Draft restored. {fileNotice || "Review your changes before saving or submitting."}
+          Draft restored.{" "}
+          {fileNotice || "Review your changes before saving or submitting."}
         </span>
-        <button type="button" onClick={onClear} className="font-semibold text-amber-800 underline">
+        <button
+          type="button"
+          onClick={onClear}
+          className="font-semibold text-amber-800 underline"
+        >
           Clear draft
         </button>
       </div>

@@ -73,11 +73,8 @@ app.use("/api/emails", sensitiveLimiter);
 // -------------------------------------
 
 // ENV example:
-// FRONTEND_URL="http://localhost:5173,https://staging.rucg.xyz,https://www.rucg.xyz,https://rucg.xyz"
-const allowedOrigins = (
-  process.env.FRONTEND_URL ||
-  "http://localhost:5173,https://staging.rucg.xyz,https://www.rucg.xyz,https://rucg.xyz"
-)
+// FRONTEND_URL="http://localhost:5173,https://www.example.com"
+const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
   .split(",")
   .map((o) => o.trim())
   .filter(Boolean);
@@ -139,13 +136,11 @@ app.use("/api", apiRouter);
 
 // Health check (used by frontend and deployment monitors to verify API reachability)
 app.get("/api/health", (req: Request, res: Response) => {
-  res
-    .status(200)
-    .json({
-      ok: true,
-      service: "tv-repair-backend",
-      time: new Date().toISOString(),
-    });
+  res.status(200).json({
+    ok: true,
+    service: "tv-repair-backend",
+    time: new Date().toISOString(),
+  });
 });
 
 // Explicit API 404 keeps unknown API URLs from falling through to the React app.

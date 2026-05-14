@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "generate:seo": "node scripts/generate-seo-files.mjs",
     "prerender:seo": "node scripts/prerender-seo.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "verify:prerender": "node scripts/verify-prerender-seo.mjs"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

@@ -7,7 +7,9 @@ import nodemailer from "nodemailer";
 //  SMTP CONFIG
 // ================================
 const smtpHost = process.env.SMTP_HOST;
-const smtpPort = process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : 587;
+const smtpPort = process.env.SMTP_PORT
+  ? parseInt(process.env.SMTP_PORT, 10)
+  : 587;
 const smtpUser = process.env.SMTP_USER;
 const smtpPass = process.env.SMTP_PASS;
 const emailFrom = process.env.EMAIL_FROM;
@@ -50,7 +52,11 @@ if (smtpHost && smtpUser && smtpPass) {
 // ================================
 //  BASE SEND EMAIL
 // ================================
-export const sendEmail = async (to: string, subject: string, html: string): Promise<void> => {
+export const sendEmail = async (
+  to: string,
+  subject: string,
+  html: string,
+): Promise<void> => {
   if (!smtpHost || !smtpUser || !smtpPass || !emailFrom) {
     console.error(`❌ Email NOT sent to ${to}: SMTP not configured`);
     return;
@@ -69,6 +75,9 @@ export const sendEmail = async (to: string, subject: string, html: string): Prom
   }
 };
 
+const getFrontendOrigin = () =>
+  process.env.FRONTEND_URL?.split(",")[0]?.trim() || "http://localhost:5173";
+
 // ================================
 //  EMAIL TEMPLATE WRAPPER
 // ================================
@@ -86,8 +95,11 @@ const wrapTemplate = (title: string, message: string): string => `
 // ================================
 //  PASSWORD RESET EMAIL
 // ================================
-export const sendPasswordResetEmail = async (email: string, token: string): Promise<void> => {
-  const resetLink = `${process.env.FRONTEND_URL?.split(",")[0] || "https://www.rucg.xyz"}/reset-password?token=${token}`;
+export const sendPasswordResetEmail = async (
+  email: string,
+  token: string,
+): Promise<void> => {
+  const resetLink = `${getFrontendOrigin()}/reset-password?token=${token}`;
 
   const html = wrapTemplate(
     "Reset Your Password",
@@ -96,7 +108,7 @@ export const sendPasswordResetEmail = async (email: string, token: string): Prom
       <p>Click the link below:</p>
       <p><a href="${resetLink}" style="color:#0d6efd;">Reset Password</a></p>
       <p>This link expires in <b>15 minutes</b>.</p>
-    `
+    `,
   );
 
   await sendEmail(email, "Reset Your Password", html);
@@ -114,7 +126,7 @@ export const sendRepairRequestEmail = async (email: string, request: any) => {
       <p><b>Brand:</b> ${request.brand}</p>
       <p><b>TV Type:</b> ${request.tvType}</p>
       <p><b>Issue:</b> ${request.issueDescription}</p>
-    `
+    `,
   );
 
   await sendEmail(email, "Repair Request Received ✔", html);
@@ -133,7 +145,7 @@ export const sendAdminRepairAlert = async (request: any) => {
       <p><b>Phone:</b> ${request.contactNumber}</p>
       <p><b>Brand:</b> ${request.brand}</p>
       <p><b>Issue:</b> ${request.issueDescription}</p>
-    `
+    `,
   );
 
   await sendEmail(adminEmail, "🔧 New Repair Request", html);
@@ -144,9 +156,16 @@ export const sendAdminRepairAlert = async (request: any) => {
 // ================================
 export const sendRepairStatusUpdateEmail = async (
   email: string,
-  request: { userName?: string; status: string; adminNotes?: string; brand?: string; model?: string; id?: string }
+  request: {
+    userName?: string;
+    status: string;
+    adminNotes?: string;
+    brand?: string;
+    model?: string;
+    id?: string;
+  },
 ) => {
-  const trackLink = `${process.env.FRONTEND_URL?.split(",")[0] || "https://www.rucg.xyz"}/#/track`;
+  const trackLink = `${getFrontendOrigin()}/track`;
 
   const html = wrapTemplate(
     "Your Repair Status Was Updated",
@@ -157,7 +176,7 @@ export const sendRepairStatusUpdateEmail = async (
       ${request.adminNotes ? `<p><b>Note from technician:</b> ${request.adminNotes}</p>` : ""}
       <p>You can review the latest details or share updates at the link below.</p>
       <p><a href="${trackLink}" style="color:#0d6efd;">Track my repair</a></p>
-    `
+    `,
   );
 
   await sendEmail(email, "Your repair status changed", html);
@@ -172,7 +191,7 @@ export const sendContactConfirmation = async (email: string, name: string) => {
     `
       <p>Hello ${name},</p>
       <p>We received your message and will reply shortly.</p>
-    `
+    `,
   );
 
   await sendEmail(email, "Your Message Was Received ✔", html);
@@ -189,7 +208,7 @@ export const sendAdminContactAlert = async (data: any) => {
       <p><b>Phone:</b> ${data.phone}</p>
       <p><b>Message:</b></p>
       <p>${data.message}</p>
-    `
+    `,
   );
 
   await sendEmail(adminEmail, "📨 New Contact Form Submission", html);
@@ -198,9 +217,12 @@ export const sendAdminContactAlert = async (data: any) => {
 // ================================
 //  BULK EMAIL
 // ================================
-export const sendBulkEmail = async (recipients: string[], subject: string, html: string): Promise<void> => {
+export const sendBulkEmail = async (
+  recipients: string[],
+  subject: string,
+  html: string,
+): Promise<void> => {
   const jobs = recipients.map((to) => sendEmail(to, subject, html));
   await Promise.allSettled(jobs);
   console.log(`📢 Bulk email finished → ${recipients.length} recipients`);
 };
-

@@ -316,7 +316,7 @@ export const SERVICE_LANDING_PAGES: ServiceLandingPage[] = [
     faqs: commonFaqs,
   },
   {
-    slug: "home-tv-repair-service-kathmandu",
+    slug: "home-tv-repair-kathmandu",
     title: "Home TV Repair Service in Kathmandu",
     shortTitle: "Home TV Repair",
     metaTitle: "Home TV Repair Service Kathmandu | TV Technician Near You",
