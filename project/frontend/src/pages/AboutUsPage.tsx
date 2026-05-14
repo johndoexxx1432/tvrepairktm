@@ -6,7 +6,7 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 import { Link } from "react-router-dom";
 import { useContent } from "@/contexts/ContentContext";
 import LoadingSpinner from "../components/LoadingSpinner";
-import { AboutUsSectionType, TextWithImageSection, IconGridSection, TeamShowcaseSection, CallToActionSection, FullWidthTextSection, LocationSection, AboutUsPageContent, TeamMember, IconGridItem } from "../types"; 
+import { AboutUsSectionType, TextWithImageSection, IconGridSection, TeamShowcaseSection, CallToActionSection, FullWidthTextSection, LocationSection, AboutUsPageContent, TeamMember, IconGridItem } from "../types";
 
 interface InternalSlide {
   id: string;
@@ -61,7 +61,7 @@ const AboutUsDynamicHeaderSlider: React.FC<AboutUsDynamicHeaderSliderProps> = ({
       };
     }).filter(slide => slide.title);
   };
-  
+
   const slides = transformSectionsToSlides(sections);
 
   const nextSlide = React.useCallback(() => {
@@ -79,13 +79,13 @@ const AboutUsDynamicHeaderSlider: React.FC<AboutUsDynamicHeaderSliderProps> = ({
   }
 
   return (
-    <div className="relative w-full min-h-[40vh] max-h-[60vh] overflow-hidden group bg-gray-800 text-white px-0.5">
+    <div className="relative w-full min-h-[40vh] max-h-[60vh] overflow-hidden group bg-gray-800 text-white px-4 sm:px-6 lg:px-8">
       {slides.map((slide, index) => (
         <div
           key={slide.id}
-          className={`absolute inset-0 w-full h-full transition-all duration-700 ease-in-out flex flex-col items-center justify-center text-center px-0.5 py-4 xs:py-5 sm:py-6 z-10
+          className={`absolute inset-0 w-full h-full transition-all duration-700 ease-in-out flex flex-col items-center justify-center text-center px-4 sm:px-6 lg:px-8 py-4 xs:py-5 sm:py-6 z-10
             ${index === currentIndex ? "opacity-100 scale-100 z-20" : "opacity-0 scale-95 z-10"}`}
-          style={{ 
+          style={{
             backgroundImage: slide.backgroundImageUrl ? `url(${slide.backgroundImageUrl})` : "none",
             backgroundColor: !slide.backgroundImageUrl ? slide.backgroundColor : "transparent",
             backgroundSize: "cover",
@@ -119,7 +119,7 @@ const AboutUsDynamicHeaderSlider: React.FC<AboutUsDynamicHeaderSliderProps> = ({
             <button
               key={slideIndex}
               onClick={() => setCurrentIndex(slideIndex)}
-              className={`w-2 h-2 xs:w-2.5 xs:h-2.5 rounded-full transition-all duration-300 
+              className={`w-2 h-2 xs:w-2.5 xs:h-2.5 rounded-full transition-all duration-300
                 ${currentIndex === slideIndex ? "bg-indigo-500 scale-125" : "bg-gray-400/70 hover:bg-gray-300"}`}
               aria-label={`Go to slide ${slideIndex + 1}`}
             ></button>
@@ -142,7 +142,7 @@ const AboutUsDynamicHeaderSlider: React.FC<AboutUsDynamicHeaderSliderProps> = ({
 
 const SectionIconMap: React.FC<{iconIdentifier: string, className?: string, isTeam?: boolean, altText?: string}> = ({iconIdentifier, className = "h-10 w-10", isTeam = false, altText = "Icon"}) => {
   const defaultClasses = isTeam ? `${className} rounded-full object-cover mx-auto mb-2 border-2 border-indigo-500 shadow-lg` : `${className} mx-auto mb-2`;
-  
+
   if (isTeam && (iconIdentifier.startsWith("http") || iconIdentifier.startsWith("/"))) {
     return <img src={iconIdentifier} alt={altText || "Team Member"} className={defaultClasses} />;
   }
@@ -180,27 +180,27 @@ const RenderTextWithImageSection: React.FC<{ section: TextWithImageSection }> = 
   const imageOrderClass = section.textSide === "left" ? "md:order-2" : "md:order-1";
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 xs:gap-3 sm:gap-4 px-0.5">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 xs:gap-3 sm:gap-4 px-4 sm:px-6 lg:px-8">
       <div className={`animate-slideIn ${textOrderClass}`}>
-        {section.subtitle && <p className="text-indigo-600 font-semibold mt-0.5 mb-0.5 text-sm xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-600">{section.subtitle}</p>}
-        <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold mt-0.5 mb-0.5 tracking-tight">{section.title}</h2>
+        {section.subtitle && <p className="text-indigo-600 font-semibold mt-2 mb-2 text-sm sm:text-base text-gray-600">{section.subtitle}</p>}
+        <h2 className="text-2xl sm:text-3xl font-bold mt-2 mb-2 tracking-tight">{section.title}</h2>
         {section.paragraphs.map((paragraph, index) => (
-          <p key={index} className="text-sm xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] leading-relaxed mt-0.5 mb-0.5 text-gray-600">
+          <p key={index} className="text-sm sm:text-base leading-relaxed mt-2 mb-2 text-gray-600">
             {paragraph}
           </p>
         ))}
         {section.ctaButtonText && section.ctaButtonLink && (
-          <Link to={section.ctaButtonLink} className="mt-0.5 inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-1.5 px-3 xs:py-2 xs:px-4 rounded-lg text-xs xs:text-sm sm:text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+          <Link to={section.ctaButtonLink} className="mt-2 inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-1.5 px-3 xs:py-2 xs:px-4 rounded-lg text-xs xs:text-sm sm:text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
             {section.ctaButtonText}
           </Link>
         )}
       </div>
       <div className={`animate-slideIn ${imageOrderClass}`}>
         {section.imageUrl && (
-          <img 
-            src={section.imageUrl} 
-            alt={section.title || "Section image"} 
-            className="rounded-lg shadow-lg w-full h-auto object-cover aspect-[16/9] max-h-[300px] xs:max-h-[350px] sm:max-h-[400px]" 
+          <img
+            src={section.imageUrl}
+            alt={section.title || "Section image"}
+            className="rounded-2xl shadow-sm border border-slate-200 w-full h-auto object-cover aspect-[16/9] max-h-[300px] xs:max-h-[350px] sm:max-h-[400px]"
           />
         )}
       </div>
@@ -211,17 +211,17 @@ const RenderTextWithImageSection: React.FC<{ section: TextWithImageSection }> = 
 const RenderIconGridSection: React.FC<{ section: IconGridSection }> = ({ section }) => {
   const gridColsClass = section.columns === 2 ? "md:grid-cols-2" : section.columns === 4 ? "md:grid-cols-4" : "sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
   return (
-    <div className="text-center px-0.5">
-      {section.subtitle && <p className="text-indigo-600 font-semibold mt-0.5 mb-0.5 text-sm xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-600">{section.subtitle}</p>}
-      <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold mt-0.5 mb-0.5 tracking-tight">{section.title}</h2>
+    <div className="text-center px-4 sm:px-6 lg:px-8">
+      {section.subtitle && <p className="text-indigo-600 font-semibold mt-2 mb-2 text-sm sm:text-base text-gray-600">{section.subtitle}</p>}
+      <h2 className="text-2xl sm:text-3xl font-bold mt-2 mb-2 tracking-tight">{section.title}</h2>
       <div className={`grid grid-cols-1 ${gridColsClass} gap-2 xs:gap-3 sm:gap-4`}>
         {section.items.map((item: IconGridItem) => (
-          <div key={item.id} className={`p-3 xs:p-4 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 ${section.backgroundImageUrl ? "bg-white/20 backdrop-blur-md" : "bg-white"}`}>
+          <div key={item.id} className={`p-3 xs:p-4 rounded-2xl shadow-sm border border-slate-200 hover:shadow-xl transition-all duration-300 hover:scale-105 ${section.backgroundImageUrl ? "bg-white/20 backdrop-blur-md" : "bg-white"}`}>
             <div className={`mb-2 p-2 rounded-full ${section.backgroundImageUrl ? "bg-white/30" : "bg-indigo-50"}`}>
               <SectionIconMap iconIdentifier={item.iconIdentifier} className={`h-8 w-8 xs:h-9 xs:w-9 ${section.backgroundImageUrl ? "text-white" : "text-indigo-600"}`} altText={item.title} />
             </div>
-            <h3 className={`text-sm xs:text-[clamp(0.875rem,2.5vw,1rem)] sm:text-[clamp(1rem,2vw,1.125rem)] font-semibold mb-1 ${section.backgroundImageUrl ? "text-white" : "text-gray-800"}`}>{item.title}</h3>
-            <p className={`text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] leading-relaxed ${section.backgroundImageUrl ? "text-gray-300" : "text-gray-600"}`}>{item.description}</p>
+            <h3 className={`text-lg sm:text-xl font-semibold mb-1 ${section.backgroundImageUrl ? "text-white" : "text-gray-800"}`}>{item.title}</h3>
+            <p className={`text-sm sm:text-base leading-relaxed ${section.backgroundImageUrl ? "text-gray-300" : "text-gray-600"}`}>{item.description}</p>
           </div>
         ))}
       </div>
@@ -233,19 +233,19 @@ const RenderTeamShowcaseSection: React.FC<{ section: TeamShowcaseSection }> = ({
   const sortedMembers = [...section.members].sort((a,b) => a.order - b.order);
   const gridColsClass = section.displayStyle === "list" ? "md:grid-cols-1" : "sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
   return (
-    <div className="text-center px-0.5">
-      {section.subtitle && <p className="text-indigo-600 font-semibold mt-0.5 mb-0.5 text-sm xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-600">{section.subtitle}</p>}
-      <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold mt-0.5 mb-0.5 tracking-tight">{section.title}</h2>
+    <div className="text-center px-4 sm:px-6 lg:px-8">
+      {section.subtitle && <p className="text-indigo-600 font-semibold mt-2 mb-2 text-sm sm:text-base text-gray-600">{section.subtitle}</p>}
+      <h2 className="text-2xl sm:text-3xl font-bold mt-2 mb-2 tracking-tight">{section.title}</h2>
       {section.introductionText && (
-        <p className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] max-w-3xl mx-auto mt-0.5 mb-0.5 text-gray-600">{section.introductionText}</p>
+        <p className="text-sm sm:text-base max-w-3xl mx-auto mt-2 mb-2 text-gray-600">{section.introductionText}</p>
       )}
       <div className={`grid grid-cols-1 ${gridColsClass} gap-2 xs:gap-3 sm:gap-4`}>
         {sortedMembers.map((member: TeamMember) => (
-          <div key={member.id} className={`p-3 xs:p-4 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 ${section.backgroundImageUrl ? "bg-white/10 backdrop-blur-md text-white" : "bg-white text-gray-800"}`}>
+          <div key={member.id} className={`p-3 xs:p-4 rounded-2xl shadow-sm border border-slate-200 hover:shadow-xl transition-all duration-300 hover:scale-105 ${section.backgroundImageUrl ? "bg-white/10 backdrop-blur-md text-white" : "bg-white text-gray-800"}`}>
             <SectionIconMap iconIdentifier={member.imageUrl} className="w-16 h-16 xs:w-18 xs:h-18 sm:w-20 sm:h-20" isTeam={true} altText={member.name} />
-            <h3 className="text-sm xs:text-[clamp(0.875rem,2.5vw,1rem)] sm:text-[clamp(1rem,2vw,1.125rem)] font-semibold mt-0.5 mb-0.5">{member.name}</h3>
-            <p className={`text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] font-medium mb-0.5 ${section.backgroundImageUrl ? "text-indigo-300" : "text-indigo-600"}`}>{member.role}</p>
-            <p className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] leading-snug text-gray-600">{member.bioSnippet}</p>
+            <h3 className="text-lg sm:text-xl font-semibold mt-2 mb-2">{member.name}</h3>
+            <p className={`text-sm sm:text-base font-medium mb-2 ${section.backgroundImageUrl ? "text-indigo-300" : "text-indigo-600"}`}>{member.role}</p>
+            <p className="text-sm sm:text-base leading-snug text-gray-600">{member.bioSnippet}</p>
           </div>
         ))}
       </div>
@@ -259,18 +259,18 @@ const RenderCallToActionSection: React.FC<{ section: CallToActionSection }> = ({
       const tcLower = section.textColor.toLowerCase();
       return tcLower === "#ffffff" || tcLower === "#f9fafb" || tcLower === "#e5e7eb" || tcLower === "#f3f4f6";
     }
-    return !!section.backgroundImageUrl; 
+    return !!section.backgroundImageUrl;
   };
   const textIsLight = isTextEffectivelyLight();
 
   let secondaryButtonClasses = "font-semibold py-1.5 px-3 xs:py-2 xs:px-4 rounded-lg text-xs xs:text-sm sm:text-base shadow-lg transition-all duration-300 hover:scale-105 w-full sm:w-auto border-2 ";
   secondaryButtonClasses += textIsLight ? "border-indigo-400 text-indigo-400 hover:bg-indigo-400 hover:text-white" : "border-indigo-600 text-indigo-600 hover:bg-indigo-600 hover:text-white";
-  
+
   return (
-    <div className="text-center px-0.5">
-      {section.subtitle && <p className={`font-semibold mt-0.5 mb-0.5 text-sm xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] ${textIsLight ? "text-white/90" : "text-gray-600"}`}>{section.subtitle}</p>}
-      <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold mt-0.5 mb-0.5 tracking-tight">{section.title}</h2>
-      <p className={`text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] mb-1.5 max-w-3xl mx-auto ${textIsLight ? "text-white/90" : "text-gray-600"}`}>{section.text}</p>
+    <div className="text-center px-4 sm:px-6 lg:px-8">
+      {section.subtitle && <p className={`font-semibold mt-2 mb-2 text-sm sm:text-base ${textIsLight ? "text-white/90" : "text-gray-600"}`}>{section.subtitle}</p>}
+      <h2 className="text-2xl sm:text-3xl font-bold mt-2 mb-2 tracking-tight">{section.title}</h2>
+      <p className={`text-sm sm:text-base mb-1.5 max-w-3xl mx-auto ${textIsLight ? "text-white/90" : "text-gray-600"}`}>{section.text}</p>
       <div className="flex flex-col sm:flex-row justify-center items-center gap-1.5 xs:gap-2 sm:gap-3">
         <Link
           to={section.primaryCtaLink}
@@ -294,11 +294,11 @@ const RenderCallToActionSection: React.FC<{ section: CallToActionSection }> = ({
 const RenderFullWidthTextSection: React.FC<{section: FullWidthTextSection}> = ({ section }) => {
   const alignmentClass = `text-${section.alignment || "left"}`;
   return (
-    <div className={`max-w-[95%] mx-auto ${alignmentClass} px-0.5`}>
-      {section.subtitle && <p className="text-indigo-600 font-semibold mt-0.5 mb-0.5 text-sm xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-600">{section.subtitle}</p>}
-      <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold mt-0.5 mb-0.5 tracking-tight">{section.title}</h2>
+    <div className={`max-w-[95%] mx-auto ${alignmentClass} px-4 sm:px-6 lg:px-8`}>
+      {section.subtitle && <p className="text-indigo-600 font-semibold mt-2 mb-2 text-sm sm:text-base text-gray-600">{section.subtitle}</p>}
+      <h2 className="text-2xl sm:text-3xl font-bold mt-2 mb-2 tracking-tight">{section.title}</h2>
       {section.paragraphs.map((p, i) => (
-        <p key={i} className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] leading-relaxed mt-0.5 mb-0.5 text-gray-600">{p}</p>
+        <p key={i} className="text-sm sm:text-base leading-relaxed mt-2 mb-2 text-gray-600">{p}</p>
       ))}
     </div>
   );
@@ -306,28 +306,28 @@ const RenderFullWidthTextSection: React.FC<{section: FullWidthTextSection}> = ({
 
 const RenderLocationSection: React.FC<{section: LocationSection}> = ({ section }) => {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 xs:gap-3 sm:gap-4 px-0.5">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 xs:gap-3 sm:gap-4 px-4 sm:px-6 lg:px-8">
       <div>
-        <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold mt-0.5 mb-0.5 tracking-tight">{section.title}</h2>
-        <address className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] leading-relaxed mt-0.5 mb-0.5 not-italic whitespace-pre-wrap text-gray-600">{section.address}</address>
-        {section.accessibilityInfo && <p className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] mt-0.5 mb-0.5 text-gray-600">{section.accessibilityInfo}</p>}
+        <h2 className="text-2xl sm:text-3xl font-bold mt-2 mb-2 tracking-tight">{section.title}</h2>
+        <address className="text-sm sm:text-base leading-relaxed mt-2 mb-2 not-italic whitespace-pre-wrap text-gray-600">{section.address}</address>
+        {section.accessibilityInfo && <p className="text-sm sm:text-base mt-2 mb-2 text-gray-600">{section.accessibilityInfo}</p>}
       </div>
       <div>
         {section.mapEmbedUrl ? (
-          <iframe 
-            src={section.mapEmbedUrl} 
-            width="100%" 
-            height="100%" 
-            style={{ border: 0, borderRadius: "0.375rem" }} 
-            allowFullScreen={false} 
-            loading="lazy" 
+          <iframe
+            src={section.mapEmbedUrl}
+            width="100%"
+            height="100%"
+            style={{ border: 0, borderRadius: "0.375rem" }}
+            allowFullScreen={false}
+            loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             title="Shop Location"
-            className="w-full h-[180px] xs:h-[200px] sm:h-[250px] md:h-[300px] rounded-lg shadow-lg"
+            className="w-full h-[180px] xs:h-[200px] sm:h-[250px] md:h-[300px] rounded-2xl shadow-sm border border-slate-200"
           ></iframe>
         ) : (
           <div className="w-full h-[180px] xs:h-[200px] sm:h-[250px] md:h-[300px] bg-gray-100 rounded-lg flex items-center justify-center">
-            <p className="text-gray-500 text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)]">Map will be shown here.</p>
+            <p className="text-gray-500 text-sm sm:text-base">Map will be shown here.</p>
           </div>
         )}
       </div>
@@ -335,7 +335,7 @@ const RenderLocationSection: React.FC<{section: LocationSection}> = ({ section }
   );
 };
 
-     
+
 
 
    const AboutUsPage: React.FC = () => {
@@ -371,7 +371,7 @@ const RenderLocationSection: React.FC<{section: LocationSection}> = ({ section }
   // ... rest of your existing code unchanged
 
 
- 
+
 
   const getSectionStyles = (section: AboutUsSectionType): React.CSSProperties => {
     let styles: React.CSSProperties = {
@@ -396,20 +396,20 @@ const RenderLocationSection: React.FC<{section: LocationSection}> = ({ section }
       <div className="relative text-white overflow-hidden">
         <AboutUsDynamicHeaderSlider sections={sortedSections} />
       </div>
-      <main className="mx-auto px-0.5">
+      <main className="mx-auto px-4 sm:px-6 lg:px-8">
         {sortedSections.map(section => (
           <section
             key={section.id}
             id={section.id}
-            className="relative my-7 px-0.5 py-0.5 rounded-lg"
+            className="relative my-7 px-4 sm:px-6 lg:px-8 py-4 sm:py-6 rounded-lg"
             style={getSectionStyles(section)}
           >
             {section.backgroundImageUrl && (
-              <div 
+              <div
                 className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/30 rounded-lg"
               ></div>
             )}
-            <div className="relative z-10 max-w-[98%] mx-auto px-0.5">
+            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               {section.type === "textWithImage" && <RenderTextWithImageSection section={section} />}
               {section.type === "iconGrid" && <RenderIconGridSection section={section} />}
               {section.type === "teamShowcase" && <RenderTeamShowcaseSection section={section} />}

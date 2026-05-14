@@ -220,7 +220,7 @@ const ServicesPage: React.FC = () => {
     <ErrorBoundary>
       <div className="bg-gray-50">
         <div
-          className="w-full px-0.5 py-0.5 bg-cover bg-center relative text-white overflow-hidden min-h-[300px] flex flex-col justify-center items-center rounded-lg shadow-lg"
+          className="w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 bg-cover bg-center relative text-white overflow-hidden min-h-[300px] flex flex-col justify-center items-center rounded-2xl shadow-sm border border-slate-200"
           style={!headerBackgroundVideoUrl && !headerBackgroundImageUrl ? { backgroundColor: "#2c3e50" } : headerStyle}
           role="banner"
           aria-label={header.title}
@@ -237,16 +237,16 @@ const ServicesPage: React.FC = () => {
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/30 z-10 rounded-lg"></div>
-          <div className="relative z-20 max-w-[98%] mx-auto px-0.5 text-center w-full h-full">
+          <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center w-full h-full">
             {sortedServiceItems.length > 0 ? (
               <ServiceHeaderSlider items={sortedServiceItems} />
             ) : (
               <>
-                <h1 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold tracking-tight mt-0.5 mb-0.5">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight mt-2 mb-2">
                   {header.title}
                 </h1>
                 {header.subtitle && (
-                  <p className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] mt-0.5 mb-0.5 text-gray-200 max-w-3xl mx-auto">
+                  <p className="text-sm sm:text-base mt-2 mb-2 text-gray-200 max-w-3xl mx-auto">
                     {header.subtitle}
                   </p>
                 )}
@@ -256,11 +256,11 @@ const ServicesPage: React.FC = () => {
         </div>
 
         {reviewCount > 0 && (
-          <div className="max-w-[98%] mx-auto text-center mt-0.5 mb-0.5 relative z-20">
-            <div className="inline-block bg-white px-0.5 py-0.5 rounded-lg shadow-lg border">
+          <div className="max-w-7xl mx-auto text-center mt-2 mb-2 relative z-20">
+            <div className="inline-block bg-white px-4 sm:px-6 lg:px-8 py-4 sm:py-6 rounded-2xl border border-slate-200 shadow-sm">
               <div className="flex items-center">
                 <StarRating rating={parseFloat(averageRating)} readOnly />
-                <p className="ml-2 text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-600">
+                <p className="ml-2 text-sm sm:text-base text-gray-600">
                   <strong>{averageRating}</strong> out of 5 based on <strong>{reviewCount}</strong> review{reviewCount !== 1 ? "s" : ""}.
                 </p>
               </div>
@@ -270,31 +270,31 @@ const ServicesPage: React.FC = () => {
 
         {sortedServiceItems.length > 0 && (
           <section
-            className={`my-7 px-0.5 py-0.5 rounded-lg shadow-lg section-with-custom-bg ${serviceItemsSection.backgroundImageUrl ? "" : "bg-white"}`}
+            className={`my-7 px-4 sm:px-6 lg:px-8 py-4 sm:py-6 rounded-2xl shadow-sm border border-slate-200 section-with-custom-bg ${serviceItemsSection.backgroundImageUrl ? "" : "bg-white"}`}
             style={sectionBgStyle(serviceItemsSection.backgroundImageUrl)}
           >
             {serviceItemsSection.backgroundImageUrl && <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/30 rounded-lg z-0"></div>}
-            <div className="relative z-10 px-0.5">
-              <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold text-center mt-0.5 mb-0.5 tracking-tight">
+            <div className="relative z-10 px-4 sm:px-6 lg:px-8">
+              <h2 className="text-2xl sm:text-3xl font-bold text-center mt-2 mb-2 tracking-tight">
                 {serviceItemsSection.title || "Our Detailed Services"}
               </h2>
               <div className="grid lg:grid-cols-3 gap-2 xs:gap-3 sm:gap-4">
                 <div className="lg:col-span-2 grid md:grid-cols-2 gap-2 xs:gap-3 sm:gap-4">
                   {sortedServiceItems.map(item => (
-                    <div key={item.id} className={`flex flex-col rounded-lg overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 ${serviceItemsSection.backgroundImageUrl ? "bg-white/10 backdrop-blur-sm" : "bg-gray-50 border border-gray-100"}`}>
+                    <div key={item.id} className={`flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md ${serviceItemsSection.backgroundImageUrl ? "bg-white/10 backdrop-blur-sm" : ""}`}>
                       {item.imageUrl && (
                         <img src={item.imageUrl} alt={item.title} className="w-full h-40 object-cover" onError={(e) => console.error(`Failed to load image for ${item.title}:`, e)} />
                       )}
-                      <div className="p-3 xs:p-4 flex flex-col flex-grow">
+                      <div className="flex flex-grow flex-col p-5 sm:p-6">
                         <div className="flex items-center mb-1">
                           <span className={`mr-2 p-2 rounded-full inline-flex items-center justify-center w-10 h-10 ${serviceItemsSection.backgroundImageUrl ? "bg-white/20" : "bg-blue-100"}`}>
                             <ServiceIconMap iconIdentifier={item.iconIdentifier} className={`h-6 w-6 ${serviceItemsSection.backgroundImageUrl ? "text-white" : "text-blue-600"}`} />
                           </span>
-                          <h3 className="text-sm xs:text-[clamp(0.875rem,2.5vw,1rem)] sm:text-[clamp(1rem,2vw,1.125rem)] font-semibold mt-0.5 mb-0.5">
+                          <h3 className="text-lg sm:text-xl font-semibold mt-2 mb-2">
                             {item.title}
                           </h3>
                         </div>
-                        <p className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] leading-relaxed mt-0.5 mb-0.5 text-gray-600 flex-grow">
+                        <p className="text-sm sm:text-base leading-relaxed mt-2 mb-2 text-gray-600 flex-grow">
                           {item.description}
                         </p>
                       </div>
@@ -304,19 +304,19 @@ const ServicesPage: React.FC = () => {
 
                 {serviceItemsImageSection && (
                   <div className="lg:col-span-1 sticky top-[var(--navbar-height,112px)]">
-                    <div className="bg-white rounded-lg shadow-lg overflow-hidden border">
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                       {serviceItemsImageSection.imageUrl && (
                         <img src={serviceItemsImageSection.imageUrl} alt={serviceItemsImageSection.title} className="w-full h-60 object-cover" onError={(e) => console.error(`Failed to load serviceItemsImageSection image:`, e)} />
                       )}
                       <div className="p-3 xs:p-4">
-                        <h3 className="text-sm xs:text-[clamp(0.875rem,2.5vw,1rem)] sm:text-[clamp(1rem,2vw,1.125rem)] font-semibold mt-0.5 mb-0.5 text-gray-800">
+                        <h3 className="text-lg sm:text-xl font-semibold mt-2 mb-2 text-gray-800">
                           {serviceItemsImageSection.title}
                         </h3>
-                        <p className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] mt-0.5 mb-0.5 text-gray-600">
+                        <p className="text-sm sm:text-base mt-2 mb-2 text-gray-600">
                           {serviceItemsImageSection.description}
                         </p>
                         {serviceItemsImageSection.ctaText && serviceItemsImageSection.ctaLink && (
-                          <Link to={serviceItemsImageSection.ctaLink} className="mt-0.5 inline-block text-blue-600 hover:text-blue-800 text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] font-semibold transition-colors">
+                          <Link to={serviceItemsImageSection.ctaLink} className="mt-2 inline-block text-blue-600 hover:text-blue-800 text-sm sm:text-base font-semibold transition-colors">
                             {serviceItemsImageSection.ctaText} &rarr;
                           </Link>
                         )}
@@ -379,21 +379,21 @@ const ServicesPage: React.FC = () => {
         )}
 
         <section
-          className={`text-center my-7 px-0.5 py-0.5 rounded-lg shadow-2xl section-with-custom-bg ${closingCta.backgroundImageUrl ? "text-white" : "bg-blue-700 text-white"}`}
+          className={`text-center my-7 px-4 sm:px-6 lg:px-8 py-4 sm:py-6 rounded-2xl shadow-card section-with-custom-bg ${closingCta.backgroundImageUrl ? "text-white" : "bg-blue-700 text-white"}`}
           style={sectionBgStyle(closingCta.backgroundImageUrl)}
         >
           {closingCta.backgroundImageUrl && <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/30 rounded-lg z-0"></div>}
-          <div className="relative z-10 px-0.5">
-            <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold mt-0.5 mb-0.5 tracking-tight">
+          <div className="relative z-10 px-4 sm:px-6 lg:px-8">
+            <h2 className="text-2xl sm:text-3xl font-bold mt-2 mb-2 tracking-tight">
               {closingCta.title}
             </h2>
-            <p className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] mt-0.5 mb-0.5 text-gray-200 max-w-2xl mx-auto">
+            <p className="text-sm sm:text-base mt-2 mb-2 text-gray-200 max-w-2xl mx-auto">
               {closingCta.description}
             </p>
             {closingCta.ctaLink && (
               <Link
                 to={closingCta.ctaLink}
-                className="mt-0.5 inline-block bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-1.5 px-3 xs:py-2 xs:px-4 rounded-lg text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] shadow-xl transition duration-300 transform hover:scale-105"
+                className="mt-2 inline-block bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-1.5 px-3 xs:py-2 xs:px-4 rounded-lg text-sm sm:text-base shadow-xl transition duration-300 transform hover:scale-105"
               >
                 {closingCta.ctaText}
               </Link>

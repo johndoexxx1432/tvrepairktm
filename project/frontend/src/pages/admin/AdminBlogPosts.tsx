@@ -48,7 +48,7 @@ const AdminBlogPosts: React.FC = () => {
               <div>
                 <h3 className="font-semibold">
                   {post.title}
-                  <span className={`text-xs ml-2 px-1.5 py-0.5 rounded-full ${post.status === PostStatus.Published ? 'bg-green-200 text-green-800' : 'bg-yellow-200 text-yellow-800'}`}>
+                  <span className={`text-xs ml-2 px-2 py-1 rounded-full ${post.status === PostStatus.Published ? 'bg-green-200 text-green-800' : 'bg-yellow-200 text-yellow-800'}`}>
                     {post.status}
                   </span>
                 </h3>

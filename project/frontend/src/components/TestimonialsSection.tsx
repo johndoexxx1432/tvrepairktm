@@ -13,9 +13,9 @@ const TestimonialCard: React.FC<{ review: Review }> = ({ review }) => {
         }
         return `on ${review.targetType}`;
     }
-    
+
     return (
-        <div className="bg-white p-6 rounded-lg shadow-lg border border-gray-100 flex flex-col h-full">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col h-full">
             <div className="mb-3">
                 <StarRating rating={review.rating} readOnly />
             </div>
@@ -44,7 +44,7 @@ const TestimonialsSection: React.FC = () => {
     <section className="py-12 md:py-16 px-4 bg-white">
       <div className="container mx-auto text-center">
         <h2 className="text-2xl md:text-2xl font-bold mb-7">What Our Customers Say</h2>
-        
+
         {latestReviews.length > 0 ? (
           <div className="grid md:grid-cols-3 gap-8 text-left">
             {latestReviews.map(review => (
@@ -54,14 +54,14 @@ const TestimonialsSection: React.FC = () => {
         ) : (
             <p className="text-gray-600">No reviews yet. Be the first to leave one!</p>
         )}
-        
+
         <div className="mt-12 flex flex-wrap items-center gap-4">
   {/* See All Reviews link */}
-  <Link 
-    to="/reviews" 
+  <Link
+    to="/reviews"
     className="
       text-base sm:text-lg md:text-xl   /* responsive font */
-      text-blue-600 font-semibold 
+      text-blue-600 font-semibold
       hover:underline
     "
   >
@@ -69,13 +69,13 @@ const TestimonialsSection: React.FC = () => {
   </Link>
 
   {/* Leave a Review button */}
-  <Link 
-    to="/leave-review" 
+  <Link
+    to="/leave-review"
     className="
       bg-blue-600 hover:bg-blue-700 text-white italic
       text-sm sm:text-base md:text-lg  /* responsive font */
       py-2 px-4 sm:py-3 sm:px-6        /* responsive padding */
-      rounded-lg shadow-md 
+      rounded-2xl shadow-sm border border-slate-200
       transition duration-300
     "
   >

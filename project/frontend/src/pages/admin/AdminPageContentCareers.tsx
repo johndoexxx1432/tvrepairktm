@@ -126,7 +126,7 @@ const AdminPageContentCareers: React.FC = () => {
             <div key={job.id} className="p-3 border rounded-md bg-white shadow-sm">
               <div className="flex justify-between items-start">
                 <div>
-                  <h3 className="font-semibold text-gray-700">{job.title} <span className={`text-xs ml-2 px-1.5 py-0.5 rounded-full ${job.isActive ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'}`}>{job.isActive ? 'Active' : "Inactive"}</span></h3>
+                  <h3 className="font-semibold text-gray-700">{job.title} <span className={`text-xs ml-2 px-2 py-1 rounded-full ${job.isActive ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'}`}>{job.isActive ? 'Active' : "Inactive"}</span></h3>
                   <p className="text-sm text-gray-600">{job.location} - {getJobTypeLabel(job.type)}</p>
                   <p className="text-xs text-gray-500">Posted: {new Date(job.postedDate).toLocaleDateString()}</p>
                 </div>

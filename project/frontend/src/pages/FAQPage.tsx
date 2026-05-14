@@ -21,12 +21,12 @@ const AccordionItem: React.FC<AccordionItemProps> = ({ faq, isOpen, onClick }) =
       <h2>
         <button
           type="button"
-          className="flex items-center justify-between w-full px-0.5 py-0.5 text-left font-semibold text-gray-800 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-opacity-75 transition-colors duration-200"
+          className="flex items-center justify-between w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 text-left font-semibold text-gray-800 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-opacity-75 transition-colors duration-200"
           onClick={onClick}
           aria-expanded={isOpen}
           aria-controls={`faq-content-${faq.id}`}
         >
-          <span className="flex-1 text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)]">
+          <span className="flex-1 text-sm sm:text-base">
             {faq.question}
           </span>
           <svg
@@ -45,7 +45,7 @@ const AccordionItem: React.FC<AccordionItemProps> = ({ faq, isOpen, onClick }) =
         id={`faq-content-${faq.id}`}
         className={`overflow-hidden transition-all duration-500 ease-in-out ${isOpen ? "max-h-[500px]" : "max-h-0"}`}
       >
-        <div className="px-0.5 py-0.5 bg-gray-50 text-gray-600 text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] leading-relaxed">
+        <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6 bg-gray-50 text-gray-600 text-sm sm:text-base leading-relaxed">
           {faq.answer}
         </div>
       </div>
@@ -110,7 +110,7 @@ const FAQPage: React.FC = () => {
         structuredData={createFAQJsonLd(schemaFaqs)}
       />
       <div
-        className="w-full px-0.5 py-0.5 bg-cover bg-center relative text-white overflow-hidden min-h-[200px] flex flex-col justify-center items-center rounded-lg shadow-lg"
+        className="w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 bg-cover bg-center relative text-white overflow-hidden min-h-[200px] flex flex-col justify-center items-center rounded-2xl shadow-sm border border-slate-200"
         style={headerStyle}
         role="banner"
         aria-label="FAQ Header"
@@ -118,26 +118,26 @@ const FAQPage: React.FC = () => {
         {faqPageContent?.header?.backgroundImageUrl && (
           <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/30 z-0 rounded-lg"></div>
         )}
-        <div className="relative z-10 max-w-[98%] mx-auto px-0.5 text-center">
-          <h1 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold tracking-tight text-white mt-0.5 mb-0.5">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white mt-2 mb-2">
             {faqPageContent?.header?.title || "Frequently Asked Questions"}
           </h1>
-          <p className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-200 max-w-2xl mx-auto mt-0.5 mb-0.5">
+          <p className="text-sm sm:text-base text-gray-200 max-w-2xl mx-auto mt-2 mb-2">
             {faqPageContent?.header?.subtitle || "Find answers to common questions or ask our AI assistant for help."}
           </p>
         </div>
       </div>
 
-      <div className="max-w-[98%] mx-auto px-0.5 py-7">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
         {isLoading && sortedFaqItems.length === 0 ? (
           <div className="flex justify-center items-center min-h-[200px]">
             <LoadingSpinner />
           </div>
         ) : (
           <>
-            <section className="my-7 bg-white rounded-lg shadow-lg">
-              <div className="px-0.5 py-0.5">
-                <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold text-gray-800 text-center mt-0.5 mb-0.5">
+            <section className="my-7 bg-white rounded-2xl shadow-sm border border-slate-200">
+              <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+                <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 text-center mt-2 mb-2">
                   {faqPageContent?.faqListSection?.title || "Frequently Asked Questions"}
                 </h2>
                 {sortedFaqItems.map((faq) => (
@@ -151,9 +151,9 @@ const FAQPage: React.FC = () => {
               </div>
             </section>
 
-            <section className="my-7 bg-white rounded-lg shadow-lg">
-              <div className="px-0.5 py-0.5">
-                <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold text-gray-800 text-center mt-0.5 mb-0.5">
+            <section className="my-7 bg-white rounded-2xl shadow-sm border border-slate-200">
+              <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+                <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 text-center mt-2 mb-2">
                   {faqPageContent?.geminiSection?.title || "Ask Our AI Assistant"}
                 </h2>
                

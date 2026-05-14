@@ -66,7 +66,7 @@ const Sidebar: React.FC = () => {
                 </Widget>
 
                 {/* --- Call to Action Widget --- */}
-                <div className="bg-blue-600 text-white p-6 rounded-lg shadow-lg text-center">
+                <div className="bg-blue-600 text-white p-6 rounded-2xl shadow-sm border border-slate-200 text-center">
                     <div className="mx-auto bg-blue-700 h-12 w-12 rounded-full flex items-center justify-center mb-3">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.878-5.878m0 0a5.232 5.232 0 01-1.42 1.42 5.232 5.232 0 01-1.42-1.42l-1.822-1.822a5.232 5.232 0 011.42-1.42 5.232 5.232 0 011.42 1.42l1.822 1.822m-5.878-5.878a5.232 5.232 0 01-1.42 1.42l-1.822-1.822a5.232 5.232 0 01-1.42-1.42 5.232 5.232 0 011.42-1.42l1.822 1.822a5.232 5.232 0 011.42 1.42z" /></svg>
                     </div>
@@ -85,7 +85,7 @@ const Sidebar: React.FC = () => {
                                 <li key={category}>
                                     <Link to="/blog" className="flex justify-between items-center text-gray-700 hover:text-blue-600">
                                         <span>{category}</span>
-                                        <span className="bg-gray-200 text-gray-600 text-xs font-medium px-2 py-0.5 rounded-full">{count}</span>
+                                        <span className="bg-gray-200 text-gray-600 text-xs font-medium px-2 py-1 rounded-full">{count}</span>
                                     </Link>
                                 </li>
                             ))}

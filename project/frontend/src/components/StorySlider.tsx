@@ -172,7 +172,7 @@ const StorySlider: React.FC<StorySliderProps> = ({ fullBleed = false }) => {
                                 <img src={story.thumbnailUrl} alt={story.title} className="w-full h-full object-cover transition-transform duration-300 group-hover/item:scale-110" />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
                                 
-                                <span className={`absolute top-2 left-2 text-white text-[10px] font-bold px-2 py-0.5 rounded-full ${typeInfo[story.type].color}`}>
+                                <span className={`absolute top-2 left-2 text-white text-[10px] font-bold px-2 py-1 rounded-full ${typeInfo[story.type].color}`}>
                                     {typeInfo[story.type].label}
                                 </span>
 

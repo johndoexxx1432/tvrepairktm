@@ -33,7 +33,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   return (
     <Link
       to={`/products/${product.id}`}
-      className="bg-white rounded-lg shadow-lg overflow-hidden flex flex-col group transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
     >
       <div className="relative">
         {displayImageUrl ? (
@@ -69,29 +69,29 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </div>
         )}
         <div
-          className={`absolute top-2 right-2 px-2 py-0.5 text-xs font-semibold rounded-full ${getConditionColor(product.condition)}`}
+          className={`absolute right-3 top-3 rounded-full px-3 py-1 text-xs font-semibold shadow-sm ${getConditionColor(product.condition)}`}
         >
           {getConditionLabel(product.condition)}
         </div>
       </div>
-      <div className="p-4 flex flex-col flex-grow">
+      <div className="flex flex-grow flex-col p-5 sm:p-6">
         <p className="text-xs font-semibold text-indigo-600 uppercase tracking-wide">
           {product.category}
         </p>
         <h3
-          className="text-lg font-semibold text-gray-800 mt-1 mb-2 line-clamp-2"
+          className="mt-2 mb-2 line-clamp-2 text-lg font-semibold text-slate-900 sm:text-xl"
           title={product.name}
         >
           {product.name}
         </h3>
-        <p className="text-sm text-gray-600 flex-grow line-clamp-3 mb-3">
+        <p className="mb-4 line-clamp-3 flex-grow text-sm leading-relaxed text-slate-600 sm:text-base">
           {product.description}
         </p>
         <div className="flex justify-between items-center mt-auto">
           <p className="text-xl font-bold text-gray-900">
             Rs. {product.price.toLocaleString()}
           </p>
-          <span className="bg-indigo-600 text-white font-semibold text-sm px-4 py-2 rounded-lg shadow-md group-hover:bg-indigo-700 transition-colors group-hover:scale-105 transform">
+          <span className="inline-flex min-h-10 items-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition group-hover:bg-blue-700">
             View
           </span>
         </div>

@@ -80,7 +80,7 @@ const CareersPage: React.FC = () => {
             ) : (
               <div className="space-y-8">
                 {activeJobOpenings.map((job: JobOpening) => (
-                  <div key={job.id} className="bg-white p-6 rounded-lg shadow-lg border border-gray-200 hover:shadow-xl transition-shadow">
+                  <div key={job.id} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl transition-shadow">
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3">
                       <h3 className="text-2xl font-semibold text-blue-600">{job.title}</h3>
                       <span className="text-sm text-gray-500 mt-2 sm:mt-0">Posted: {new Date(job.postedDate).toLocaleDateString()}</span>

@@ -10,7 +10,7 @@ const BlogPostCard: React.FC<BlogPostCardProps> = ({ post }) => {
   const displayImageUrl = post.imageUrls?.[0];
 
   return (
-    <div className="bg-white shadow-lg rounded-lg overflow-hidden border border-gray-200 hover:shadow-xl transition-shadow duration-300 flex flex-col h-full group">
+    <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
       {displayImageUrl ? (
         <img
           src={displayImageUrl}
@@ -49,28 +49,28 @@ const BlogPostCard: React.FC<BlogPostCardProps> = ({ post }) => {
           </div>
         </div>
       )}
-      <div className="p-6 flex-grow flex flex-col">
+      <div className="flex flex-grow flex-col p-5 sm:p-6">
         {post.category && (
           <p className="text-xs font-semibold text-blue-600 uppercase mb-1">
             {post.category}
           </p>
         )}
-        <h3 className="text-xl font-semibold text-gray-800 mb-2 group-hover:text-blue-700 transition-colors line-clamp-2 min-h-[3.5rem]">
+        <h3 className="mb-2 line-clamp-2 min-h-[3.5rem] text-lg font-semibold text-slate-900 transition-colors group-hover:text-blue-700 sm:text-xl">
           {" "}
           {/* Added min-height for title consistency */}
           {post.title}
         </h3>
-        <p className="text-xs text-gray-500 mb-3">
-          By {post.author} on {new Date(post.createdAt).toLocaleDateString()}
+        <p className="mb-3 text-xs text-slate-500 sm:text-sm">
+          By TV Repair Kathmandu on {new Date(post.createdAt).toLocaleDateString()}
         </p>
         <p
-          className="text-sm text-gray-700 mb-4 flex-grow leading-relaxed line-clamp-3"
+          className="mb-4 line-clamp-3 flex-grow text-sm leading-relaxed text-slate-600 sm:text-base"
           title={post.snippet}
         >
           {post.snippet}
         </p>
         <span
-          className="mt-auto self-start text-blue-600 group-hover:text-blue-800 font-medium transition-colors"
+          className="mt-auto self-start text-sm font-bold text-blue-600 transition-colors group-hover:text-blue-800 sm:text-base"
           aria-label={`Read more about ${post.title}`}
         >
           Read More &rarr;

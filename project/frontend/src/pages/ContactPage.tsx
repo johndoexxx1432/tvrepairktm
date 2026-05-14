@@ -170,12 +170,15 @@ interface ExpectedContactContent {
     : { backgroundColor: "#2c3e50" };
 
   const sectionBgStyle = (url?: string): React.CSSProperties => url ? { backgroundImage: `url(${url})` } : {};
+  const labelClass = "mb-2 block text-sm font-semibold text-slate-700";
+  const inputClass = "block min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 sm:text-base";
+  const textareaClass = `${inputClass} min-h-32`;
 
   return (
     <div className="bg-gray-50 min-h-[calc(100vh-128px)]">
       {/* Page Banner Header */}
       <div
-        className="w-full px-0.5 py-0.5 bg-cover bg-center relative text-white overflow-hidden min-h-[200px] flex flex-col justify-center items-center rounded-lg shadow-lg"
+        className="w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 bg-cover bg-center relative text-white overflow-hidden min-h-[200px] flex flex-col justify-center items-center rounded-2xl shadow-sm border border-slate-200"
         style={headerStyle}
         role="banner"
         aria-label={header?.title || "Contact Us"}
@@ -192,30 +195,30 @@ interface ExpectedContactContent {
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/30 z-10 rounded-lg"></div>
-        <div className="relative z-20 max-w-[98%] mx-auto px-0.5 text-center">
-          <h1 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold tracking-tight mt-0.5 mb-0.5">
+        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight mt-2 mb-2">
             {header?.title || "Contact Us"}
           </h1>
           {header?.subtitle && (
-            <p className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-200 max-w-3xl mx-auto mt-0.5 mb-0.5">
+            <p className="text-sm sm:text-base text-gray-200 max-w-3xl mx-auto mt-2 mb-2">
               {header?.subtitle}
             </p>
           )}
         </div>
       </div>
 
-      <div className="max-w-[98%] mx-auto px-0.5 py-7">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
         <div className="grid md:grid-cols-2 gap-4 xs:gap-6 sm:gap-8">
           {/* Contact Form */}
           <section
-            className={`my-7 px-0.5 py-0.5 rounded-lg shadow-lg section-with-custom-bg ${formSection?.backgroundImageUrl ? "" : "bg-white"}`}
+            className={`my-7 px-4 sm:px-6 lg:px-8 py-4 sm:py-6 rounded-2xl shadow-sm border border-slate-200 section-with-custom-bg ${formSection?.backgroundImageUrl ? "" : "bg-white"}`}
             style={sectionBgStyle(formSection?.backgroundImageUrl)}
           >
             {formSection?.backgroundImageUrl && (
               <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/30 rounded-lg z-0"></div>
             )}
-            <div className="relative z-10 px-0.5 py-0.5">
-              <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold text-gray-800 mb-0.5 mt-0.5">
+            <div className="relative z-10 px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+              <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2 mt-2">
                 {formSection?.title || "Send Us a Message"}
               </h2>
               <DraftRestoredNotice restored={contactDraft.restored} onClear={contactDraft.clearDraft} />
@@ -223,7 +226,7 @@ interface ExpectedContactContent {
                 <div>
                   <label
                     htmlFor="name"
-                    className="block text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] font-medium mb-0.5 text-gray-800"
+                    className={labelClass}
                   >
                     Full Name
                   </label>
@@ -234,14 +237,14 @@ interface ExpectedContactContent {
                     value={formData.name}
                     onChange={handleChange}
                     required
-                    className="w-full px-2 py-1 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-gray-800 text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)]"
+                    className={inputClass}
                     disabled={!!currentUser}
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="email"
-                    className="block text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] font-medium mb-0.5 text-gray-800"
+                    className={labelClass}
                   >
                     Email Address
                   </label>
@@ -252,14 +255,14 @@ interface ExpectedContactContent {
                     value={formData.email}
                     onChange={handleChange}
                     required
-                    className="w-full px-2 py-1 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-gray-800 text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)]"
+                    className={inputClass}
                     disabled={!!currentUser}
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="subject"
-                    className="block text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] font-medium mb-0.5 text-gray-800"
+                    className={labelClass}
                   >
                     Subject
                   </label>
@@ -270,13 +273,13 @@ interface ExpectedContactContent {
                     value={formData.subject}
                     onChange={handleChange}
                     required
-                    className="w-full px-2 py-1 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-gray-800 text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)]"
+                    className={inputClass}
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="message"
-                    className="block text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] font-medium mb-0.5 text-gray-800"
+                    className={labelClass}
                   >
                     Message
                   </label>
@@ -287,17 +290,17 @@ interface ExpectedContactContent {
                     onChange={handleChange}
                     rows={4}
                     required
-                    className="w-full px-2 py-1 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-gray-800 text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)]"
+                    className={textareaClass}
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className={`w-full font-semibold py-1.5 px-3 rounded-md shadow-sm transition duration-300 transform hover:scale-105 disabled:opacity-60 ${
+                  className={`inline-flex min-h-11 w-full items-center justify-center rounded-xl px-5 py-3 text-sm font-bold shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:text-base ${
                     formSection?.backgroundImageUrl
-                      ? "bg-yellow-400 hover:bg-yellow-500 text-gray-800"
-                      : "bg-blue-600 hover:bg-blue-700 text-white"
-                  } text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)]`}
+                      ? "bg-yellow-400 text-slate-900 hover:bg-yellow-500 focus-visible:ring-yellow-500"
+                      : "bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-500"
+                  }`}
                 >
                   {isSubmitting ? "Sending..." : "Send Message"}
                 </button>
@@ -307,22 +310,22 @@ interface ExpectedContactContent {
 
           {/* Contact Information & Map */}
           <section
-            className={`my-7 px-0.5 py-0.5 rounded-lg shadow-lg section-with-custom-bg ${detailsSection?.backgroundImageUrl ? "" : "bg-white"}`}
+            className={`my-7 px-4 sm:px-6 lg:px-8 py-4 sm:py-6 rounded-2xl shadow-sm border border-slate-200 section-with-custom-bg ${detailsSection?.backgroundImageUrl ? "" : "bg-white"}`}
             style={sectionBgStyle(detailsSection?.backgroundImageUrl)}
           >
             {detailsSection?.backgroundImageUrl && (
               <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/30 rounded-lg z-0"></div>
             )}
-            <div className="relative z-10 px-0.5 py-0.5">
-              <div className={`${detailsSection?.backgroundImageUrl ? "bg-white/10 backdrop-blur-sm px-0.5 py-0.5 rounded-md" : ""}`}>
-                <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold text-gray-800 mb-0.5 mt-0.5">
+            <div className="relative z-10 px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+              <div className={`${detailsSection?.backgroundImageUrl ? "bg-white/10 backdrop-blur-sm px-4 sm:px-6 lg:px-8 py-4 sm:py-6 rounded-md" : ""}`}>
+                <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2 mt-2">
                   {detailsSection?.title || "Contact Information"}
                 </h2>
                 <div className="space-y-2">
                   <p className="flex items-start">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5 mr-2 text-blue-400 flex-shrink-0 mt-0.5"
+                      className="h-5 w-5 mr-2 text-blue-400 flex-shrink-0 mt-2"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -330,7 +333,7 @@ interface ExpectedContactContent {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
-                    <span className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-600">
+                    <span className="text-sm sm:text-base text-gray-600">
                       {contactInfo?.address}
                     </span>
                   </p>
@@ -344,7 +347,7 @@ interface ExpectedContactContent {
                     >
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.308 1.155a9.97 9.97 0 004.772 4.772l1.155-2.308a1 1 0 011.21-.502l4.493 1.498A1 1 0 0119 15.72V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                     </svg>
-                    <span className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-600">
+                    <span className="text-sm sm:text-base text-gray-600">
                       {contactInfo?.phones?.map((phone, index) => (
                         <a key={index} href={`tel:${phone}`} className="hover:text-blue-500">
                           {phone}{index < (contactInfo?.phones?.length || 0) - 1 ? ", " : ""}
@@ -364,7 +367,7 @@ interface ExpectedContactContent {
                     </svg>
                     <a
                       href={`mailto:${contactInfo?.email}`}
-                      className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-600 hover:text-blue-500"
+                      className="text-sm sm:text-base text-gray-600 hover:text-blue-500"
                     >
                       {contactInfo?.email}
                     </a>
@@ -372,22 +375,22 @@ interface ExpectedContactContent {
                   <p className="flex items-start">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5 mr-2 text-blue-400 flex-shrink-0 mt-0.5"
+                      className="h-5 w-5 mr-2 text-blue-400 flex-shrink-0 mt-2"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
                     >
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-600">
+                    <span className="text-sm sm:text-base text-gray-600">
                       {contactInfo?.hours}
                     </span>
                   </p>
                 </div>
               </div>
 
-              <div className={`${detailsSection?.backgroundImageUrl ? "bg-white/10 backdrop-blur-sm px-0.5 py-0.5 rounded-md mt-0.5" : "mt-0.5"}`}>
-                <h2 className="text-lg xs:text-[clamp(1rem,3vw,1.125rem)] sm:text-[clamp(1.125rem,2.5vw,1.5rem)] md:text-[clamp(1.5rem,2vw,1.75rem)] font-bold text-gray-800 mb-0.5 mt-0.5">
+              <div className={`${detailsSection?.backgroundImageUrl ? "bg-white/10 backdrop-blur-sm px-4 sm:px-6 lg:px-8 py-4 sm:py-6 rounded-md mt-2" : "mt-2"}`}>
+                <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2 mt-2">
                   Our Location
                 </h2>
                 {locationInfo?.mapEmbedUrl ? (
@@ -399,17 +402,17 @@ interface ExpectedContactContent {
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
                     title="Shop Location"
-                    className="w-full h-48 xs:h-[clamp(12rem,20vw,14rem)] sm:h-[clamp(14rem,20vw,16rem)] rounded-lg shadow-sm"
+                    className="h-56 w-full rounded-2xl border border-slate-200 shadow-sm sm:h-64"
                   ></iframe>
                 ) : (
-                  <div className="w-full h-48 xs:h-[clamp(12rem,20vw,14rem)] sm:h-[clamp(14rem,20vw,16rem)] bg-gray-200 rounded-lg flex items-center justify-center">
-                    <p className="text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-500">
+                  <div className="flex h-56 w-full items-center justify-center rounded-2xl border border-slate-200 bg-slate-100 sm:h-64">
+                    <p className="text-sm sm:text-base text-gray-500">
                       {locationInfo?.mapPlaceholderText || "Map unavailable"}
                     </p>
                   </div>
                 )}
                 {locationInfo?.accessibilityInfo && (
-                  <p className="mt-0.5 text-xs xs:text-[clamp(0.75rem,2.5vw,0.875rem)] sm:text-[clamp(0.875rem,2vw,1rem)] text-gray-600">
+                  <p className="mt-2 text-sm sm:text-base text-gray-600">
                     {locationInfo.accessibilityInfo}
                   </p>
                 )}

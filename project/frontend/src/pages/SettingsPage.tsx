@@ -167,7 +167,7 @@ const SettingsPage: React.FC = () => {
   };
 
   const inputBaseClasses = "mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm";
-  const sectionCardClasses = "bg-white shadow-lg rounded-xl p-6 md:p-8";
+  const sectionCardClasses = "bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8";
   const sectionTitleClasses = "text-2xl font-semibold text-gray-800 mb-6";
   const labelClasses = "block text-sm font-medium text-gray-700";
   const toggleContainerClasses = "flex items-center justify-between py-3";
