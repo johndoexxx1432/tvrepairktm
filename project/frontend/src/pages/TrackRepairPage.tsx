@@ -108,7 +108,7 @@ const TrackRepairPage: React.FC = () => {
 
       {/* ✅ Show search form ONLY when no id in URL */}
       {!id && !queryTicket && (
-        <form onSubmit={handleFormSubmit} className="max-w-xl mx-auto mb-12 bg-white p-6 rounded-lg shadow-md">
+        <form onSubmit={handleFormSubmit} className="max-w-xl mx-auto mb-12 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
           <label htmlFor="searchId" className="block text-sm font-medium text-gray-700 mb-1">
             Enter Your Repair ID
           </label>

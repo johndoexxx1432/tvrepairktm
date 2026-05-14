@@ -53,7 +53,7 @@ const ProductDetailPage: React.FC = () => {
         <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
           <div>
             {productImageUrl ? (
-              <img src={productImageUrl} alt={product.name} className="w-full h-auto object-cover rounded-lg shadow-lg" />
+              <img src={productImageUrl} alt={product.name} className="w-full h-auto object-cover rounded-2xl shadow-sm border border-slate-200" />
             ) : (
               <div className="min-h-[320px] rounded-lg border border-dashed border-slate-300 bg-gradient-to-br from-slate-50 to-slate-100 shadow-inner flex flex-col items-center justify-center text-slate-500 p-8 text-center">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 mb-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>

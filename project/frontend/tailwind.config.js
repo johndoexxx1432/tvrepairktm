@@ -18,13 +18,25 @@ module.exports = {
           "sans-serif",
         ],
       },
-      fontSize: {
-        base: "clamp(14px, 1.5vw + 8px, 16px)",
-        "4xl": "clamp(2.5rem, 5vw + 1rem, 3.75rem)",
-        "3xl": "clamp(2rem, 4vw + 1rem, 3rem)",
-        "2xl": "clamp(1.5rem, 3vw + 1rem, 2.25rem)",
+      colors: {
+        brand: {
+          50: "#eff6ff",
+          100: "#dbeafe",
+          500: "#2563eb",
+          600: "#1d4ed8",
+          700: "#1e40af",
+          900: "#0f172a",
+        },
       },
-      spacing: { "section-y": "clamp(3rem, 6vw + 1rem, 4rem)" },
+      boxShadow: {
+        card: "0 10px 30px -18px rgb(15 23 42 / 0.35)",
+      },
+      borderRadius: {
+        card: "1rem",
+      },
+      spacing: {
+        "section-y": "4rem",
+      },
     },
   },
   plugins: [],

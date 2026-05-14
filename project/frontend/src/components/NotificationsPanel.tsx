@@ -204,7 +204,7 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ onClose, fullPa
                   <li key={notification.id} className={unread ? "bg-blue-50/80" : "bg-white"}>
                     <div className="flex gap-3 px-5 py-4 sm:px-6">
                       <button type="button" onClick={() => handleNotificationClick(notification)} className="flex min-w-0 flex-1 items-start gap-3 text-left focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <span className="mt-0.5 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-white text-xl shadow-sm ring-1 ring-slate-200" aria-hidden>{typeIcon[String(notification.type)] || "🔔"}</span>
+                        <span className="mt-2 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-white text-xl shadow-sm ring-1 ring-slate-200" aria-hidden>{typeIcon[String(notification.type)] || "🔔"}</span>
                         <span className="min-w-0 flex-1">
                           <span className={`block text-sm font-bold ${unread ? "text-blue-900" : "text-slate-900"}`}>{notification.title}</span>
                           <span className="mt-1 block text-sm leading-6 text-slate-600">{notification.message}</span>

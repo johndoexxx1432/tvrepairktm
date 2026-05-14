@@ -22,7 +22,7 @@ import { PostStatus } from "../types";
 import { HISTORICAL_REPAIR_COUNT } from "../constants";
 
 const StatCard: React.FC<{ icon: JSX.Element; value: number; label: string }> = ({ icon, value, label }) => (
-  <div className="bg-white p-3 rounded-lg shadow-md flex items-center space-x-3 transition-transform duration-300 hover:scale-105">
+  <div className="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-3 transition-transform duration-300 hover:scale-105">
     <div className="bg-indigo-100 text-indigo-600 p-2 rounded-full">
       {icon}
     </div>
@@ -190,7 +190,7 @@ const HomePage: React.FC = () => {
       <section className="py-10 sm:py-12 bg-gray-50 px-4 sm:px-6 rounded-2xl shadow-sm border border-gray-100">
         <div className="container mx-auto text-center max-w-3xl">
           <h2
-            className="mx-auto max-w-[22ch] text-[clamp(1.5rem,4.5vw,2.375rem)] font-bold leading-[1.15] tracking-tight text-gray-900 mb-4 sm:mb-5"
+            className="mx-auto max-w-[22ch] text-3xl sm:text-4xl font-bold leading-[1.15] tracking-tight text-gray-900 mb-4 sm:mb-5"
             style={{ textWrap: "balance" }}
           >
             Your Trusted Local TV Repair Experts
@@ -235,7 +235,7 @@ const HomePage: React.FC = () => {
               </h4>
               <div className="space-y-3">
                 {latestRepairs.length > 0 ? latestRepairs.map(req => (
-                  <Link to={`/track/${req.id}`} key={req.id} className="block bg-white p-3 rounded-lg shadow-md hover:shadow-lg transition-shadow">
+                  <Link to={`/track/${req.id}`} key={req.id} className="block bg-white p-3 rounded-2xl shadow-sm border border-slate-200 hover:shadow-lg transition-shadow">
                     <div className="flex justify-between items-start">
                       <div>
                         <p className="font-semibold text-sm text-gray-800">
@@ -252,7 +252,7 @@ const HomePage: React.FC = () => {
                     </p>
                   </Link>
                 )) : (
-                  <div className="bg-white p-3 rounded-lg shadow-md text-center text-gray-500 text-sm">
+                  <div className="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 text-center text-gray-500 text-sm">
                     No recent repair updates.
                   </div>
                 )}
@@ -264,7 +264,7 @@ const HomePage: React.FC = () => {
                 Latest from Our Blog
               </h4>
               {latestBlogPosts.length > 0 ? (
-                <Link to={`/blog/${latestBlogPosts[0].id}`} className="block bg-white rounded-lg shadow-md overflow-hidden group hover:shadow-lg transition-shadow">
+                <Link to={`/blog/${latestBlogPosts[0].id}`} className="block bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden group hover:shadow-lg transition-shadow">
                   {latestBlogPosts[0].imageUrls?.[0] ? (
                     <img src={latestBlogPosts[0].imageUrls[0]} alt={latestBlogPosts[0].title} className="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-300"/>
                   ) : (
@@ -283,7 +283,7 @@ const HomePage: React.FC = () => {
                   </div>
                 </Link>
               ) : (
-                <div className="bg-white p-3 rounded-lg shadow-md text-center text-gray-500 text-sm">
+                <div className="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 text-center text-gray-500 text-sm">
                   No blog posts yet.
                 </div>
               )}
@@ -306,7 +306,7 @@ const HomePage: React.FC = () => {
               <Link
                 key={link.to}
                 to={link.to}
-                className="flex flex-col items-center bg-white p-3 rounded-lg shadow-md hover:shadow-lg transition-shadow"
+                className="flex flex-col items-center bg-white p-3 rounded-2xl shadow-sm border border-slate-200 hover:shadow-lg transition-shadow"
               >
                 <div className="text-blue-600 mb-2">{link.icon}</div>
                 <span className="text-sm font-semibold text-gray-800">{link.title}</span>

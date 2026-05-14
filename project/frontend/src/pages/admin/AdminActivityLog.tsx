@@ -25,7 +25,7 @@ const AdminActivityLog: React.FC = () => {
                 <td className="px-2 py-1.5 whitespace-nowrap">{new Date(log.timestamp).toLocaleString()}</td>
                 <td className="px-2 py-1.5 whitespace-nowrap">{log.userEmail || log.userId}</td>
                 <td className="px-2 py-1.5 whitespace-nowrap">
-                  <span className={`px-1.5 py-0.5 rounded-full text-xs ${
+                  <span className={`px-2 py-1 rounded-full text-xs ${
                     log.actionType.includes('UPDATE') || log.actionType.includes('EDIT') ? 'bg-yellow-100 text-yellow-800' :
                     log.actionType.includes('CREATE') || log.actionType.includes('ADD') || log.actionType.includes('REGISTER') ? 'bg-green-100 text-green-800' :
                     log.actionType.includes('DELETE') ? 'bg-red-100 text-red-800' :

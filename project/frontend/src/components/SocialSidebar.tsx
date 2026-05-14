@@ -21,7 +21,7 @@ const formatDate = (date?: string) => {
 };
 
 const SocialCard: React.FC<{ item: SocialItem }> = ({ item }) => (
-  <article className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
+  <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md sm:p-6">
     {item.thumbnailUrl ? (
       <img
         src={item.thumbnailUrl}
@@ -39,7 +39,7 @@ const SocialCard: React.FC<{ item: SocialItem }> = ({ item }) => (
     )}
 
     <div className="mb-2 flex items-center justify-between gap-2">
-      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${platformCopy[item.platform].accent}`}>
+      <span className={`rounded-full px-2 py-1 text-xs font-semibold ${platformCopy[item.platform].accent}`}>
         {platformCopy[item.platform].title}
       </span>
       {item.date && <span className="text-xs text-gray-500">{formatDate(item.date)}</span>}

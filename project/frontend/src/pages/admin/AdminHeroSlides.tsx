@@ -104,7 +104,7 @@ const AdminHeroSlides: React.FC = () => {
                 <div>
                   <h3 className="font-semibold">
                     {slide.title} (Order: {slide.order})
-                    <span className={`text-xs ml-2 px-1.5 py-0.5 rounded-full ${slide.isActive ? "bg-green-200 text-green-800" : "bg-red-200 text-red-800"}`}>
+                    <span className={`text-xs ml-2 px-2 py-1 rounded-full ${slide.isActive ? "bg-green-200 text-green-800" : "bg-red-200 text-red-800"}`}>
                       {slide.isActive ? "Active" : "Inactive"}
                     </span>
                   </h3>

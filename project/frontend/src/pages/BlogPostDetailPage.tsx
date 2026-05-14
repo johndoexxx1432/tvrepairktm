@@ -63,7 +63,7 @@ const BlogPostDetailPage: React.FC = () => {
           <video
             src={post.videoUrl}
             controls
-            className="w-full h-auto max-h-[500px] rounded-lg shadow-lg"
+            className="w-full h-auto max-h-[500px] rounded-2xl shadow-sm border border-slate-200"
           />
         </div>
       );
@@ -78,7 +78,7 @@ const BlogPostDetailPage: React.FC = () => {
             title={post.title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
-            className="w-full h-full rounded-lg shadow-lg"
+            className="w-full h-full rounded-2xl shadow-sm border border-slate-200"
           />
         </div>
       );
@@ -103,7 +103,7 @@ const BlogPostDetailPage: React.FC = () => {
     return (
       <div className="mb-8">
         <h3 className="text-xl font-semibold mb-3">Listen to this post</h3>
-        <audio controls src={post.audioUrl} className="w-full rounded-lg shadow-lg" />
+        <audio controls src={post.audioUrl} className="w-full rounded-2xl shadow-sm border border-slate-200" />
       </div>
     );
   };
@@ -160,7 +160,7 @@ const BlogPostDetailPage: React.FC = () => {
                 <img
                   src={post.imageUrls[0]}
                   alt={`Featured: ${post.title}`}
-                  className="w-full h-auto max-h-[500px] object-cover rounded-lg shadow-lg"
+                  className="w-full h-auto max-h-[500px] object-cover rounded-2xl shadow-sm border border-slate-200"
                 />
               </div>
             )}
@@ -187,7 +187,7 @@ const BlogPostDetailPage: React.FC = () => {
                       <img
                         src={url}
                         alt={imgBlock.altText || `Blog image ${i + 1}`}
-                        className="w-full rounded-lg shadow-md max-h-[600px]"
+                        className="w-full rounded-2xl shadow-sm border border-slate-200 max-h-[600px]"
                       />
                       {imgBlock.caption && (
                         <figcaption className="mt-2 text-sm text-center text-gray-500 italic">

@@ -22,14 +22,14 @@ const TipVideoPlayer: React.FC<{ post: BlogPost }> = ({ post }) => {
           frameBorder="0"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
-          className="w-full h-full rounded-lg shadow-lg"
+          className="w-full h-full rounded-2xl shadow-sm border border-slate-200"
         ></iframe>
       </div>
     );
   }
   return (
     <div className="my-4">
-      <video src={post.videoUrl} controls className="w-full h-auto max-h-[400px] rounded-lg shadow-lg">
+      <video src={post.videoUrl} controls className="w-full h-auto max-h-[400px] rounded-2xl shadow-sm border border-slate-200">
         Your browser does not support the video tag.
       </video>
     </div>
@@ -41,7 +41,7 @@ const TipAudioPlayer: React.FC<{ post: BlogPost }> = ({ post }) => {
   return (
     <div className="my-4">
       <h4 className="font-semibold text-gray-700 mb-2">Listen to this tip:</h4>
-      <audio controls src={post.audioUrl} className="w-full rounded-lg shadow-lg">
+      <audio controls src={post.audioUrl} className="w-full rounded-2xl shadow-sm border border-slate-200">
         Your browser does not support the audio element.
       </audio>
     </div>

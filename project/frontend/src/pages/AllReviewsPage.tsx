@@ -15,7 +15,7 @@ const ReviewCard: React.FC<{ review: Review }> = ({ review }) => {
     }
     
     return (
-        <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200 flex flex-col h-full">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col h-full">
             <div className="flex justify-between items-start mb-2">
                 <div>
                     <p className="text-xs text-gray-500">{getSubjectText()}</p>
@@ -65,7 +65,7 @@ const AllReviewsPage: React.FC = () => {
                     </p>
                 </header>
                 
-                <div className="bg-white p-4 rounded-lg shadow-md mb-8 flex flex-col sm:flex-row gap-4 items-center justify-center">
+                <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-8 flex flex-col sm:flex-row gap-4 items-center justify-center">
                     <div className="flex items-center space-x-2">
                         <label htmlFor="typeFilter" className="text-sm font-medium">Filter by Type:</label>
                         <select id="typeFilter" value={typeFilter} onChange={e => setTypeFilter(e.target.value)} className="p-2 border border-gray-300 rounded-md text-sm">
