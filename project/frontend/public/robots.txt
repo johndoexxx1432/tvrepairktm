@@ -12,4 +12,4 @@ Disallow: /forgot-password
 Disallow: /track/
 Disallow: /records
 
-Sitemap: https://rucg.xyz/sitemap.xml
+Sitemap: https://example.com/sitemap.xml

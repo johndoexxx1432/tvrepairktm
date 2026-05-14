@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 import { Prisma, TVType, RepairStatus, PaymentStatus } from "@prisma/client";
 import jwt from "jsonwebtoken";
@@ -6,7 +5,10 @@ import { prisma } from "../db.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { requireAdmin, adminMiddleware } from "../middleware/requireAdmin.js";
 import { z } from "zod";
-import { notifyRepairStatusChanged, notifyRepairSubmitted } from "../services/notificationService.js";
+import {
+  notifyRepairStatusChanged,
+  notifyRepairSubmitted,
+} from "../services/notificationService.js";
 
 import {
   sendRepairRequestEmail,
@@ -17,6 +19,8 @@ import { sendWhatsAppMessage } from "../services/whatsappService.js";
 
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-key";
+const getFrontendOrigin = () =>
+  process.env.FRONTEND_URL?.split(",")[0]?.trim() || "http://localhost:5173";
 
 const optionalDateSchema = z.preprocess(
   (val) =>
@@ -26,16 +30,13 @@ const optionalDateSchema = z.preprocess(
   z.coerce.date().optional(),
 );
 
-const nullableDateSchema = z.preprocess(
-  (val) => {
-    if (val === null) return null;
-    if (val instanceof Date || (typeof val === "string" && val.trim())) {
-      return val;
-    }
-    return undefined;
-  },
-  z.coerce.date().nullable().optional(),
-);
+const nullableDateSchema = z.preprocess((val) => {
+  if (val === null) return null;
+  if (val instanceof Date || (typeof val === "string" && val.trim())) {
+    return val;
+  }
+  return undefined;
+}, z.coerce.date().nullable().optional());
 
 const repairRequestSchema = z.object({
   userName: z.string().min(1),
@@ -176,7 +177,7 @@ const getRequestUserContext = async (req: any) => {
     console.warn("Failed to decode JWT for repairs list", error);
     return { isAdmin: false, userId: null };
   }
-};	
+};
 
 // ================================
 // GET ALL REPAIR REQUESTS
@@ -187,9 +188,9 @@ router.get("/", async (req, res) => {
   try {
     const { isAdmin } = await getRequestUserContext(req);
     const repairs = await prisma.repairRequest.findMany({
-     orderBy: { id: "desc" },
+      orderBy: { id: "desc" },
     });
-   
+
     if (isAdmin) {
       res.json(repairs);
       return;
@@ -262,12 +263,12 @@ router.get(
           : {}),
       };
 
-const repairs = await prisma.repairRequest.findMany({
+      const repairs = await prisma.repairRequest.findMany({
         where,
         orderBy: { submissionDate: "desc" },
       });
 
-res.json(repairs);
+      res.json(repairs);
     } catch (error: any) {
       res.status(500).json({
         message: "Failed to prepare export data",
@@ -276,8 +277,6 @@ res.json(repairs);
     }
   },
 );
-
-
 
 // ================================
 // CREATE NEW REPAIR REQUEST
@@ -338,8 +337,8 @@ router.post("/", async (req, res) => {
         userId: finalUserId,
       },
     });
- 
-        // ================================
+
+    // ================================
     // 🎟️ Generate ticket number (if missing)
     // ================================
     let ticketNo = newRequest.ticketNo;
@@ -381,7 +380,10 @@ router.post("/", async (req, res) => {
       brand: newRequest.brand,
       model: newRequest.model,
     }).catch((err) => {
-      console.error("❌ Failed to create repair submission notifications:", err);
+      console.error(
+        "❌ Failed to create repair submission notifications:",
+        err,
+      );
     });
 
     // ===============================================================
@@ -410,7 +412,7 @@ router.post("/", async (req, res) => {
     }
 
     if (userPrefersWhatsApp && sanitizedData.contactNumber) {
-      const trackLink = `${process.env.FRONTEND_URL?.split(",")[0] || "https://www.rucg.xyz"}/#/track`;
+      const trackLink = `${getFrontendOrigin()}/track`;
       sendWhatsAppMessage(
         sanitizedData.contactNumber,
         `Hi ${sanitizedData.userName}, we received your repair request for ${sanitizedData.brand}. You can track it here: ${trackLink}`,
@@ -425,7 +427,7 @@ router.post("/", async (req, res) => {
       console.error("❌ Failed to send admin repair alert:", err),
     );
 
-    const adminDashboardLink = `${process.env.FRONTEND_URL?.split(",")[0] || "https://www.rucg.xyz"}/#/admin/repairs`;
+    const adminDashboardLink = `${getFrontendOrigin()}/admin/repairs`;
     const adminWhatsappNumber = process.env.ADMIN_WHATSAPP_NUMBER;
 
     if (adminWhatsappNumber) {
@@ -437,7 +439,7 @@ router.post("/", async (req, res) => {
         console.error("❌ Failed to send admin WhatsApp alert:", err),
       );
     }
-   
+
     // Response returned immediately (emails continue in background)
     res.status(201).json(newRequest);
   } catch (e: any) {
@@ -457,7 +459,7 @@ router.post("/", async (req, res) => {
     }
 
     if (e instanceof Prisma.PrismaClientKnownRequestError) {
-     if (isSchemaOutOfDateError(e)) {
+      if (isSchemaOutOfDateError(e)) {
         res.status(500).json(schemaOutOfDateResponse);
         return;
       }
@@ -526,7 +528,7 @@ router.put("/:id", authMiddleware, adminMiddleware, async (req, res) => {
         message: "Invalid admin repair update data",
         errors: parsed.error.flatten().fieldErrors,
       });
-       return;
+      return;
     }
     const existingRequest = await prisma.repairRequest.findUnique({
       where: { id: req.params.id },
@@ -576,7 +578,7 @@ router.put("/:id", authMiddleware, adminMiddleware, async (req, res) => {
       if (statusChanged || notesChanged) {
         const userPrefersWhatsApp =
           enrichedUpdatedRequest.notificationPreference === "whatsapp";
-        const trackLink = `${process.env.FRONTEND_URL?.split(",")[0] || "https://www.rucg.xyz"}/#/track`;
+        const trackLink = `${getFrontendOrigin()}/track`;
 
         if (userPrefersWhatsApp && enrichedUpdatedRequest.contactNumber) {
           sendWhatsAppMessage(
@@ -598,9 +600,9 @@ router.put("/:id", authMiddleware, adminMiddleware, async (req, res) => {
             console.error("❌ Failed to send status email:", err),
           );
         }
-      }      
+      }
     }
-   res.json(updatedRequest);
+    res.json(updatedRequest);
   } catch (e: any) {
     if (isSchemaOutOfDateError(e)) {
       res.status(500).json(schemaOutOfDateResponse);

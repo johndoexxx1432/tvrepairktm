@@ -1,5 +1,5 @@
 {
-  "siteUrl": "https://rucg.xyz",
+  "siteUrl": "https://example.com",
   "defaultOgImage": "/og/tv-repair-kathmandu.svg",
   "businessInfo": {
     "name": "TV Repair Kathmandu",
@@ -304,7 +304,7 @@
       ]
     },
     {
-      "slug": "home-tv-repair-service-kathmandu",
+      "slug": "home-tv-repair-kathmandu",
       "title": "Home TV Repair Service in Kathmandu",
       "shortTitle": "Home TV Repair",
       "metaTitle": "Home TV Repair Service Kathmandu | TV Technician Near You",
@@ -442,7 +442,7 @@
       "lastmod": "2026-05-14"
     },
     {
-      "path": "/services/home-tv-repair-service-kathmandu",
+      "path": "/services/home-tv-repair-kathmandu",
       "priority": "0.85",
       "changefreq": "monthly",
       "lastmod": "2026-05-14"
