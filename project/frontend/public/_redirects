@@ -1,1 +1,9 @@
-/*    /index.html   200
+# Keep API, uploads and static assets from being rewritten to the React app shell.
+/api/*        /api/:splat        200
+/uploads/*    /uploads/:splat    200
+/assets/*     /assets/:splat     200
+/icons/*      /icons/:splat      200
+/og/*         /og/:splat         200
+
+# BrowserRouter fallback for public/private frontend routes.
+/*            /index.html        200
