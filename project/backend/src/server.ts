@@ -3,8 +3,6 @@ import { fileURLToPath } from "url";
 import { dirname } from "path";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-
-
 import express, { Request, Response, NextFunction } from "express";
 import helmet from "helmet";
 import cors from "cors";
@@ -35,7 +33,7 @@ testPrismaConnection();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-app.set("trust proxy", 1);  // IMPORTANT: Fix rate-limit + proxy validation
+app.set("trust proxy", 1); // IMPORTANT: Fix rate-limit + proxy validation
 
 // -------------------------------------
 // 🛡️  SECURITY MIDDLEWARE
@@ -76,7 +74,10 @@ app.use("/api/emails", sensitiveLimiter);
 
 // ENV example:
 // FRONTEND_URL="http://localhost:5173,https://staging.rucg.xyz,https://www.rucg.xyz,https://rucg.xyz"
-const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173,https://staging.rucg.xyz,https://www.rucg.xyz,https://rucg.xyz")
+const allowedOrigins = (
+  process.env.FRONTEND_URL ||
+  "http://localhost:5173,https://staging.rucg.xyz,https://www.rucg.xyz,https://rucg.xyz"
+)
   .split(",")
   .map((o) => o.trim())
   .filter(Boolean);
@@ -122,7 +123,7 @@ app.get("/api/test-email", async (req: Request, res: Response) => {
     await sendEmail(
       "tvrepairkathmandu@gmail.com",
       "Backend Email Test ✔",
-      "<h2>Email Test Successful 🎉</h2><p>Your SMTP is working.</p>"
+      "<h2>Email Test Successful 🎉</h2><p>Your SMTP is working.</p>",
     );
     res.json({ success: true, message: "Test email sent!" });
   } catch (error: any) {
@@ -136,33 +137,74 @@ app.get("/api/test-email", async (req: Request, res: Response) => {
 // -------------------------------------
 app.use("/api", apiRouter);
 
+// Health check (used by frontend and deployment monitors to verify API reachability)
+app.get("/api/health", (req: Request, res: Response) => {
+  res
+    .status(200)
+    .json({
+      ok: true,
+      service: "tv-repair-backend",
+      time: new Date().toISOString(),
+    });
+});
+
+// Explicit API 404 keeps unknown API URLs from falling through to the React app.
+app.use("/api", (req: Request, res: Response) => {
+  res.status(404).json({ message: "API endpoint not found" });
+});
+
 // -------------------------------------
 // ❗ ERROR HANDLER
 // -------------------------------------
 app.use(errorMiddleware);
 
 // -------------------------------------
-// 📦 STATIC FILES (PRODUCTION)
+// 📦 STATIC FILES + BROWSERROUTER FALLBACK (PRODUCTION)
 // -------------------------------------
 if (process.env.NODE_ENV === "production") {
   const frontendBuildPath = path.resolve(__dirname, "../../frontend/dist");
 
-  app.use(express.static(frontendBuildPath));
+  app.use(
+    express.static(frontendBuildPath, {
+      index: false,
+      maxAge: "1h",
+      setHeaders(res, filePath) {
+        if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        }
+      },
+    }),
+  );
 
-  app.use("/api/*", (req, res) => {
-// Health check (used by frontend to verify API is reachable)
-app.get("/api/health", (req, res) => {
-  res.status(200).json({ ok: true, service: "tv-repair-backend", time: new Date().toISOString() });
-});
+  app.get("*", (req: Request, res: Response, next: NextFunction) => {
+    const acceptsHtml = req.accepts("html");
+    const isFrontendNavigation =
+      req.method === "GET" &&
+      acceptsHtml &&
+      !req.path.startsWith("/api") &&
+      !req.path.startsWith("/uploads");
 
-    res.status(404).json({ message: "API endpoint not found" });
-  });
+    if (!isFrontendNavigation) {
+      return next();
+    }
 
-  app.get("*", (req: Request, res: Response) => {
+    const normalizedPath = req.path.replace(/^\/+/, "");
+    const prerenderedPath = path.join(
+      frontendBuildPath,
+      normalizedPath,
+      "index.html",
+    );
+
+    if (normalizedPath && !normalizedPath.includes("..")) {
+      return res.sendFile(prerenderedPath, (error) => {
+        if (!error) return;
+        res.sendFile(path.join(frontendBuildPath, "index.html"));
+      });
+    }
+
     res.sendFile(path.join(frontendBuildPath, "index.html"));
   });
 }
-
 
 // -------------------------------------
 // 🚀 START SERVER

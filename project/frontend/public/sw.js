@@ -11,7 +11,7 @@
   - Static assets: CacheFirst with app shell precache
 */
 
-const SW_VERSION = "v5";
+const SW_VERSION = "v6";
 const APP_SHELL_CACHE = `app-shell-${SW_VERSION}`;
 const API_CACHE = "api-cache-v1";
 const IMAGE_CACHE = "image-cache-v1";
@@ -28,6 +28,7 @@ const APP_SHELL_URLS = [
   "/manifest.json",
   "/icons/icon-192x192.png",
   "/icons/icon-512x512.png",
+  "/og/tv-repair-kathmandu.svg",
 ];
 
 const API_MAX_ENTRIES = 100;
@@ -203,8 +204,9 @@ async function cleanupOldCaches() {
 async function handleNavigationRequest(request) {
   const cache = await caches.open(APP_SHELL_CACHE);
   const cachedIndex = await cache.match("/index.html");
+  const requestUrl = new URL(request.url);
   const networkFetch = fetch(request).then(async (networkResponse) => {
-    if (networkResponse.ok) {
+    if (networkResponse.ok && (requestUrl.pathname === "/" || requestUrl.pathname === "/index.html")) {
       await cache.put("/index.html", networkResponse.clone());
     }
     return networkResponse;
