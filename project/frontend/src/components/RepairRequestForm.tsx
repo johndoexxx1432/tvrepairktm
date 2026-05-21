@@ -90,6 +90,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
   const [issueImagePreviews, setIssueImagePreviews] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
+  const [isConfirmingSubmit, setIsConfirmingSubmit] = useState(false);
   const [isPickingLocation, setIsPickingLocation] = useState(false);
   const [successfulRequest, setSuccessfulRequest] = useState<RepairRequest | null>(null);
 
@@ -246,11 +247,8 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
 
   const isBusy = isSubmitting || isUploadingImages;
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const submitRepairRequest = async () => {
     if (isBusy) return;
-    if (!validateStep(1) || !validateStep(2) || !validateStep(3)) return;
-
     setIsSubmitting(true);
 
     try {
@@ -279,6 +277,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
       }
 
       const needsPickup = formData.deliveryOption === "delivery-requested";
+      const trimmedAddress = formData.pickupAddress.trim();
       const requestData = {
         userId: currentUserId,
         userName: formData.userName.trim(),
@@ -291,9 +290,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
         preferredPickupTime: needsPickup && formData.preferredPickupTime
           ? new Date(formData.preferredPickupTime).toISOString()
           : undefined,
-        pickupAddress: needsPickup
-          ? formData.pickupAddress.trim()
-          : "Customer will bring TV to shop",
+        pickupAddress: trimmedAddress || undefined,
         pickupCoordinates: needsPickup ? formData.pickupCoordinates : undefined,
         contactNumber: formData.contactNumber.trim(),
         notificationPreference: (formData.customerEmail.trim() ? "email" : "whatsapp") as "email" | "whatsapp",
@@ -321,7 +318,15 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
     } finally {
       setIsSubmitting(false);
       setIsUploadingImages(false);
+      setIsConfirmingSubmit(false);
     }
+  };
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (isBusy || isConfirmingSubmit) return;
+    if (!validateStep(1) || !validateStep(2) || !validateStep(3)) return;
+    setIsConfirmingSubmit(true);
   };
 
   const stepTitles = ["TV info", "Contact", "Service"];
@@ -561,7 +566,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
 
           {currentStep === 3 && (
             <section className="rounded-[2rem] bg-white p-5 shadow-sm sm:p-7">
-              <h2 className="text-xl font-bold text-gray-950">3. Service option</h2>
+              <h2 className="text-xl font-bold text-gray-950">3. Do you need delivery?</h2>
               <p className="mt-1 text-sm text-gray-500">Choose the easiest way to get service.</p>
 
               <div className="mt-5 space-y-4">
@@ -576,7 +581,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
                       className="h-5 w-5 text-indigo-600 focus:ring-indigo-500"
                     />
                     <span>
-                      <span className="block font-bold text-gray-900">Customer will bring TV to shop</span>
+                      <span className="block font-bold text-gray-900">No</span>
                       <span className="text-sm text-gray-500">No address needed. Submit immediately.</span>
                     </span>
                   </label>
@@ -590,7 +595,7 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
                       className="h-5 w-5 text-indigo-600 focus:ring-indigo-500"
                     />
                     <span>
-                      <span className="block font-bold text-gray-900">Need pickup/home service</span>
+                      <span className="block font-bold text-gray-900">Yes</span>
                       <span className="text-sm text-gray-500">Add address and optional time.</span>
                     </span>
                   </label>
@@ -693,6 +698,18 @@ const RepairRequestForm: React.FC<RepairRequestFormProps> = ({ onSuccess }) => {
           </div>
         </form>
       </div>
+      {isConfirmingSubmit && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+            <h3 className="text-lg font-bold text-gray-900">Confirm repair request</h3>
+            <p className="mt-2 text-sm text-gray-600">Are you sure you want to submit this repair request?</p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button type="button" onClick={() => setIsConfirmingSubmit(false)} disabled={isBusy} className="rounded-xl border px-4 py-2 text-sm font-semibold">Cancel</button>
+              <button type="button" onClick={submitRepairRequest} disabled={isBusy} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{isBusy ? "Submitting..." : "Confirm"}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

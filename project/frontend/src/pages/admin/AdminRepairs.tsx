@@ -1,4 +1,4 @@
-import React, { ChangeEvent, useMemo, useState } from "react";
+import React, { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { useAdmin } from "@/contexts/AdminContext";
 import { RepairRequest } from "../../types";
 import { REPAIR_STATUS_OPTIONS } from "../../constants";
@@ -7,6 +7,7 @@ import AdminRepairViewModal from "./components/AdminRepairViewModal";
 import Pagination from "../../components/Pagination";
 import * as api from "../../services/apiService";
 import { formatPreferredPickupTime, getPickupNavigationUrl } from "../../utils/repairDisplay";
+import { useSearchParams } from "react-router-dom";
 
 const formatCurrency = (value?: number) =>
   typeof value === "number" ? value.toLocaleString() : "-";
@@ -21,7 +22,8 @@ const getCoordinateValue = (
 };
 
 const AdminRepairs: React.FC = () => {
-  const { repairRequests, adminDeleteRepairRequestInContext } = useAdmin();
+  const { repairRequests, adminDeleteRepairRequestInContext, refetchData } = useAdmin();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRequest, setEditingRequest] = useState<RepairRequest | null>(
@@ -111,6 +113,17 @@ const AdminRepairs: React.FC = () => {
   const openModal = (request?: RepairRequest) => {
     setEditingRequest(request || null);
     setIsModalOpen(true);
+  };
+
+  const markViewed = async (request: RepairRequest) => {
+    if (request.adminViewedAt) return;
+    await api.adminMarkRepairViewed(request.id);
+    await refetchData();
+  };
+
+  const openView = async (request: RepairRequest) => {
+    setViewingRequest(request);
+    await markViewed(request);
   };
 
   const closeModal = () => {
@@ -217,6 +230,17 @@ const AdminRepairs: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    const repairId = searchParams.get("repairId");
+    if (!repairId || viewingRequest) return;
+    const match = repairRequests.find((r) => r.id === repairId);
+    if (match) {
+      openView(match);
+      searchParams.delete("repairId");
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams, repairRequests, viewingRequest]);
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap justify-between items-center gap-2">
@@ -313,7 +337,7 @@ const AdminRepairs: React.FC = () => {
                   <td className="px-3 py-2">
                     {new Date(req.submissionDate).toLocaleDateString()}
                   </td>
-                  <td className="px-3 py-2">{req.userName}</td>
+                  <td className="px-3 py-2">{req.userName} {!req.adminViewedAt && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">New</span>}</td>
                   <td className="px-3 py-2">{req.contactNumber || "-"}</td>
                   <td
                     className="px-3 py-2 max-w-[16rem] truncate"
@@ -342,7 +366,7 @@ const AdminRepairs: React.FC = () => {
                   </td>
                   <td className="px-3 py-2 space-x-2 whitespace-nowrap">
                     <button
-                      onClick={() => setViewingRequest(req)}
+                      onClick={() => openView(req)}
                       className="text-blue-600 hover:underline text-xs"
                     >
                       View

@@ -34,7 +34,7 @@ export function resolveNotificationLink(
         : undefined;
 
   if (repairId && currentUser?.role === UserRole.ADMIN) {
-    return `/admin/repairs?repairId=${encodeURIComponent(repairId)}`;
+    return `/admin?tab=repairs&repairId=${encodeURIComponent(repairId)}`;
   }
 
   if (ticketNo) {

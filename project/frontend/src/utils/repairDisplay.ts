@@ -17,8 +17,9 @@ export const formatPreferredPickupTime = (value?: string | null): string => {
 };
 
 export const getPickupNavigationUrl = (
-  request: Pick<RepairRequest, "pickupAddress" | "pickupCoordinates">,
+  request: Pick<RepairRequest, "pickupAddress" | "pickupCoordinates" | "deliveryOption">,
 ): string | null => {
+  if (request.deliveryOption !== "delivery-requested") return null;
   const latitude = request.pickupCoordinates?.latitude;
   const longitude = request.pickupCoordinates?.longitude;
 
