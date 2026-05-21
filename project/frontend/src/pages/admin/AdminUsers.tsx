@@ -6,6 +6,7 @@ import { User } from "../../types";
 import AdminUserFormModal from "./components/AdminUserFormModal";
 import { ADMIN_EMAIL } from "../../constants";
 import { useToast } from "@/contexts/ToastContext";
+import { useSearchParams } from "react-router-dom";
 
 // Common Styles
 const buttonStyle = "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm disabled:opacity-50 transition-colors";
@@ -17,17 +18,39 @@ const AdminUsers: React.FC = () => {
   const { currentUser } = useAuth();
   const { addToast } = useToast();
   
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
 
+  useEffect(() => {
+    const modal = searchParams.get("modal");
+    const id = searchParams.get("id");
+    if (modal === "add") {
+      setEditingUser(null);
+      setIsUserModalOpen(true);
+    } else if (modal === "edit" && id) {
+      const user = allUsers.find((item) => item.id === id) || null;
+      setEditingUser(user);
+      setIsUserModalOpen(Boolean(user));
+    } else {
+      setEditingUser(null);
+      setIsUserModalOpen(false);
+    }
+  }, [searchParams, allUsers]);
+
   const openUserModal = (user?: User) => {
-    setEditingUser(user || null);
-    setIsUserModalOpen(true);
+    const params = new URLSearchParams(searchParams);
+    params.set("modal", user ? "edit" : "add");
+    if (user) params.set("id", user.id);
+    else params.delete("id");
+    setSearchParams(params);
   };
 
   const closeModal = () => {
-    setEditingUser(null);
-    setIsUserModalOpen(false);
+    const params = new URLSearchParams(searchParams);
+    params.delete("modal");
+    params.delete("id");
+    setSearchParams(params);
   }
   
   const handleDeleteUser = async (userId: string, userEmail?: string) => {

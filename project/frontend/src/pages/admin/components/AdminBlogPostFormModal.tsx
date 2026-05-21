@@ -52,7 +52,7 @@ const inputStyle =
 const labelStyle = "block text-sm font-medium text-gray-700";
 const buttonStyle =
   "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm disabled:opacity-50 transition-colors";
-const scrollableFormContainerStyle = "max-h-[80vh] overflow-y-auto pr-3";
+const scrollableFormContainerStyle = "space-y-3 pr-1";
 const fileInputStyle =
   "w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100";
 

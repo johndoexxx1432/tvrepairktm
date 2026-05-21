@@ -109,7 +109,7 @@ const AdminFAQFormModal: React.FC<AdminFAQFormModalProps> = ({
     >
       <form
         onSubmit={handleSubmit}
-        className={`${scrollableFormContainerStyle} space-y-3`}
+        className={scrollableFormContainerStyle}
       >
         <DraftRestoredNotice
           restored={faqDraft.restored}

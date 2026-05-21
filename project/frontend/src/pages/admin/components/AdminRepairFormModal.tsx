@@ -167,7 +167,7 @@ const AdminRepairFormModal: React.FC<AdminRepairFormModalProps> = ({ isOpen, onC
     
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={editingRequest ? "Edit Work Record" : "Add Work Record"} maxWidthClass="max-w-2xl">
-            <form onSubmit={handleSubmit} className="space-y-3 max-h-[80vh] overflow-y-auto p-1">
+            <form onSubmit={handleSubmit} className="space-y-3 p-1">
                 <select value={formData.userId || ""} onChange={handleUserSelectChange} className="w-full p-2 border rounded-md">
                     <option value="">-- Select an Existing User (optional) --</option>
                     {allUsers.map(user => <option key={user.id} value={user.id}>{user.name || user.username} ({user.email})</option>)}

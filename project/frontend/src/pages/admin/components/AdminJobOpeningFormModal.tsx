@@ -27,7 +27,7 @@ const initialJobOpeningForm: Omit<JobOpening, "id" | "postedDate"> = {
 const inputStyle = "mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-gray-800";
 const labelStyle = "block text-sm font-medium text-gray-700";
 const buttonStyle = "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm disabled:opacity-50 transition-colors";
-const scrollableFormContainerStyle = "max-h-[70vh] md:max-h-[80vh] overflow-y-auto pr-3";
+const scrollableFormContainerStyle = "space-y-3 pr-1";
 
 const AdminJobOpeningFormModal: React.FC<AdminJobOpeningFormModalProps> = ({ isOpen, onClose, editingJob, onSubmitSuccess }) => {
     const { addJobOpeningAsAdmin, updateJobOpeningAsAdmin } = useAdmin();
@@ -74,7 +74,7 @@ const AdminJobOpeningFormModal: React.FC<AdminJobOpeningFormModalProps> = ({ isO
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={editingJob ? "Edit Job Opening" : "Add New Job Opening"} maxWidthClass="max-w-xl">
-            <form onSubmit={handleSubmit} className={`${scrollableFormContainerStyle} space-y-3`}>
+            <form onSubmit={handleSubmit} className={scrollableFormContainerStyle}>
                 <div><label htmlFor="jobTitle" className={labelStyle}>Title</label><input type="text" id="jobTitle" name="title" value={jobForm.title} onChange={handleJobFormChange} required className={inputStyle}/></div>
                 <div><label htmlFor="jobLocation" className={labelStyle}>Location</label><input type="text" id="jobLocation" name="location" value={jobForm.location} onChange={handleJobFormChange} required className={inputStyle}/></div>
                 <div>

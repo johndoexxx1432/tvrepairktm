@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useMemo, useState } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import {
   AdjustmentsHorizontalIcon,
   Bars3CenterLeftIcon,
@@ -180,6 +180,7 @@ const AdminLayout: React.FC = () => {
     newsletterSubscriptions,
   } = useAdmin();
   const [activeTab, setActiveTab] = useState<AdminTab>("users");
+  const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const location = useLocation();
   const [isMobileFocus, setIsMobileFocus] = useState(false);
@@ -188,11 +189,27 @@ const AdminLayout: React.FC = () => {
   const alwaysVisibleAdminTabs = adminTabsConfig.alwaysVisible;
   const dropdownAdminTabs = adminTabsConfig.dropdown;
 
+  const validAdminTabs = useMemo(() => {
+    const allTabs = [...alwaysVisibleAdminTabs, ...dropdownAdminTabs].map((tab) => tab.key);
+    return new Set<AdminTab>(allTabs);
+  }, [alwaysVisibleAdminTabs, dropdownAdminTabs]);
+
   useEffect(() => {
-    if (location.pathname.startsWith("/admin/repairs")) {
-      setActiveTab("repairs");
+    const params = new URLSearchParams(location.search);
+    const tabParam = params.get("tab") as AdminTab | null;
+    const inferredTab: AdminTab = location.pathname.startsWith("/admin/repairs") ? "repairs" : "users";
+    const nextTab = tabParam && validAdminTabs.has(tabParam) ? tabParam : inferredTab;
+
+    if (nextTab !== activeTab) {
+      setActiveTab(nextTab);
     }
-  }, [location.pathname, location.search]);
+
+    if (!tabParam || !validAdminTabs.has(tabParam)) {
+      params.set("tab", nextTab);
+      navigate({ pathname: location.pathname, search: params.toString() }, { replace: true });
+    }
+  }, [location.pathname, location.search, validAdminTabs, activeTab, navigate]);
+
 
   if (!isAdmin && currentUser) {
     return <Navigate to="/" replace />;
@@ -205,7 +222,11 @@ const AdminLayout: React.FC = () => {
   }
 
   const selectAdminTab = (tab: AdminTab) => {
-    setActiveTab(tab);
+    const params = new URLSearchParams(location.search);
+    params.set("tab", tab);
+    params.delete("modal");
+    params.delete("id");
+    navigate({ pathname: "/admin", search: params.toString() });
     setIsSidebarOpen(false);
     if (typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches) {
       setIsMobileFocus(true);
