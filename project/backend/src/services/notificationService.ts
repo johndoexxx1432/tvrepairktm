@@ -65,7 +65,7 @@ const unique = (ids: Array<string | null | undefined>) => [
   ...new Set(ids.filter((id): id is string => Boolean(id))),
 ];
 
-export const adminRepairLink = (repairId: string) => `/admin/repairs?repairId=${encodeURIComponent(repairId)}`;
+export const adminRepairLink = (repairId: string) => `/admin?tab=repairs&repairId=${encodeURIComponent(repairId)}`;
 export const userRepairLink = (ticketNo?: string | null) =>
   ticketNo ? `/track?ticket=${encodeURIComponent(ticketNo)}` : "/track";
 

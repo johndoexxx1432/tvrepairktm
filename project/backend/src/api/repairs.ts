@@ -82,12 +82,8 @@ const repairRequestSchema = z
   })
   .transform((data) => ({
     ...data,
-    pickupAddress:
-      data.deliveryOption === "pickup" && !data.pickupAddress.trim()
-        ? "Customer will bring TV to shop"
-        : data.pickupAddress,
-    pickupCoordinates:
-      data.deliveryOption === "pickup" ? undefined : data.pickupCoordinates,
+    pickupAddress: data.pickupAddress.trim() || "Customer will bring TV to shop",
+    pickupCoordinates: data.deliveryOption === "pickup" ? undefined : data.pickupCoordinates,
     preferredPickupTime:
       data.deliveryOption === "pickup" ? undefined : data.preferredPickupTime,
   }));
@@ -449,7 +445,7 @@ router.post("/", async (req, res) => {
       console.error("❌ Failed to send admin repair alert:", err),
     );
 
-    const adminDashboardLink = `${getFrontendOrigin()}/admin/repairs`;
+    const adminDashboardLink = `${getFrontendOrigin()}/admin?tab=repairs`;
     const adminWhatsappNumber = process.env.ADMIN_WHATSAPP_NUMBER;
 
     if (adminWhatsappNumber) {
@@ -633,6 +629,18 @@ router.put("/:id", authMiddleware, adminMiddleware, async (req, res) => {
     res
       .status(500)
       .json({ message: "Failed to update repair request", error: e.message });
+  }
+});
+
+router.patch("/:id/admin-viewed", authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const updated = await prisma.repairRequest.update({
+      where: { id: req.params.id },
+      data: { adminViewedAt: new Date() } as any,
+    });
+    res.json(updated);
+  } catch (e: any) {
+    res.status(500).json({ message: "Failed to mark repair as viewed", error: e.message });
   }
 });
 

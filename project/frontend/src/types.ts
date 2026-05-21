@@ -98,6 +98,7 @@ export interface RepairRequest {
   deliveryCharge?: number;
   isPublic?: boolean;
   customerFeedback?: string;
+  adminViewedAt?: string | null;
 }
 
 export type ToastMessage = {

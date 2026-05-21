@@ -96,9 +96,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
     NominatimSearchResult[]
   >([]);
   const [isSearchingLocation, setIsSearchingLocation] = useState(false);
-  const [mapCenter, setMapCenter] = useState<Coordinates>(
-    pickupCoordinates || DEFAULT_MAP_CENTER,
-  );
+  const [mapCenter, setMapCenter] = useState<Coordinates>(DEFAULT_MAP_CENTER);
   const [isMapReady, setIsMapReady] = useState(false);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const leafletMapRef = useRef<L.Map | null>(null);
@@ -183,8 +181,6 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
         attribution: "&copy; OpenStreetMap contributors",
       }).addTo(map);
 
-      const marker = L.marker(latLng).addTo(map);
-      marker.bindPopup("Move this pin to your pickup location");
 
       map.on("click", (event: LeafletMouseEvent) => {
         const { lat, lng } = event.latlng;
@@ -192,7 +188,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
       });
 
       leafletMapRef.current = map;
-      leafletMarkerRef.current = marker;
+      leafletMarkerRef.current = null;
       setIsMapReady(true);
       invalidateSizeTimeoutRef.current = window.setTimeout(() => {
         leafletMapRef.current?.invalidateSize();
@@ -219,10 +215,10 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
   }, [addToast, handleLocationSelection]);
 
   useEffect(() => {
-    if (leafletMapRef.current) {
-      moveMarker(mapCenter, 14);
+    if (leafletMapRef.current && pickupCoordinates) {
+      moveMarker(pickupCoordinates, 14);
     }
-  }, [mapCenter, moveMarker]);
+  }, [pickupCoordinates, moveMarker]);
 
   useEffect(() => {
     if (!locationSearchTerm || locationSearchTerm.trim().length < 3) {

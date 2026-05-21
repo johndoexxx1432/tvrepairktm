@@ -88,6 +88,7 @@ model RepairRequest {
   deliveryCharge         Float?
   isPublic               Boolean               @default(false)
   customerFeedback       String?               @db.Text
+  adminViewedAt          DateTime?
   warrantyDays           Int                   @default(0)
   warrantyUntil          DateTime?
   user                   User?                 @relation("RepairRequestedBy", fields: [userId], references: [id])
