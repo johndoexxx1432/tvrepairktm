@@ -24,7 +24,7 @@ const AdminRepairViewModal: React.FC<AdminRepairViewModalProps> = ({ viewingRequ
 
     return (
         <Modal isOpen={!!viewingRequest} onClose={onClose} title={`Work Record: ${viewingRequest.ticketNo || viewingRequest.id}`} maxWidthClass="max-w-3xl">
-            <div className="space-y-4 max-h-[80vh] overflow-y-auto p-1">
+            <div className="space-y-4 p-1">
                 <section>
                     <h3 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-2">Request Details</h3>
                     <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">

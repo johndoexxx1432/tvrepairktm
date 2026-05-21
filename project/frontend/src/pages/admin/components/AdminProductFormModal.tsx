@@ -123,7 +123,7 @@ const AdminProductFormModal: React.FC<AdminProductFormModalProps> = ({ isOpen, o
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={editingProduct ? "Edit Product" : "Add Product"} maxWidthClass="max-w-2xl">
             <DraftRestoredNotice restored={productDraft.restored} onClear={productDraft.clearDraft} fileNotice="Local image files are not saved; please reselect unsaved product images after refresh." />
-            <form onSubmit={handleSubmit} className="space-y-4 max-h-[80vh] overflow-y-auto p-1">
+            <form onSubmit={handleSubmit} className="space-y-4 p-1">
                 <input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="Product Name" required className={inputStyle} />
                 <textarea name="description" value={formData.description} onChange={handleChange} placeholder="Description" rows={3} required className={inputStyle} />
                 <input type="number" name="price" value={formData.price} onChange={handleChange} placeholder="Price" required className={inputStyle} />

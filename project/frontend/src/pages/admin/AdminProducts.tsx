@@ -3,23 +3,46 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 import { useAdmin } from "@/contexts/AdminContext";
 import { Product } from "../../types";
 import AdminProductFormModal from "./components/AdminProductFormModal";
+import { useSearchParams } from "react-router-dom";
 
 const buttonStyle = "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm disabled:opacity-50 transition-colors";
 
 const AdminProducts: React.FC = () => {
   const { products, deleteProductAsAdmin } = useAdmin();
   
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
+  useEffect(() => {
+    const modal = searchParams.get("modal");
+    const id = searchParams.get("id");
+    if (modal === "add") {
+      setEditingProduct(null);
+      setIsModalOpen(true);
+    } else if (modal === "edit" && id) {
+      const product = products.find((item) => item.id === id) || null;
+      setEditingProduct(product);
+      setIsModalOpen(Boolean(product));
+    } else {
+      setEditingProduct(null);
+      setIsModalOpen(false);
+    }
+  }, [searchParams, products]);
+
   const openModal = (product?: Product) => {
-    setEditingProduct(product || null);
-    setIsModalOpen(true);
+    const params = new URLSearchParams(searchParams);
+    params.set("modal", product ? "edit" : "add");
+    if (product) params.set("id", product.id);
+    else params.delete("id");
+    setSearchParams(params);
   };
   
   const closeModal = () => {
-    setEditingProduct(null);
-    setIsModalOpen(false);
+    const params = new URLSearchParams(searchParams);
+    params.delete("modal");
+    params.delete("id");
+    setSearchParams(params);
   }
 
   const handleDelete = (id: string) => {
@@ -34,7 +57,7 @@ const AdminProducts: React.FC = () => {
         <h2 className="text-xl font-semibold">Manage Products</h2>
         <button onClick={() => openModal()} className={buttonStyle}>Add Product</button>
       </div>
-      <div className="space-y-3 max-h-[70vh] overflow-y-auto">
+      <div className="space-y-3 max-h-[calc(100vh-var(--navbar-height,112px)-18rem)] overflow-y-auto">
         {products.map(p => (
           <div key={p.id} className="p-3 border rounded-md flex justify-between items-center">
             <div>

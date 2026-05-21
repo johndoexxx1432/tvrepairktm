@@ -91,7 +91,7 @@ const AdminEmails: React.FC = () => {
 
             {isComposeModalOpen && (
                 <Modal isOpen={isComposeModalOpen} onClose={() => setIsComposeModalOpen(false)} title="Compose Newsletter Email" maxWidthClass="max-w-2xl">
-                    <form onSubmit={handleSendEmail} className="space-y-4 max-h-[80vh] overflow-y-auto p-1">
+                    <form onSubmit={handleSendEmail} className="space-y-4 p-1">
                         <div className="p-3 bg-blue-50 border border-blue-200 rounded-md text-sm text-blue-800">
                             This email will be sent to <strong>{activeSubscriberCount}</strong> active subscriber(s).
                         </div>
