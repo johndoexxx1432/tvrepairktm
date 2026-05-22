@@ -121,6 +121,14 @@ const Tooltip: React.FC<{ href: string; text: string; children: React.ReactNode;
     );
 };
 
+const withLocalUploadCacheBust = (url?: string | null) => {
+    if (!url) return null;
+    const isLocalUpload = url.startsWith('/uploads/');
+    if (!isLocalUpload) return url;
+    const sep = url.includes('?') ? '&' : '?';
+    return `${url}${sep}v=${Date.now()}`;
+};
+
 interface NavbarProps {
     onSearchClick: () => void;
 }
@@ -368,7 +376,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
                                 >
                                     <span className="sr-only">Open user menu</span>
                                     {currentUser.profilePictureUrl ? (
-                                        <img src={currentUser.profilePictureUrl} alt="Profile" className="h-7 w-7 rounded-full object-cover" />
+                                        <img src={withLocalUploadCacheBust(currentUser.profilePictureUrl) || undefined} alt="Profile" className="h-7 w-7 rounded-full object-cover" />
                                     ) : (
                                         <span className="h-7 w-7 rounded-full bg-blue-800 flex items-center justify-center text-xs font-medium text-white">
                                             {getInitials(currentUser.name, currentUser.username)}
@@ -479,7 +487,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSearchClick }) => {
                         <div className="space-y-3">
                             <Link to={profileRoute} className={sidebarLinkClasses} onClick={handleLinkClick} aria-label="My Profile">
                                 {currentUser.profilePictureUrl ? (
-                                    <img src={currentUser.profilePictureUrl} alt="Profile" className="h-9 w-9 rounded-full object-cover mr-3" />
+                                    <img src={withLocalUploadCacheBust(currentUser.profilePictureUrl) || undefined} alt="Profile" className="h-9 w-9 rounded-full object-cover mr-3" />
                                 ) : (
                                     <span className="h-9 w-9 rounded-full bg-blue-800 flex items-center justify-center text-sm font-medium text-white mr-3">
                                         {getInitials(currentUser.name, currentUser.username)}

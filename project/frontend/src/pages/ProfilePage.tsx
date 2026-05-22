@@ -8,10 +8,7 @@ import * as api from "@/services/apiService";
 import { User } from "@/types";
 
 const MAX_PROFILE_IMAGE_BYTES = 3 * 1024 * 1024;
-const MAX_ORIGINAL_PROFILE_IMAGE_BYTES = 15 * 1024 * 1024;
 const MAX_PROFILE_IMAGE_MB = MAX_PROFILE_IMAGE_BYTES / (1024 * 1024);
-const MAX_IMAGE_DIMENSION = 768;
-const PROFILE_IMAGE_QUALITY = 0.8;
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const appendCacheBuster = (url: string, token: number) => {
@@ -20,72 +17,6 @@ const appendCacheBuster = (url: string, token: number) => {
 };
 
 const formatFileSize = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-
-const loadImage = (file: File) =>
-  new Promise<HTMLImageElement>((resolve, reject) => {
-    const image = new Image();
-    const objectUrl = URL.createObjectURL(file);
-
-    image.onload = () => {
-      URL.revokeObjectURL(objectUrl);
-      resolve(image);
-    };
-    image.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      reject(new Error("Could not read this image. Please choose another file."));
-    };
-    image.src = objectUrl;
-  });
-
-const blobFromCanvas = (canvas: HTMLCanvasElement, type: string, quality: number) =>
-  new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (!blob) {
-          reject(new Error("Could not prepare this image for upload."));
-          return;
-        }
-        resolve(blob);
-      },
-      type,
-      quality
-    );
-  });
-
-const prepareProfileImage = async (file: File): Promise<File> => {
-  if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-    throw new Error("Please choose a JPEG, PNG, or WebP image.");
-  }
-
-  if (file.size > MAX_ORIGINAL_PROFILE_IMAGE_BYTES) {
-    throw new Error(`Please choose an image under ${formatFileSize(MAX_ORIGINAL_PROFILE_IMAGE_BYTES)} before compression.`);
-  }
-
-  const image = await loadImage(file);
-  const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(image.width, image.height));
-  const width = Math.max(1, Math.round(image.width * scale));
-  const height = Math.max(1, Math.round(image.height * scale));
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-
-  const context = canvas.getContext("2d");
-  if (!context) {
-    throw new Error("Your browser could not resize the image. Please try a smaller file.");
-  }
-
-  context.drawImage(image, 0, 0, width, height);
-  const outputType = file.type === "image/png" ? "image/webp" : file.type;
-  const blob = await blobFromCanvas(canvas, outputType, PROFILE_IMAGE_QUALITY);
-
-  if (blob.size > MAX_PROFILE_IMAGE_BYTES) {
-    throw new Error(`The compressed image is ${formatFileSize(blob.size)}. Please choose an image under ${MAX_PROFILE_IMAGE_MB} MB.`);
-  }
-
-  const extension = outputType === "image/webp" ? "webp" : "jpg";
-  const baseName = file.name.replace(/\.[^.]+$/, "") || "profile-image";
-  return new File([blob], `${baseName}.${extension}`, { type: outputType, lastModified: Date.now() });
-};
 
 const ProfilePage: React.FC = () => {
   const { id } = useParams();
@@ -207,20 +138,16 @@ const ProfilePage: React.FC = () => {
 
     if (!selectedFile) return;
 
-    setIsPreparingImage(true);
-    try {
-      const preparedImage = await prepareProfileImage(selectedFile);
-      setProfileImage(preparedImage);
-      setProfileImageStatus(
-        selectedFile.size === preparedImage.size
-          ? `Ready to upload (${formatFileSize(preparedImage.size)}).`
-          : `Image optimized from ${formatFileSize(selectedFile.size)} to ${formatFileSize(preparedImage.size)}.`
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not prepare the image.");
-    } finally {
-      setIsPreparingImage(false);
+    if (!ACCEPTED_IMAGE_TYPES.includes(selectedFile.type)) {
+      setError("Image must be JPG, PNG, or WebP");
+      return;
     }
+    if (selectedFile.size > MAX_PROFILE_IMAGE_BYTES) {
+      setError("Image must be under 3 MB");
+      return;
+    }
+    setProfileImage(selectedFile);
+    setProfileImageStatus(`Ready to upload (${formatFileSize(selectedFile.size)}).`);
   };
 
   const handleUpdateProfile = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -266,8 +193,7 @@ const ProfilePage: React.FC = () => {
       setUploadProgress(100);
       setUpdateMessage("Profile updated successfully.");
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to update profile.";
-      setError(message.includes("413") || message.toLowerCase().includes("too large") ? "The image is too large for the server after compression. Please choose a smaller profile image." : message);
+      setError("Upload failed. Please try again.");
       setUploadProgress(0);
     } finally {
       setIsUpdating(false);
@@ -349,10 +275,10 @@ const ProfilePage: React.FC = () => {
                       )}
                     </div>
                     <label className="inline-flex cursor-pointer rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                      Choose image
+                      Change photo
                       <input type="file" accept={ACCEPTED_IMAGE_TYPES.join(",")} className="sr-only" onChange={handleImageSelection} disabled={isBusy} />
                     </label>
-                    <p className="text-xs text-slate-500">JPEG, PNG, or WebP. Resized to {MAX_IMAGE_DIMENSION}px and kept under {MAX_PROFILE_IMAGE_MB} MB.</p>
+                    <p className="text-xs text-slate-500">JPG, PNG, or WebP. Maximum {MAX_PROFILE_IMAGE_MB} MB.</p>
                   </div>
 
                   <div className="grid gap-4">
@@ -413,7 +339,7 @@ const ProfilePage: React.FC = () => {
                     disabled={isBusy || !hasChanges}
                     className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {isUpdating ? "Saving..." : "Save changes"}
+                    {isUpdating ? "Saving..." : "Save profile"}
                   </button>
                 </div>
               </form>

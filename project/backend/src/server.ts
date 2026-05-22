@@ -8,6 +8,7 @@ import helmet from "helmet";
 import cors from "cors";
 import dotenv from "dotenv";
 import path from "path";
+import { promises as fs } from "fs";
 import apiRouter from "./api/index.js";
 import { PrismaClient } from "@prisma/client";
 import errorMiddleware from "./error-middleware.js";
@@ -30,6 +31,11 @@ async function testPrismaConnection() {
   }
 }
 testPrismaConnection();
+
+const uploadsDir = path.resolve(__dirname, "../uploads/profiles");
+fs.mkdir(uploadsDir, { recursive: true }).catch((error) => {
+  console.error("Failed to ensure uploads directory:", error);
+});
 
 const app = express();
 const PORT = process.env.PORT || 3000;
