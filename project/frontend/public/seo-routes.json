@@ -379,145 +379,145 @@
       "path": "/",
       "priority": "1.0",
       "changefreq": "weekly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/about",
       "priority": "0.7",
       "changefreq": "monthly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/blog",
       "priority": "0.75",
       "changefreq": "weekly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/careers",
       "priority": "0.35",
       "changefreq": "monthly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/contact",
       "priority": "0.85",
       "changefreq": "monthly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/faq",
       "priority": "0.75",
       "changefreq": "monthly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/privacy-policy",
       "priority": "0.25",
       "changefreq": "yearly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/products",
       "priority": "0.55",
       "changefreq": "weekly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/services",
       "priority": "0.9",
       "changefreq": "weekly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/services/android-tv-repair-kathmandu",
       "priority": "0.85",
       "changefreq": "monthly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/services/electronics-repair-kathmandu",
       "priority": "0.85",
       "changefreq": "monthly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/services/home-tv-repair-kathmandu",
       "priority": "0.85",
       "changefreq": "monthly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/services/led-tv-repair-kathmandu",
       "priority": "0.85",
       "changefreq": "monthly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/services/lg-tv-repair-kathmandu",
       "priority": "0.85",
       "changefreq": "monthly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/services/samsung-tv-repair-kathmandu",
       "priority": "0.85",
       "changefreq": "monthly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/services/smart-tv-repair-kathmandu",
       "priority": "0.85",
       "changefreq": "monthly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/services/sony-tv-repair-kathmandu",
       "priority": "0.85",
       "changefreq": "monthly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/services/tv-installation-kathmandu",
       "priority": "0.85",
       "changefreq": "monthly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/services/tv-screen-repair-kathmandu",
       "priority": "0.85",
       "changefreq": "monthly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/terms-of-use",
       "priority": "0.25",
       "changefreq": "yearly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/tips",
       "priority": "0.65",
       "changefreq": "monthly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/warranty",
       "priority": "0.45",
       "changefreq": "monthly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/why-choose-us",
       "priority": "0.65",
       "changefreq": "monthly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     },
     {
       "path": "/works",
       "priority": "0.55",
       "changefreq": "weekly",
-      "lastmod": "2026-05-14"
+      "lastmod": "2026-05-21"
     }
   ]
 }

@@ -10,3 +10,6 @@ frontend/node_modules/
 dist/
 frontend/dist/
 backend/dist/
+
+# Uploaded profile images
+backend/uploads/

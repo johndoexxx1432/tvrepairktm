@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useContext, createContext } from "react";
+import React, { useEffect, useState } from "react";
 
 
 
@@ -6,8 +6,7 @@ import React, { useEffect, useState, useCallback, useContext, createContext } fr
 import { Link } from "react-router-dom";
 import { useSettings } from "@/contexts/SettingsContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { AppSettings, UserPreferences } from "../types"; 
-import { uploadToCloudinary } from "../utils/cloudinaryUploader";
+import { AppSettings } from "../types";
 import { useToast } from "@/contexts/ToastContext";
 import LoadingSpinner from "../components/LoadingSpinner";
 
@@ -29,9 +28,7 @@ const SettingsPage: React.FC = () => {
     contactNumber: "",
     profilePictureUrl: "",
   });
-  const [profilePictureFile, setProfilePictureFile] = useState<File | null>(null);
-  const [profilePicturePreview, setProfilePicturePreview] = useState<string | null>(null);
-  const [isUploadingProfilePic, setIsUploadingProfilePic] = useState(false);
+
   const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
   const profileInitial = (currentUser?.name || currentUser?.username || "U").trim().charAt(0).toUpperCase() || "U";
 
@@ -55,7 +52,7 @@ const SettingsPage: React.FC = () => {
         contactNumber: currentUser.contactNumber || "",
         profilePictureUrl: currentUser.profilePictureUrl || "",
       });
-      setProfilePicturePreview(currentUser.profilePictureUrl || null);
+
     }
   }, [currentUser]);
 
@@ -103,54 +100,15 @@ const SettingsPage: React.FC = () => {
     setProfileFormData(prev => ({ ...prev, [name]: value }));
   };
   
-  const handleProfilePictureFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-        if (!file.type.startsWith("image/")) {
-            addToast("Invalid file type. Please select an image.", "error");
-            e.target.value = ""; return;
-        }
-        setProfilePictureFile(file);
-        const reader = new FileReader();
-        reader.onloadend = () => setProfilePicturePreview(reader.result as string);
-        reader.readAsDataURL(file);
-        setProfileFormData(prev => ({ ...prev, profilePictureUrl: "" })); 
-    } else {
-        setProfilePictureFile(null);
-        setProfilePicturePreview(currentUser?.profilePictureUrl || null);
-    }
-  };
-  
-  const clearProfilePictureSelection = () => {
-    setProfilePictureFile(null);
-    setProfilePicturePreview(currentUser?.profilePictureUrl || null);
-    const fileInput = document.getElementById("settingsProfilePictureFile") as HTMLInputElement;
-    if (fileInput) fileInput.value = "";
-    setProfileFormData(prev => ({ ...prev, profilePictureUrl: currentUser?.profilePictureUrl || "" }));
-  };
 
   const handleProfileSaveChanges = async (e: FormEvent) => {
     e.preventDefault();
     if (!currentUser) return;
     setIsUpdatingProfile(true);
 
-    let newProfilePicUrl = profileFormData.profilePictureUrl; 
-
-    if (profilePictureFile) {
-      setIsUploadingProfilePic(true);
-      try {
-        newProfilePicUrl = await uploadToCloudinary(profilePictureFile, "image");
-      } catch (uploadError: any) {
-        addToast(`Profile picture upload failed: ${uploadError.message || "Ensure Cloudinary is configured."}`, "error");
-        setIsUpdatingProfile(false); setIsUploadingProfilePic(false); return;
-      }
-      setIsUploadingProfilePic(false);
-    }
-    
     const dataToUpdate: Partial<Pick<typeof profileFormData, "name" | "contactNumber" | "profilePictureUrl">> = {};
     if (profileFormData.name !== (currentUser.name || "")) dataToUpdate.name = profileFormData.name;
     if (profileFormData.contactNumber !== (currentUser.contactNumber || "")) dataToUpdate.contactNumber = profileFormData.contactNumber;
-    if (newProfilePicUrl !== (currentUser.profilePictureUrl || "")) dataToUpdate.profilePictureUrl = newProfilePicUrl;
     
     try {
       if (Object.keys(dataToUpdate).length > 0) {
@@ -198,22 +156,17 @@ const SettingsPage: React.FC = () => {
             <div>
               <label className={labelClasses}>Profile Picture</label>
               <div className="mt-2 flex items-center space-x-4">
-                {profilePicturePreview ? (
-                  <img src={profilePicturePreview} alt="Profile preview" className="h-20 w-20 rounded-full object-cover shadow"/>
+                {currentUser?.profilePictureUrl ? (
+                  <img src={currentUser.profilePictureUrl} alt="Profile" className="h-20 w-20 rounded-full object-cover shadow"/>
                 ) : (
-                  <div className="h-20 w-20 rounded-full bg-indigo-100 text-indigo-700 shadow flex items-center justify-center text-2xl font-semibold" aria-label="Profile preview placeholder">
-                    {profileInitial}
-                  </div>
+                  <div className="h-20 w-20 rounded-full bg-indigo-100 text-indigo-700 shadow flex items-center justify-center text-2xl font-semibold" aria-label="Profile preview placeholder">{profileInitial}</div>
                 )}
-                <div className="flex-grow">
-                  <input type="file" id="settingsProfilePictureFile" accept="image/*" onChange={handleProfilePictureFileChange} className="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-violet-50 file:text-violet-700 hover:file:bg-violet-100" />
-                  {profilePictureFile && <button type="button" onClick={clearProfilePictureSelection} className="mt-1 text-xs text-red-600 hover:underline">Clear selection</button>}
-                </div>
+                <div className="text-sm text-slate-600">To change your photo, use the <Link to="/profile" className="text-indigo-600 hover:underline">Profile page</Link>.</div>
               </div>
             </div>
             <div className="text-right">
-              <button type="submit" disabled={isUpdatingProfile || isUploadingProfilePic} className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-md shadow-sm transition duration-150 ease-in-out disabled:opacity-60">
-                {isUploadingProfilePic ? "Uploading..." : isUpdatingProfile ? "Saving..." : "Save Profile Changes"}
+              <button type="submit" disabled={isUpdatingProfile} className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-md shadow-sm transition duration-150 ease-in-out disabled:opacity-60">
+                {isUpdatingProfile ? "Saving..." : "Save Profile Changes"}
               </button>
             </div>
           </form>
